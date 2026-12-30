@@ -189,7 +189,7 @@
       "1":
         holding_places: 3
 
-- name: A tech that says Can hold 1 discovery card more adds a holding place
+- name: A discovery that says Can hold 1 discovery card more adds a holding place
   covers: [D3.1]
   given:
     hexes: *map
@@ -244,7 +244,7 @@
           - { card: 2 }
           - { card: 3 }
 
-- name: A card with no techs discovered can be stolen for 3 Influence
+- name: A card with no discovery learned can be stolen for 3 Influence
   covers: [D4.1, A1.4]
   given:
     hexes: *map
@@ -310,7 +310,7 @@
   then:
     rejected: cannot_pay
 
-- name: A card with a discovered tech cannot be stolen
+- name: A card with a learned discovery cannot be stolen
   covers: [D4.1]
   given:
     hexes: *map
@@ -350,7 +350,7 @@
   then:
     rejected: holding_places_full
 
-- name: A card with no Master tech is complete once it is also mastered
+- name: A card with no Master discovery is complete once it is also mastered
   covers: [D6.1, D6.2, A2.1, A2.2]
   given:
     hexes: *map
@@ -386,7 +386,7 @@
   then:
     rejected: cannot_pay
 
-- name: A tech already discovered cannot be discovered again
+- name: A discovery already learned cannot be learned again
   covers: [D5.2]
   given:
     hexes: *map
@@ -402,7 +402,7 @@
   then:
     rejected: tech_not_held
 
-- name: A tech on a card the player does not hold cannot be discovered
+- name: A discovery on a card the player does not hold cannot be learned
   covers: [D5.2]
   given:
     hexes: *map
@@ -418,7 +418,7 @@
   then:
     rejected: tech_not_held
 
-- name: A discovered tech is in effect at once
+- name: A learned discovery is in effect at once
   covers: [D5.5, D7.1]
   given:
     hexes: *map
@@ -438,7 +438,7 @@
       "1":
         food: 4
 
-- name: A Master tech is not in effect until it is mastered
+- name: A Master discovery is not in effect until it is mastered
   covers: [D5.5, D7.3]
   given:
     hexes: *map
@@ -460,7 +460,7 @@
       "1":
         health: 7
 
-- name: A Master tech is in effect once it is mastered
+- name: A Master discovery is in effect once it is mastered
   covers: [D5.5, D7.3, A2.2]
   given:
     hexes: *map
@@ -483,7 +483,7 @@
         cards:
           - { card: 9, discovered: [Eating Earth], mastered: [Eating Earth] }
 
-- name: A choice between a Master effect and another is not a Master tech when the other is chosen
+- name: A choice between a Master effect and another is not a Master discovery when the other is chosen
   covers: [D6.3, D6.1, D7.5]
   given:
     hexes: *map
@@ -546,7 +546,7 @@
         complete: [88]
         age: 3
 
-- name: The choice of a tech whose whole choice is a Master effect is made when it is discovered
+- name: The choice of a discovery whose whole choice is a Master effect is made when it is learned
   covers: [D6.3, D7.5]
   given:
     hexes: *map
@@ -569,7 +569,7 @@
             discovered: [Psychedelics]
             chosen: { Psychedelics: "Health +1 Health" }
 
-- name: A Choose one tech cannot be discovered without its choice
+- name: A Choose one discovery cannot be learned without its choice
   covers: [D6.3, D7.5]
   given:
     hexes: *map
@@ -585,7 +585,7 @@
   then:
     rejected: invalid_choice
 
-- name: The related techs printed on a card have no effect
+- name: The related discoveries printed on a card have no effect
   covers: [D1.3]
   given:
     hexes: *map

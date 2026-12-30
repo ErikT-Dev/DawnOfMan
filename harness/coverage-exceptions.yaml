@@ -40,7 +40,7 @@
   approved: "2026-12-11"
 - rule: D1.1
   kind: instead
-  how: A data test reads data/cards.yaml and checks 152 cards, each with 3 techs and an age from 0 to 6.
+  how: A data test reads data/cards.yaml and checks 152 cards, each with 3 discoveries and an age from 0 to 6.
   approved: "2026-12-11"
 - rule: AC1.8
   kind: instead

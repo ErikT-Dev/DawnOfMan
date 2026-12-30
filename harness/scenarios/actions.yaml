@@ -160,7 +160,7 @@
         cards:
           - { card: 5 }
 
-- name: Discovering costs 1 Idea and 1 Action and discovers 1 tech
+- name: Learning a discovery costs 1 Idea and 1 Action
   covers: [A1.4, D5.2]
   given:
     hexes: *map

@@ -239,7 +239,7 @@
       "2":
         scouting: none
 
-- name: A tech that adds a hex to scouting opens one more hex next to the unit
+- name: A discovery that adds a hex to scouting opens one more hex next to the unit
   covers: [U6.4, D7.1]
   given:
     hexes: *map
@@ -267,7 +267,7 @@
         food: 3
         craft: 1
 
-- name: With such a tech a scouting cannot be finished after two hexes
+- name: With such a discovery a scouting cannot be finished after two hexes
   covers: [U6.4]
   given:
     hexes: *map

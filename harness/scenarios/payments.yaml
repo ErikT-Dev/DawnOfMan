@@ -277,7 +277,7 @@
         spirit_guidance: [3]
         health: 1
 
-- name: A tech that costs Food takes Health for the Food that is missing
+- name: A discovery that costs Food takes Health for the Food that is missing
   covers: [A1.6, D7.2]
   given:
     hexes: *map
@@ -297,7 +297,7 @@
         health: 7
         resources: { Production: 1, Morale: 1 }
 
-- name: A tech that costs Food is refused when the missing Food would leave no Health
+- name: A discovery that costs Food is refused when the missing Food would leave no Health
   covers: [A1.7, D7.2]
   given:
     hexes: *map
@@ -314,7 +314,7 @@
   then:
     rejected: cannot_pay
 
-- name: A tech that costs Health is refused when it would leave no Health
+- name: A discovery that costs Health is refused when it would leave no Health
   covers: [A1.7, D7.2]
   given:
     hexes: *map
@@ -578,7 +578,7 @@
       "1":
         health: 6
 
-- name: The view gives the Food and Health that scouting, foraging and a tech would cost now
+- name: The view gives the Food and Health that scouting, foraging and a discovery would cost now
   covers: [UI2.11, A1.6]
   given:
     hexes: *map

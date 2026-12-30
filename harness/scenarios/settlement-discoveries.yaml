@@ -103,7 +103,7 @@
       "1":
         food: 4
 
-- name: A tech that names a settlement counts a village as a settlement
+- name: A discovery that names a settlement counts a village as a settlement
   covers: [D7.8, D7.16]
   given:
     hexes: *map

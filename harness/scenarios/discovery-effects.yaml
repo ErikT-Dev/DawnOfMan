@@ -192,7 +192,7 @@
         food: 1
         influence: 0
 
-- name: A Pay tech is paid once and gives its Food in every later morning
+- name: A Pay discovery is paid once and gives its Food in every later morning
   covers: [D7.4]
   given:
     hexes: *map
@@ -214,7 +214,7 @@
         food: 3
         resources: { Production: 1 }
 
-- name: A Pay tech can be bought only once
+- name: A Pay discovery can be bought only once
   covers: [D7.4]
   given:
     hexes: *map
@@ -231,7 +231,7 @@
   then:
     rejected: limit_reached
 
-- name: A Pay tech that raises a count raises it from the next morning
+- name: A Pay discovery that raises a count raises it from the next morning
   covers: [D7.4, D7.14, TB4.5]
   given:
     hexes: *map
@@ -253,7 +253,7 @@
         influence_count: 2
         influence: 2
 
-- name: A Choose one tech gives only the effect chosen when it was discovered
+- name: A Choose one discovery gives only the effect chosen when it was learned
   covers: [D7.5]
   given:
     hexes: *map
@@ -278,7 +278,7 @@
             discovered: [Fire]
             chosen: { Fire: "Opportunity +1 Opportunity" }
 
-- name: A second tech with the same effect before the brackets gives the effect in the brackets
+- name: A second discovery with the same effect before the brackets gives the effect in the brackets
   covers: [D7.6]
   given:
     hexes: &production
@@ -304,7 +304,7 @@
         food: 4
         health: 7
 
-- name: Techs whose effects before the brackets differ each give their own effect
+- name: Discoveries whose effects before the brackets differ each give their own effect
   covers: [D7.6]
   given:
     hexes: *production
@@ -367,7 +367,7 @@
       "1":
         resources: { Production: 1, Skill: 1 }
 
-- name: Food in a connected tech means a food hex
+- name: Food in a connected discovery means a food hex
   covers: [D7.16]
   given:
     hexes: *map
@@ -559,7 +559,7 @@
         health: 7
         resources: { Production: 1, Morale: 1 }
 
-- name: A Human plus 1 Strength tech is a bonus in combat
+- name: A Human plus 1 Strength discovery is a bonus in combat
   covers: [D7.21, C1.2]
   given:
     turn: 2
@@ -580,7 +580,7 @@
       "1":
         strength: 0
 
-- name: A plain plus 1 Strength tech raises the tribe's Strength from the next morning
+- name: A plain plus 1 Strength discovery raises the tribe's Strength from the next morning
   covers: [D7.21, TB4.4, TB4.5]
   given:
     hexes: *map
@@ -658,7 +658,7 @@
         action_count: 3
         action: 3
 
-- name: Two techs with the same effect each give it
+- name: Two discoveries with the same effect each give it
   covers: [D7.15]
   given:
     hexes: *map
@@ -794,7 +794,7 @@
         units:
           - { kind: Human, at: "2,0", moves_used: 2 }
 
-- name: Each second move tech lets one more Human move a second time
+- name: Each second move discovery lets one more Human move a second time
   covers: [D7.22, D7.15]
   given:
     hexes: *map
@@ -932,7 +932,7 @@
       "1":
         food: 4
 
-- name: Gathering can be discovered while no other player has a food type bonus
+- name: Gathering can be learned while no other player has a food type bonus
   covers: [D7.26]
   given:
     hexes: *map
@@ -1335,7 +1335,7 @@
         units:
           - { kind: Human, at: "1,2", tapped: true }
 
-- name: An escape longer than the techs allow is refused
+- name: An escape longer than the discoveries allow is refused
   covers: [C3.6]
   given:
     hexes: *escape_line
@@ -1348,7 +1348,7 @@
   then:
     rejected: invalid_choice
 
-- name: With a boat tech a unit moves straight from one Waterbody hex to another
+- name: With a boat discovery a unit moves straight from one Waterbody hex to another
   covers: [M4.4]
   given:
     hexes: &waters
@@ -1375,7 +1375,7 @@
         units:
           - { kind: Human, at: "-2,1", moves_used: 1 }
 
-- name: With a boat tech a unit still cannot move straight from Waterbody to Mountain
+- name: With a boat discovery a unit still cannot move straight from Waterbody to Mountain
   covers: [M4.4]
   given:
     hexes: *waters

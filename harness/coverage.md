@@ -40,14 +40,14 @@ it by hand.
 | M1.6 | map (1) | Covered |
 | M2.1 | map (1) | Covered |
 | M2.2 | events (1) | Covered |
-| M2.3 | foraging (1), meeting (2), settlement-techs (1), settlements (1), units (2) | Covered |
+| M2.3 | foraging (1), meeting (2), settlement-discoveries (1), settlements (1), units (2) | Covered |
 | M3.1 | foraging (1), map (1) | Covered |
 | M3.2 | map (1), scouting (1), scouting-steps (1), setup (2) | Covered |
 | M3.3 | undiscovered (4) | Covered |
 | M4.1 | moving (2), scouting-steps (1), units (1) | Covered |
 | M4.2 | moving (2) | Covered |
 | M4.3 | combat (2), moving (5), setup (2) | Covered |
-| M4.4 | techs (2) | Covered |
+| M4.4 | discovery-effects (2) | Covered |
 | M4.5 | events (1) | Covered |
 | M5.1 | traditions (2) | Covered |
 | M5.2 | traditions (2) | Covered |
@@ -66,7 +66,7 @@ it by hand.
 | T3.2 | scouting (1), turns (2) | Covered |
 | T3.3 | turns (1), unavailable-actions (1) | Covered |
 | T3.4 | first-path (1) | Covered |
-| T4.1 | end-of-turn-forecast (2), techs (2) | Covered |
+| T4.1 | discovery-effects (2), end-of-turn-forecast (2) | Covered |
 | T5.1 | turns (2) | Covered |
 | T5.4 | end-of-turn-forecast (1), settlements (2) | Covered |
 | T5.5 | end-of-turn-forecast (2), turns (2), upkeep (2) | Covered |
@@ -87,8 +87,8 @@ it by hand.
 | TB1.1 | tribe (1) | Covered |
 | TB1.2 | tribe (3), turns (5), unavailable-actions (1) | Covered |
 | TB1.3 | discovery (1), scoring (1), turns (1) | Covered |
-| TB1.4 | techs (1), traditions (1) | Covered |
-| TB2.1 | foraging (1), techs (1) | Covered |
+| TB1.4 | discovery-effects (1), traditions (1) | Covered |
+| TB2.1 | discovery-effects (1), foraging (1) | Covered |
 | TB2.2 | turns (1) | Covered |
 | TB2.3 | traditions (2) | Covered |
 | TB3.1 | traditions (1) | Covered |
@@ -97,9 +97,9 @@ it by hand.
 | TB3.4 | units (1) | Covered |
 | TB4.1 | turns (1) | Covered |
 | TB4.2 | tribe (1), units (1) | Covered |
-| TB4.3 | settlements (2), techs (1), tribe (3), turns (2) | Covered |
-| TB4.4 | techs (1), tribe (2) | Covered |
-| TB4.5 | foraging (2), settlements (2), techs (3), turns (2) | Covered |
+| TB4.3 | discovery-effects (1), settlements (2), tribe (3), turns (2) | Covered |
+| TB4.4 | discovery-effects (1), tribe (2) | Covered |
+| TB4.5 | discovery-effects (3), foraging (2), settlements (2), turns (2) | Covered |
 | TB5.1 | tribe (1) | Covered |
 | TB5.2 | tribe (1) | Covered |
 | TB5.3 | actions (1), board-help (2), tribe (4) | Covered |
@@ -108,7 +108,7 @@ it by hand.
 | TB6.1 | tribe (1) | Covered |
 | TB6.2 | actions (1), board-help (1), settlements (1), tribe (1) | Covered |
 | TB6.3 | tribe (1) | Covered |
-| TB7.1 | ages (1), end-of-turn-forecast (1), techs (1), traditions (3), upkeep (2) | Covered |
+| TB7.1 | ages (1), discovery-effects (1), end-of-turn-forecast (1), traditions (3), upkeep (2) | Covered |
 | TB7.2 | end-of-turn-forecast (2), upkeep (1) | Covered |
 | TB7.3 | settlements (2) | Covered |
 | TB7.4 | end-of-turn-forecast (2), turns (1), upkeep (4) | Covered |
@@ -126,14 +126,14 @@ it by hand.
 | U2.1 | units (1) | Covered |
 | U2.2 | unavailable-actions (1), units (1) | Covered |
 | U2.3 | units (2) | Covered |
-| U3.1 | foraging (1), techs (1), units (1) | Covered |
-| U3.2 | combat (2), foraging (1), techs (1), unavailable-actions (1), units (1) | Covered |
+| U3.1 | discovery-effects (1), foraging (1), units (1) | Covered |
+| U3.2 | combat (2), discovery-effects (1), foraging (1), unavailable-actions (1), units (1) | Covered |
 | U3.3 | combat (2), turns (1) | Covered |
 | U4.1 | actions (1), first-path (1), map (1), moving (2), tribe-order (1) | Covered |
 | U4.2 | combat (2), moving (4), scouting (2), unavailable-actions (1) | Covered |
 | U4.3 | map (1), unavailable-actions (2), units (1) | Covered |
 | U4.4 | settlements (1) | Covered |
-| U4.5 | techs (1) | Covered |
+| U4.5 | discovery-effects (1) | Covered |
 | U5.1 | meeting (1), tribe-order (1), unavailable-actions (1), units (6) | Covered |
 | U5.2 | tribe-order (1), unavailable-actions (1), units (2) | Covered |
 | U6.1 | payments (3), scouting (3), scouting-steps (1), unavailable-actions (1) | Covered |
@@ -151,7 +151,7 @@ it by hand.
 |---|---|---|
 | W1.1 | actions (1), foraging (3), tribe-order (1) | Covered |
 | W1.2 | events (1), foraging (3), payments (6) | Covered |
-| W1.3 | techs (1) | Covered |
+| W1.3 | discovery-effects (1) | Covered |
 | W1.4 | combat (2), payments (3) | Covered |
 | W1.5 | payments (2), settlements (1) | Covered |
 | W1.6 | events (2), foraging (2) | Covered |
@@ -160,36 +160,36 @@ it by hand.
 | W3.2 | foraging (3) | Covered |
 | W3.3 | foraging (4) | Covered |
 | W3.4 | foraging (1) | Covered |
-| W4.1 | actions (1), foraging (7), settlement-techs (1), techs (1), traditions (1) | Covered |
+| W4.1 | actions (1), discovery-effects (1), foraging (7), settlement-discoveries (1), traditions (1) | Covered |
 | W4.2 | foraging (2), settlements (1), unavailable-actions (1) | Covered |
 | W4.3 | settlements (2) | Covered |
-| W4.4 | actions (1), foraging (5), techs (1), traditions (1), unavailable-actions (1) | Covered |
+| W4.4 | actions (1), discovery-effects (1), foraging (5), traditions (1), unavailable-actions (1) | Covered |
 
 ## Combat and hunting
 
 | Rule | Scenarios | Status |
 |---|---|---|
 | C1.1 | combat (3) | Covered |
-| C1.2 | combat (3), settlements (2), techs (1), traditions (1) | Covered |
+| C1.2 | combat (3), discovery-effects (1), settlements (2), traditions (1) | Covered |
 | C2.1 | combat (8), unavailable-actions (1) | Covered |
 | C2.2 | combat (2) | Covered |
 | C2.3 | combat (1), settlements (1) | Covered |
 | C2.4 | actions (1), combat (2) | Covered |
-| C2.5 | combat (1), techs (1) | Covered |
+| C2.5 | combat (1), discovery-effects (1) | Covered |
 | C2.6 | combat (3), payments (1), settlements (1) | Covered |
-| C2.7 | combat (1), settlement-techs (1), techs (1) | Covered |
+| C2.7 | combat (1), discovery-effects (1), settlement-discoveries (1) | Covered |
 | C3.1 | combat (1), meeting (1), tribe-order (1) | Covered |
 | C3.2 | combat (4) | Covered |
 | C3.3 | combat (2) | Covered |
 | C3.4 | combat (1) | Covered |
 | C3.5 | combat (2) | Covered |
-| C3.6 | techs (4) | Covered |
+| C3.6 | discovery-effects (4) | Covered |
 | C4.1 | settlements (3) | Covered |
 | C4.2 | settlements (2) | Covered |
 | C5.1 | actions (1), combat (5), foraging (1), unavailable-actions (1) | Covered |
 | C5.2 | combat (2) | Covered |
 | C5.3 | combat (2), unavailable-actions (1) | Covered |
-| C5.4 | techs (1) | Covered |
+| C5.4 | discovery-effects (1) | Covered |
 
 ## Trade
 
@@ -197,12 +197,12 @@ it by hand.
 |---|---|---|
 | TR1.1 | trade (2) | Covered |
 | TR1.2 | trade (3), unavailable-actions (1) | Covered |
-| TR1.3 | events (2), techs (1), traditions (1) | Covered |
+| TR1.3 | discovery-effects (1), events (2), traditions (1) | Covered |
 | TR1.4 | actions (1), trade (5) | Covered |
-| TR1.5 | actions (1), techs (2), trade (2) | Covered |
+| TR1.5 | actions (1), discovery-effects (2), trade (2) | Covered |
 | TR1.6 | trade (1) | Covered |
-| TR1.7 | techs (2) | Covered |
-| TR1.8 | techs (2) | Covered |
+| TR1.7 | discovery-effects (2) | Covered |
+| TR1.8 | discovery-effects (2) | Covered |
 
 ## Ages and unlocking
 
@@ -217,16 +217,16 @@ it by hand.
 
 | Rule | Scenarios | Status |
 |---|---|---|
-| D1.1 | – | Checked another way: A data test reads data/cards.yaml and checks 152 cards, each with 3 techs and an age from 0 to 6. *(approved by the owner, 2026-12-11)* |
+| D1.1 | – | Checked another way: A data test reads data/cards.yaml and checks 152 cards, each with 3 discoveries and an age from 0 to 6. *(approved by the owner, 2026-12-11)* |
 | D1.2 | discovery (2) | Covered |
 | D1.3 | discovery (1) | Covered |
 | D2.1 | actions (1), discovery (3), unavailable-actions (1) | Covered |
-| D2.2 | discovery (3), techs (1) | Covered |
+| D2.2 | discovery (3), discovery-effects (1) | Covered |
 | D2.3 | discovery (2) | Covered |
 | D2.4 | scoring (2) | Covered |
 | D2.5 | discovery (2) | Covered |
 | D3.1 | discovery (2) | Covered |
-| D3.2 | discovery (2), techs (1), unavailable-actions (1) | Covered |
+| D3.2 | discovery (2), discovery-effects (1), unavailable-actions (1) | Covered |
 | D3.3 | discovery (1) | Covered |
 | D4.1 | actions (1), board-help (2), discovery (6), unavailable-actions (1) | Covered |
 | D5.1 | discovery (1), scoring (1), turns (5) | Covered |
@@ -236,38 +236,38 @@ it by hand.
 | D6.1 | ages (1), discovery (6) | Covered |
 | D6.2 | ages (1), discovery (2) | Covered |
 | D6.3 | discovery (5) | Covered |
-| D7.1 | board-help (1), discovery (2), event-hints (1), scouting-steps (1), techs (5) | Covered |
-| D7.2 | payments (3), settlement-techs (3), techs (5), unavailable-actions (1) | Covered |
-| D7.3 | discovery (2), settlement-techs (1) | Covered |
-| D7.4 | techs (3) | Covered |
-| D7.5 | ages (1), discovery (3), techs (2) | Covered |
-| D7.6 | techs (2) | Covered |
-| D7.7 | board-help (2), techs (2) | Covered |
-| D7.8 | settlement-techs (1) | Covered |
-| D7.9 | techs (2) | Covered |
-| D7.10 | techs (1) | Covered |
-| D7.11 | techs (2) | Covered |
-| D7.12 | techs (1) | Covered |
-| D7.13 | techs (1) | Covered |
-| D7.14 | techs (2) | Covered |
-| D7.15 | ages (1), board-help (1), techs (3) | Covered |
-| D7.16 | settlement-techs (1), techs (3) | Covered |
-| D7.17 | settlement-techs (4) | Covered |
-| D7.18 | techs (5) | Covered |
-| D7.19 | techs (1) | Covered |
-| D7.20 | techs (3) | Covered |
-| D7.21 | techs (2) | Covered |
-| D7.22 | techs (3) | Covered |
-| D7.23 | techs (3) | Covered |
-| D7.24 | techs (2) | Covered |
-| D7.25 | settlement-techs (4) | Covered |
-| D7.26 | techs (5) | Covered |
-| D7.27 | techs (5) | Covered |
-| D7.28 | settlement-techs (3) | Covered |
-| D7.29 | settlement-techs (2), techs (1) | Covered |
-| D7.30 | settlement-techs (2) | Covered |
-| D7.31 | techs (1) | Covered |
-| D7.32 | techs (12), time (1) | Covered |
+| D7.1 | board-help (1), discovery (2), discovery-effects (5), event-hints (1), scouting-steps (1) | Covered |
+| D7.2 | discovery-effects (5), payments (3), settlement-discoveries (3), unavailable-actions (1) | Covered |
+| D7.3 | discovery (2), settlement-discoveries (1) | Covered |
+| D7.4 | discovery-effects (3) | Covered |
+| D7.5 | ages (1), discovery (3), discovery-effects (2) | Covered |
+| D7.6 | discovery-effects (2) | Covered |
+| D7.7 | board-help (2), discovery-effects (2) | Covered |
+| D7.8 | settlement-discoveries (1) | Covered |
+| D7.9 | discovery-effects (2) | Covered |
+| D7.10 | discovery-effects (1) | Covered |
+| D7.11 | discovery-effects (2) | Covered |
+| D7.12 | discovery-effects (1) | Covered |
+| D7.13 | discovery-effects (1) | Covered |
+| D7.14 | discovery-effects (2) | Covered |
+| D7.15 | ages (1), board-help (1), discovery-effects (3) | Covered |
+| D7.16 | discovery-effects (3), settlement-discoveries (1) | Covered |
+| D7.17 | settlement-discoveries (4) | Covered |
+| D7.18 | discovery-effects (5) | Covered |
+| D7.19 | discovery-effects (1) | Covered |
+| D7.20 | discovery-effects (3) | Covered |
+| D7.21 | discovery-effects (2) | Covered |
+| D7.22 | discovery-effects (3) | Covered |
+| D7.23 | discovery-effects (3) | Covered |
+| D7.24 | discovery-effects (2) | Covered |
+| D7.25 | settlement-discoveries (4) | Covered |
+| D7.26 | discovery-effects (5) | Covered |
+| D7.27 | discovery-effects (5) | Covered |
+| D7.28 | settlement-discoveries (3) | Covered |
+| D7.29 | discovery-effects (1), settlement-discoveries (2) | Covered |
+| D7.30 | settlement-discoveries (2) | Covered |
+| D7.31 | discovery-effects (1) | Covered |
+| D7.32 | discovery-effects (12), time (1) | Covered |
 
 ## Actions
 
@@ -277,11 +277,11 @@ it by hand.
 | A1.2 | turns (1) | Covered |
 | A1.3 | turns (2) | Covered |
 | A1.4 | actions (14), combat (1), discovery (3), foraging (1), settlements (6), trade (1), traditions (2), units (1) | Covered |
-| A1.5 | ages (1), combat (2), discovery (4), event-hints (1), foraging (2), moving (1), settlement-techs (1), settlements (2), trade (1), traditions (3), tribe (1), turns (1), unavailable-actions (3), units (1) | Covered |
+| A1.5 | ages (1), combat (2), discovery (4), event-hints (1), foraging (2), moving (1), settlement-discoveries (1), settlements (2), trade (1), traditions (3), tribe (1), turns (1), unavailable-actions (3), units (1) | Covered |
 | A1.6 | payments (10), unavailable-actions (1) | Covered |
 | A1.7 | payments (22), unavailable-actions (2) | Covered |
 | A2.1 | ages (2), discovery (3) | Covered |
-| A2.2 | actions (1), ages (2), discovery (2), techs (1) | Covered |
+| A2.2 | actions (1), ages (2), discovery (2), discovery-effects (1) | Covered |
 | A2.3 | ages (7) | Covered |
 
 ## Settlements and domestication
@@ -296,9 +296,9 @@ it by hand.
 | ST2.3 | settlements (2), unavailable-actions (1) | Covered |
 | ST2.4 | settlements (1) | Covered |
 | ST2.5 | settlements (2) | Covered |
-| ST3.1 | settlement-techs (1), settlements (4) | Covered |
+| ST3.1 | settlement-discoveries (1), settlements (4) | Covered |
 | ST3.2 | settlements (3) | Covered |
-| ST3.3 | end-of-turn-forecast (2), events (1), payments (1), settlement-techs (1), settlements (2) | Covered |
+| ST3.3 | end-of-turn-forecast (2), events (1), payments (1), settlement-discoveries (1), settlements (2) | Covered |
 | ST3.4 | settlements (1) | Covered |
 | ST3.5 | settlements (1) | Covered |
 | ST4.1 | settlements (4) | Covered |

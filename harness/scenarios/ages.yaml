@@ -179,7 +179,7 @@
         unlocked: [village, domestication, city, crossing the sea]
         mastered_ages: [5, 6]
 
-- name: Discovering a tech that names a locked part unlocks it
+- name: Learning a discovery that names a locked part unlocks it
   covers: [AG1.2]
   given:
     hexes: *map
@@ -198,7 +198,7 @@
         unlocked: [trade]
         age: 0
 
-- name: A Master tech unlocks its part before it is mastered
+- name: A Master discovery unlocks its part before it is mastered
   covers: [AG1.2]
   given:
     hexes: *map
@@ -216,7 +216,7 @@
       "1":
         unlocked: [trade]
 
-- name: A Choose one tech unlocks its part whichever effect is chosen
+- name: A Choose one discovery unlocks its part whichever effect is chosen
   covers: [AG1.2, D7.5]
   given:
     hexes: *map
@@ -251,7 +251,7 @@
   then:
     rejected: cannot_pay
 
-- name: A tech is mastered only once
+- name: A discovery is mastered only once
   covers: [A2.3]
   given:
     hexes: *map
@@ -266,7 +266,7 @@
   then:
     rejected: nothing_to_master
 
-- name: A card with a Master tech needs no mastering of its own
+- name: A card with a Master discovery needs no mastering of its own
   covers: [A2.3, D6.1]
   given:
     hexes: *map
@@ -281,7 +281,7 @@
   then:
     rejected: nothing_to_master
 
-- name: A tech that can be mastered twice gives its effect each time
+- name: A discovery that can be mastered twice gives its effect each time
   covers: [A2.3, D7.15]
   given:
     hexes: *map
@@ -303,7 +303,7 @@
         action: 0
         craft: 4
 
-- name: A tech that can be mastered twice cannot be mastered a third time
+- name: A discovery that can be mastered twice cannot be mastered a third time
   covers: [A2.3]
   given:
     hexes: *map
@@ -318,7 +318,7 @@
   then:
     rejected: nothing_to_master
 
-- name: A tech with a Master again effect gives its second effect when mastered again
+- name: A discovery with a Master again effect gives its second effect when mastered again
   covers: [A2.3]
   given:
     hexes: *map
