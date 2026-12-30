@@ -8,21 +8,20 @@
 }
 
 .game {
+  composes: box from "./Boxes.module.css";
+
   display: flex;
   flex-direction: column;
   gap: var(--space-small);
   padding: var(--space-small) var(--space-small) var(--space-small) var(--space-medium);
-  border: 1px solid var(--colour-divider);
-  border-radius: var(--radius-control);
-  background: var(--colour-surface-sunken);
 }
 
 .called {
-  border-color: var(--colour-improved-border);
+  composes: marked from "./Boxes.module.css";
 }
 
 .offer {
-  border-color: var(--colour-heading);
+  composes: marked from "./Boxes.module.css";
 }
 
 .offerText {

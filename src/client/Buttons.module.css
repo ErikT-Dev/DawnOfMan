@@ -1,0 +1,90 @@
+@layer buttons {
+  .plain,
+  .hide,
+  .main {
+    --button-edge: url("/button-panels/hide-edge.webp");
+    --button-shade: rgba(0, 0, 0, 0);
+    --colour-text-muted: var(--colour-button-words-muted);
+
+    box-sizing: border-box;
+    min-width: 24px;
+    min-height: 24px;
+    border: 0 solid transparent;
+    border-radius: calc(var(--button-edge-width) * 0.83);
+    border-image: var(--button-edge) 24 / var(--button-edge-width) /
+      calc(var(--button-edge-width) / 4) round;
+    background:
+      linear-gradient(var(--button-shade) 0 0),
+      url("/button-panels/hide.webp") 0 0 / 240px var(--colour-button-hide);
+    box-shadow: var(--shadow-button);
+    color: var(--colour-button-words);
+    font-family: var(--font-body);
+    text-shadow: var(--shadow-text-on-slate);
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .hide,
+  .main {
+    font-family: var(--font-painted);
+  }
+
+  .main {
+    --button-edge: url("/button-panels/ochre-edge.webp");
+
+    background:
+      linear-gradient(var(--button-shade) 0 0),
+      url("/button-panels/ochre.webp") 0 0 / 240px var(--colour-button-primary);
+    color: var(--colour-button-words-on-ochre);
+    text-shadow: none;
+  }
+
+  .plain:is([aria-pressed="true"], [aria-expanded="true"]),
+  .hide:is([aria-pressed="true"], [aria-expanded="true"]),
+  .chosen {
+    --button-edge: url("/button-panels/chosen-edge.webp");
+
+    color: var(--colour-button-words-chosen);
+  }
+
+  .figures {
+    font-family: var(--font-body);
+  }
+
+  .plain:hover,
+  .hide:hover,
+  .main:hover {
+    filter: var(--button-under-mouse);
+  }
+
+  .plain:active,
+  .hide:active,
+  .main:active {
+    filter: var(--button-pressed);
+    box-shadow: none;
+  }
+
+  .plain:disabled,
+  .hide:disabled,
+  .main:disabled {
+    --button-edge: url("/button-panels/hide-edge.webp");
+    --button-shade: var(--colour-button-off-shade);
+
+    background:
+      linear-gradient(var(--button-shade) 0 0),
+      url("/button-panels/hide.webp") 0 0 / 240px var(--colour-button-hide);
+    box-shadow: none;
+    color: var(--colour-button-words-off);
+    filter: none;
+    text-shadow: none;
+    cursor: default;
+  }
+
+  .plain:focus-visible,
+  .hide:focus-visible,
+  .main:focus-visible {
+    outline: 2px solid var(--colour-button-focus);
+    outline-offset: 4px;
+    box-shadow: 0 0 0 8px var(--colour-ground);
+  }
+}

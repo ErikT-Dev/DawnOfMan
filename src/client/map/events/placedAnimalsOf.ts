@@ -1,53 +1,42 @@
+import type { PaintedPlace } from "../paintings/PaintedPlace";
 import type { AnimalGroup } from "./AnimalGroup";
-import type { EventTile } from "./EventTile";
-import type { MapAnimal } from "./MapAnimal";
-import type { PlacedAnimal } from "./PlacedAnimal";
+import type { EventRoom } from "./EventRoom";
+import type { PlacedEventPart } from "./PlacedEventPart";
 
-const UNIT_SIZES: Readonly<Record<MapAnimal, number>> = {
-  "deer-alert": 0.00185,
-  "deer-graze": 0.0022,
-  "badger-walk": 0.00135,
-  "badger-sniff": 0.00135,
-  "fox-walk": 0.00155,
-  "fox-sniff": 0.00155,
-  "rabbit-sit": 0.0015,
-  "rabbit-nibble": 0.0015,
-  "bird-stand": 0.00115,
-  "bird-sing": 0.00115,
-  "bird-fly": 0.00115,
+type GroupPart = keyof AnimalGroup;
+
+const FROM_BACK_TO_FRONT = ["bird", "deer", "small"] as const satisfies ReadonlyArray<GroupPart>;
+const FEET_BEHIND_THE_BOARD: Readonly<Record<GroupPart, number>> = {
+  bird: -93,
+  deer: -29,
+  small: -35,
 };
-const SIDE = 0.62;
-const FRONT_OF_THE_TILE = 0.42;
-const STEP_BACK = 0.22;
-const BESIDE_THE_BOARD_SCALE = 0.8;
-
-function besideTheBoard(
-  { deer, small, bird }: AnimalGroup,
-  isExhausted: boolean,
-): ReadonlyArray<PlacedAnimal> {
-  const deerZ = FRONT_OF_THE_TILE - (isExhausted ? STEP_BACK : 0);
-  const places = [
-    { animal: bird.animal, spot: { x: SIDE, z: FRONT_OF_THE_TILE - 0.3 }, facing: "left" },
-    { animal: deer.animal, spot: { x: -SIDE, z: deerZ }, facing: "right" },
-    { animal: small.animal, spot: { x: SIDE, z: FRONT_OF_THE_TILE }, facing: "left" },
-  ] as const;
-  return places.map((placed) => ({
-    ...placed,
-    scale: BESIDE_THE_BOARD_SCALE * UNIT_SIZES[placed.animal],
-  }));
-}
+const BESIDE_THE_BOARD: Readonly<Record<GroupPart, PaintedPlace>> = {
+  bird: { right: 124, down: 36, size: 0.95 },
+  deer: { right: -112, down: 84, size: 0.7 },
+  small: { right: 106, down: 86, size: 0.7 },
+};
+const ON_ONE_SIDE: Readonly<Record<GroupPart, PaintedPlace>> = {
+  bird: { right: 120, down: -14, size: 0.85 },
+  deer: { right: 118, down: 58, size: 0.58 },
+  small: { right: 98, down: 90, size: 0.56 },
+};
 
 export function placedAnimalsOf(
   group: AnimalGroup,
-  { isOccupied, isExhausted }: EventTile,
-): ReadonlyArray<PlacedAnimal> {
-  if (isOccupied) {
-    return besideTheBoard(group, isExhausted);
+  room: EventRoom,
+): ReadonlyArray<PlacedEventPart> {
+  if (room === "whole tile") {
+    return FROM_BACK_TO_FRONT.map((part) => {
+      const { animal, right, facing } = group[part];
+      const place = { right, down: FEET_BEHIND_THE_BOARD[part], size: 1 };
+      return { painting: animal, place, isMirrored: facing === "left" };
+    });
   }
-  const { deer, small, bird } = group;
-  return [
-    { ...bird, spot: { x: bird.x, z: -0.56 } },
-    { ...deer, spot: { x: deer.x, z: -0.34 } },
-    { ...small, spot: { x: small.x, z: -0.35 } },
-  ].map(({ animal, spot, facing }) => ({ animal, spot, facing, scale: UNIT_SIZES[animal] }));
+  const side = room === "left side" ? -1 : 1;
+  const places = room === "both sides" ? BESIDE_THE_BOARD : ON_ONE_SIDE;
+  return FROM_BACK_TO_FRONT.map((part) => {
+    const place = { ...places[part], right: side * places[part].right };
+    return { painting: group[part].animal, place, isMirrored: place.right > 0 };
+  });
 }

@@ -5,7 +5,25 @@ import { panelPatches } from "./panelPatches";
 import { textsOnPanel } from "./textsOnPanel";
 
 const LEAST_CONTRAST = 4.5;
-const PANEL_PICTURES = ["/rock-panels/slate.webp", "/hide-panels/hide.webp"];
+const PANEL_PICTURES = [
+  { picture: "/rock-panels/slate.webp", kind: "panel" },
+  { picture: "/hide-panels/hide.webp", kind: "panel" },
+  { picture: "/button-panels/hide.webp", kind: "panel" },
+  { picture: "/button-panels/ochre.webp", kind: "panel" },
+  { picture: "/hide-panels/light-hide.webp", kind: "card" },
+  { picture: "/hide-panels/light-hide-2.webp", kind: "card" },
+  { picture: "/hide-panels/light-hide-3.webp", kind: "card" },
+  { picture: "/hide-panels/pale-hide.webp", kind: "panel" },
+  { picture: "/hide-panels/pale-card.webp", kind: "card" },
+  { picture: "/hide-panels/pale-card-2.webp", kind: "card" },
+  { picture: "/hide-panels/pale-card-3.webp", kind: "card" },
+  { picture: "/map/label-gold.webp", kind: "label" },
+  { picture: "/map/label-pale.webp", kind: "label" },
+  { picture: "/map/label-closed.webp", kind: "label" },
+  { picture: "/map/label-action.webp", kind: "label" },
+] as const;
+
+type PanelPicture = (typeof PANEL_PICTURES)[number];
 
 function laidOver(under: Colour, over: Colour): Colour {
   const [red, green, blue, alpha] = over;
@@ -23,12 +41,15 @@ function hexOf([red, green, blue]: Colour): string {
   return `#${channels.map((channel) => channel.padStart(2, "0")).join("")}`;
 }
 
-async function hardToReadOn(page: Page, picture: string): Promise<ReadonlyArray<string>> {
+async function hardToReadOn(
+  page: Page,
+  { picture, kind }: PanelPicture,
+): Promise<ReadonlyArray<string>> {
   const texts = await textsOnPanel(page, picture);
   if (texts.length === 0) {
     return [];
   }
-  const patches = await panelPatches(page, picture);
+  const patches = await panelPatches(page, picture, kind);
   return texts.flatMap(({ text, colour, layersOnPanel }) => {
     const contrasts = patches.map((patch) => {
       const ground = layersOnPanel.reduce(laidOver, patch);

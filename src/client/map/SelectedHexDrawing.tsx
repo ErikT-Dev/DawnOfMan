@@ -4,21 +4,23 @@ import { Scene } from "three";
 import type { HexKey } from "../../shared/HexKey";
 import type { PlayerView } from "../../shared/PlayerView";
 import { hexCentre } from "../hexCentre";
-import { CoastPieces } from "./CoastPieces";
 import { coastPiecesOf } from "./coastPiecesOf";
+import { MapEvents } from "./events/MapEvents";
 import { drawHexPicture } from "./drawHexPicture";
 import { hexPictureCamera } from "./hexPictureCamera";
 import { MapLights } from "./MapLights";
-import type { MapModels } from "./MapModels";
+import { landPaintingAt } from "./paintings/landPaintingAt";
+import type { MapPaintings } from "./paintings/MapPaintings";
+import { PaintedCoast } from "./paintings/PaintedCoast";
+import { PaintedTile } from "./paintings/PaintedTile";
 import { MapPieces } from "./MapPieces";
-import { tileModelNameOf } from "./tileModelNameOf";
 import { TileShape } from "./TileShape";
 import { viewOfOneHex } from "./viewOfOneHex";
 
 type Props = {
+  readonly paintings: MapPaintings | null;
   readonly view: PlayerView;
   readonly at: HexKey;
-  readonly models: MapModels | null;
   readonly picture: HTMLCanvasElement;
   readonly screenScale: number;
 };
@@ -26,19 +28,19 @@ type Props = {
 const TILE_RADIUS = 0.985;
 
 export function SelectedHexDrawing(props: Props): ReactElement {
-  const { view, at, models, picture, screenScale } = props;
+  const { view, at, paintings, picture, screenScale } = props;
   const invalidate = useThree((three) => three.invalidate);
   const isOutdated = useRef(true);
   const scene = useMemo(() => new Scene(), []);
   const hexView = useMemo(() => viewOfOneHex(view, at), [view, at]);
   const coast = useMemo(
-    () => coastPiecesOf(view.hexes).filter((piece) => piece.at === at || piece.towards === at),
+    () => coastPiecesOf(view.hexes).filter((piece) => piece.at === at),
     [view.hexes, at],
   );
   useEffect(() => {
     isOutdated.current = true;
     invalidate();
-  }, [picture, at, hexView, coast, models, screenScale, invalidate]);
+  }, [picture, at, hexView, coast, paintings, screenScale, invalidate]);
   useFrame(({ gl }) => {
     if (isOutdated.current) {
       isOutdated.current = false;
@@ -51,17 +53,19 @@ export function SelectedHexDrawing(props: Props): ReactElement {
       {createPortal(
         <>
           <MapLights />
-          {hexView.hexes.map((hex) => (
-            <group key={hex.at} position={[x, 0, z]}>
-              <TileShape
-                hex={hex}
-                model={models?.[tileModelNameOf(hex)] ?? null}
-                radius={TILE_RADIUS}
-              />
-            </group>
-          ))}
-          {models === null ? null : <CoastPieces pieces={coast} models={models} />}
-          <MapPieces view={hexView} models={models} onChoose={null} />
+          {hexView.hexes.map((hex) => {
+            const painting = landPaintingAt(paintings, hexView, hex);
+            return painting === null || hex.kind !== "face_up" ? (
+              <group key={hex.at} position={[x, 0, z]}>
+                <TileShape hex={hex} radius={TILE_RADIUS} />
+              </group>
+            ) : (
+              <PaintedTile key={hex.at} at={hex.at} land={hex.land} painting={painting} />
+            );
+          })}
+          <PaintedCoast view={hexView} pieces={coast} paintings={paintings} />
+          <MapEvents view={hexView} paintings={paintings} />
+          <MapPieces view={hexView} paintings={paintings} onChoose={null} />
         </>,
         scene,
       )}

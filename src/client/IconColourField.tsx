@@ -13,6 +13,7 @@ export function IconColourField({ label, value, onChange }: Props): ReactElement
     <label className={styles["colour"]}>
       <span className={site["label"]}>{label}</span>
       <input
+        className={styles["colourField"]}
         type="color"
         value={value}
         onChange={(event) => {

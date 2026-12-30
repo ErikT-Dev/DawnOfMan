@@ -1,6 +1,7 @@
 import { MAINTENANCE_TEXTS } from "../../src/client/MAINTENANCE_TEXTS.ts";
 import { MIN_SCREEN_WIDTH } from "../../src/client/MIN_SCREEN_WIDTH.ts";
 import { SITE_STATUS_PATH } from "../../src/shared/SITE_STATUS_PATH.ts";
+import { siteMessageStyle } from "./siteMessageStyle.ts";
 
 const MESSAGE_CLASS = "maintenance-message";
 const ASKING_CLASS = "asking-site";
@@ -13,10 +14,10 @@ const HEAD = [
   `.${ASKING_CLASS} body{visibility:hidden}`,
   `@media (min-width:${String(MIN_SCREEN_WIDTH)}px){`,
   `.${CLOSED_CLASS} body>:not(.${MESSAGE_CLASS}){display:none!important}`,
-  `.${CLOSED_CLASS} .${MESSAGE_CLASS}{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:100vh;padding:24px;text-align:center}`,
-  `.${MESSAGE_CLASS} h1{margin:0;font-family:var(--font-heading);font-size:40px}`,
-  `.${MESSAGE_CLASS} p{margin:0;color:var(--soft)}`,
-  `.${MESSAGE_CLASS} button{min-height:40px;padding:0 24px;border:1px solid var(--ochre);border-radius:6px;background:var(--ochrebg);color:var(--ink);font:inherit;cursor:pointer}`,
+  siteMessageStyle(`${CLOSED_CLASS} .${MESSAGE_CLASS}`),
+  `.${MESSAGE_CLASS} button{align-self:flex-start;min-height:36px;padding:8px 32px;border:0 solid transparent;border-radius:10px;border-image:url("/button-panels/ochre-edge.webp") 24/12px/3px round;background:url("/button-panels/ochre.webp") 0 0/240px #c9862f;color:#160d06;font:20px/1.2 var(--font-painted);cursor:pointer}`,
+  `.${MESSAGE_CLASS} button:hover{filter:brightness(1.2)}`,
+  `.${MESSAGE_CLASS} button:focus-visible{outline:2px solid var(--focus);outline-offset:4px}`,
   "}",
   "</style>",
   "<script>",
@@ -33,11 +34,11 @@ const HEAD = [
 ].join("\n");
 
 const MESSAGE = [
-  `<main class="${MESSAGE_CLASS}">`,
+  `<main class="${MESSAGE_CLASS}"><div>`,
   `<h1>${MAINTENANCE_TEXTS.heading}</h1>`,
   `<p>${MAINTENANCE_TEXTS.text}</p>`,
   `<button type="button" onclick="location.reload()">${MAINTENANCE_TEXTS.button}</button>`,
-  "</main>",
+  "</div></main>",
 ].join("\n");
 
 export function withMaintenanceMessage(page: string): string {

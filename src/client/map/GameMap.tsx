@@ -1,5 +1,5 @@
 import { Canvas } from "@react-three/fiber";
-import type { ReactElement } from "react";
+import { useMemo, type ReactElement } from "react";
 import type { GameMapProps } from "../GameMapProps";
 import styles from "../GameScreen.module.css";
 import { CAMERA_POSITION } from "./CAMERA_POSITION";
@@ -12,13 +12,13 @@ import { MapBoardList } from "./MapBoardList";
 import { MapLights } from "./MapLights";
 import { MapScene } from "./MapScene";
 import { MapTileButtons } from "./MapTileButtons";
+import { useMapPaintings } from "./paintings/useMapPaintings";
 import { SelectedHexDrawing } from "./SelectedHexDrawing";
 import { useMapCamera } from "./useMapCamera";
-import { useMapModels } from "./useMapModels";
 import { useMapRoom } from "./useMapRoom";
+import { useUnlessDragged } from "./useUnlessDragged";
 import { useOpeningCamera } from "./useOpeningCamera";
 import { usePanByArrowKeys } from "./usePanByArrowKeys";
-import { WaterClock } from "./WaterClock";
 import { useScreenScale } from "../useScreenScale";
 
 type Props = GameMapProps;
@@ -29,14 +29,14 @@ const WHOLE_AREA = { x: 0, y: 0 } as const;
 export function GameMap(props: Props): ReactElement {
   const { view, selected, selectedHexPicture, tileChoosing, onChooseHex } = props;
   const tiles = { view, selected, tileChoosing };
-  const boards = hexBoardsOf(view, selected);
+  const boards = useMemo(() => hexBoardsOf(view, selected), [view, selected]);
   const { room, roomRef, areaRef } = useMapRoom();
   const scale = useScreenScale();
   const openingCamera = useOpeningCamera(view, CAMERA_TILT, room);
   const camera = useMapCamera(room?.offset ?? WHOLE_AREA, openingCamera);
   usePanByArrowKeys(camera);
-  const models = useMapModels();
-  const chooseHexUnlessDragged = camera.unlessDragged(onChooseHex);
+  const paintings = useMapPaintings();
+  const chooseHexUnlessDragged = useUnlessDragged(camera, onChooseHex);
   return (
     <>
       <div className={styles["canvas"]} {...camera.pointerHandlers}>
@@ -49,14 +49,13 @@ export function GameMap(props: Props): ReactElement {
             onPointerMissed={camera.unlessDragged(tileChoosing.letGo)}
           >
             <MapLights />
-            <WaterClock />
             <FitScene hexes={FOG_HEXES} tilt={CAMERA_TILT} camera={camera.camera} room={room}>
               <MapScene
                 {...tiles}
                 pointed={props.pointed}
                 foundTiles={props.foundTiles}
                 boards={boards}
-                models={models}
+                paintings={paintings}
                 onChoose={chooseHexUnlessDragged}
               />
             </FitScene>
@@ -64,7 +63,7 @@ export function GameMap(props: Props): ReactElement {
               <SelectedHexDrawing
                 view={view}
                 at={selected}
-                models={models}
+                paintings={paintings}
                 picture={selectedHexPicture}
                 screenScale={scale}
               />

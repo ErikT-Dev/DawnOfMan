@@ -11,11 +11,10 @@ type Props = {
   readonly card: EventCard;
 };
 
-type EventColours = CSSProperties & Readonly<Record<"--event-light" | "--event-dark", string>>;
+type EventColours = CSSProperties & Readonly<Record<"--event-colour", string>>;
 
 function coloursOf(spot: EventSpot): EventColours {
-  const token = eventSpotColourToken(spot);
-  return { "--event-light": `var(${token})`, "--event-dark": `var(${token}-dark)` };
+  return { "--event-colour": `var(${eventSpotColourToken(spot)})` };
 }
 
 export function EventSpotCard({ spot, card }: Props): ReactElement {

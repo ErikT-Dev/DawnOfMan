@@ -96,10 +96,10 @@
   measured: size-limit
   why: Three.js and React Three Fiber are about 200 KB of it; the rest is the game screen.
 - id: game-assets
-  name: The 3D models and their textures in public/models/ (Q113.3)
+  name: The map's paintings in public/map/ (Q185.10)
   limit: 8
   unit: MB
-  measured: harness project check, summing every file under public/models/ (Q113.3)
+  measured: harness project check, summing every file under public/map/ (Q185.10)
   why: A match must open within seconds on an ordinary connection; the files are cached after the first match.
 - id: emails-per-day
   name: Emails sent per day on the whole site
@@ -122,15 +122,15 @@
 - id: home-pictures
   name: The pictures the lobby loads
   limit: 300
-  unit: KB, the largest of the 3 home backgrounds plus the hide's picture and edge
+  unit: KB, the cave wall, the painted tent, the panel, button and box pictures and the painted font
   measured: harness project check, summing the files
-  why: One visit loads one background, and the lobby must open quickly.
+  why: The first screen loads them, and the lobby must open quickly.
 - id: match-pictures
   name: The pictures a match loads when it opens
   limit: 700
-  unit: KB, the drawn sea, the slate and its edge, the event icons and every picture file the map's fog, animals and storms use
+  unit: KB, the cave wall, the panel, button and box pictures and the event icons
   measured: harness project check, summing the files
-  why: They load beside the models of game-assets, and a match must open within seconds.
+  why: They load beside the paintings of game-assets, and a match must open within seconds.
 - id: tech-picture-small
   name: The largest small tech picture, the one shown on a card
   limit: 10

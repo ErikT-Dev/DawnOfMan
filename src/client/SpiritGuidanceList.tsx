@@ -41,7 +41,7 @@ export function SpiritGuidanceList({ view, tribe, canAct, onSend }: Props): Reac
                   onSend({ type: "receive_spirit_guidance", number });
                 }}
               >
-                <span>{number}</span>
+                <span className={styles["guidanceNumber"]}>{number}</span>
                 <span className={styles["price"]}>
                   <StatText text={price} tone="own-light" />
                 </span>

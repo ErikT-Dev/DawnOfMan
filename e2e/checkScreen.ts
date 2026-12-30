@@ -1,5 +1,5 @@
-import { AxeBuilder } from "@axe-core/playwright";
 import { expect, type Page, type TestInfo } from "@playwright/test";
+import { expectAccessible } from "./expectAccessible";
 import { expectNoTileNumbers } from "./expectNoTileNumbers";
 import { expectReadableOnPanels } from "./expectReadableOnPanels";
 import { expectStatsWithIcons } from "./expectStatsWithIcons";
@@ -11,7 +11,6 @@ export async function checkScreen(page: Page, testInfo: TestInfo, name: string):
   await expectNoTileNumbers(page);
   await expectStatsWithIcons(page);
   await expectReadableOnPanels(page);
-  const results = await new AxeBuilder({ page }).analyze();
-  expect(results.violations).toEqual([]);
+  await expectAccessible(page);
   await screenshot(page, testInfo, name);
 }

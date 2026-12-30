@@ -21,6 +21,6 @@ export function EndedMatchRecord({ store, recordId }: Props): ReactElement {
       onOpenAgain={() => void histories.open({ kind: "match_record", recordId })}
     />
   ) : (
-    <MatchRecord record={record} surface="slate" />
+    <MatchRecord record={record} />
   );
 }

@@ -1,18 +1,12 @@
-.panel:focus-visible {
-  outline: 2px solid var(--colour-heading);
-  outline-offset: 2px;
-}
-
 .back {
   flex: none;
 }
 
 .notice {
+  composes: box marked from "./Boxes.module.css";
+
   margin: 0;
   padding: var(--space-small) var(--space-medium);
-  border: 1px solid var(--colour-heading);
-  border-radius: var(--radius-control);
-  background: var(--colour-surface);
   font-size: var(--font-size-lead);
   line-height: 1.4;
 }
@@ -31,18 +25,6 @@
   min-height: 28px;
   font-size: var(--font-size-emphasis);
   cursor: pointer;
-}
-
-.showPassword input {
-  width: 20px;
-  height: 20px;
-  margin: 0;
-  accent-color: var(--colour-button-primary);
-}
-
-.showPassword input:focus-visible {
-  outline: 2px solid var(--colour-heading);
-  outline-offset: 2px;
 }
 
 .address {

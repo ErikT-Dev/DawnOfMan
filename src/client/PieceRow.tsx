@@ -22,7 +22,7 @@ export function PieceRow({ label, pieces, tileList }: Props): ReactElement | nul
         pieces={pieces}
         tileList={tileList}
         className={styles["choices"]}
-        pieceClassName={styles["choice"]}
+        pieceClassName={styles["pieceChoice"]}
       />
     </div>
   );

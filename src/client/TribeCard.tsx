@@ -9,18 +9,21 @@ import { TribeTimeBank } from "./TribeTimeBank";
 import { victoryPointsText } from "./victoryPointsText";
 
 type Props = ComponentProps<typeof TribeCardHeader> & {
+  readonly hasTurn: boolean;
   readonly isMatchOver: boolean;
   readonly clock: ClockView | null;
   readonly clockOffsetMs: number;
 };
 
-function tribeClass(isOwn: boolean, hasLeft: boolean): string {
-  const className = (isOwn ? styles["ownTribe"] : styles["tribe"]) ?? "";
-  return hasLeft ? `${className} ${styles["leftTribe"] ?? ""}` : className;
+function tribeClass(hasTurn: boolean, hasLeft: boolean): string | undefined {
+  if (hasLeft) {
+    return styles["leftTribe"];
+  }
+  return hasTurn ? styles["tribeWithTurn"] : styles["tribe"];
 }
 
 export function TribeCard(props: Props): ReactElement {
-  const { tribe, isMatchOver, clock, clockOffsetMs, isOwn } = props;
+  const { tribe, isMatchOver, clock, clockOffsetMs, hasTurn } = props;
   const counts = [
     ["Influence", tribe.influenceCount],
     ["Strength", tribe.strength],
@@ -28,7 +31,7 @@ export function TribeCard(props: Props): ReactElement {
     ["Age", tribe.age],
   ] as const;
   return (
-    <li className={tribeClass(isOwn, tribe.hasLeft)}>
+    <li className={tribeClass(hasTurn, tribe.hasLeft)}>
       <TribeCardHeader {...props} />
       <dl className={styles["tribeCounts"]}>
         {counts.map(([name, count]) => (

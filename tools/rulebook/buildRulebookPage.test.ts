@@ -1,7 +1,11 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { collectDefinedRules } from "../../kit/tools/harness-check/collectDefinedRules.ts";
+import { charactersOfFontFace } from "../check/charactersOfFontFace.ts";
 import { buildRulebookPage } from "./buildRulebookPage.ts";
+import { PAGE_PICTURES } from "./PAGE_PICTURES.ts";
+import { readCards } from "./readCards.ts";
+import { readHexes } from "./readHexes.ts";
 import { RULEBOOK_PATHS } from "./RULEBOOK_PATHS.ts";
 import { readSpecSections } from "./readSpecSections.ts";
 
@@ -52,8 +56,37 @@ describe("the rulebook page", () => {
     expect(missing).toEqual([]);
   });
 
+  it("shows the cave wall, the hide and the stone from the pictures published beside it", () => {
+    const pictures = [...page.matchAll(/url\("([^"]+)"\)|<img class="tent" src="([^"]+)"/gu)].map(
+      ([, inStyle, inPage]) => inStyle ?? inPage ?? "",
+    );
+    expect([...new Set(pictures)].sort()).toEqual(PAGE_PICTURES);
+  });
+
+  it("has one look, also on a computer set to dark mode", () => {
+    expect(page).toContain("color-scheme: light;");
+    expect(page).not.toMatch(/light-dark\(|data-theme|prefers-color-scheme/u);
+  });
+
+  it("draws every painted text with characters of the painted font", () => {
+    const fontFace = page.slice(page.indexOf("unicode-range:"));
+    const headings = [...page.matchAll(/<h[123]>(.*?)<\/h[123]>/gu)].map(([, text]) => text ?? "");
+    const techs = readCards().flatMap((card) => card.techs.map((tech) => tech.name));
+    const figures = [...page.matchAll(/<li><b>(.*?)<\/b>/gu)].map(([, text]) => text ?? "");
+    const texts = [...headings, ...figures, ...techs, ...readHexes().map((hex) => hex.land)];
+    const drawn = charactersOfFontFace(fontFace);
+    const missing = texts
+      .map((text) => text.replaceAll(/<[^>]*>/gu, ""))
+      .filter((text) => Array.from(text).some((character) => !drawn.includes(character)));
+    expect(headings.length).toBeGreaterThan(20);
+    expect(figures).toHaveLength(5);
+    expect(missing).toEqual([]);
+  });
+
   it("draws the icons and text with the game's own icons and font, loading nothing from elsewhere", () => {
     expect(page).toContain('@font-face{font-family:"Alegreya SC";src:url(data:font/woff2;base64,');
+    expect(page).toContain('font-family: "Painted Hand"');
+    expect(page).not.toContain("/fonts/painted-hand.woff2");
     expect(page).toMatch(
       /\.ic-food\{-webkit-mask-image:url\(data:image\/svg\+xml;base64,[^)]+\);mask-image:/,
     );

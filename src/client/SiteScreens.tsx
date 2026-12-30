@@ -2,7 +2,6 @@ import { useEffect, useMemo, type ReactElement, type ReactNode } from "react";
 import { accountPageOf } from "./accountPageOf";
 import type { GameScreenParts } from "./GameScreenParts";
 import { hasMatch } from "./hasMatch";
-import { GameIcon } from "./icons/GameIcon";
 import { historyPageOf } from "./historyPageOf";
 import { HomeScenery } from "./HomeScenery";
 import { isHistoryPage } from "./isHistoryPage";
@@ -16,6 +15,7 @@ import type { SiteStoreState } from "./SiteStoreState";
 import { siteNoticeText } from "./siteNoticeText";
 import type { SiteStore } from "./SiteStore";
 import styles from "./SiteScreens.module.css";
+import { SiteTitle } from "./SiteTitle";
 import { trySiteAgain } from "./trySiteAgain";
 import { useAddressHash } from "./useAddressHash";
 import { useOpenGameStore } from "./useOpenGameStore";
@@ -76,10 +76,7 @@ export function SiteScreens({ store, gameParts, humanCheck, onReload }: Props): 
   return (
     <div className={isInMatch ? styles["match"] : siteClass(state, page)}>
       {isInMatch ? null : <HomeScenery />}
-      <h1 className={styles["heading"]}>
-        <GameIcon name="Settlement" label={null} tone="current" />
-        Dawn of Man
-      </h1>
+      <SiteTitle isInMatch={isInMatch} />
       {messageInPlaceOfSite(store, state, onReload) ?? (
         <>
           <SiteNotice text={notice} onDismiss={isInMatch ? store.dismissNotice : null} />

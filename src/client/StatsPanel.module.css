@@ -11,17 +11,20 @@
 .boxes {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 6px;
+  gap: var(--space-small);
   margin: 0;
+}
+
+.box,
+.resource {
+  composes: box from "./Boxes.module.css";
 }
 
 .box {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 5px 7px;
-  border-radius: var(--radius-control);
-  background: var(--colour-surface);
+  padding: 12px 12px 10px;
 }
 
 .third {
@@ -90,10 +93,9 @@
 
 .meterTrack {
   grid-column: 1 / -1;
-  height: 10px;
-  overflow: hidden;
-  border-radius: var(--radius-meter);
+  height: 11px;
   background: var(--colour-meter-track);
+  clip-path: var(--brush-stroke-long);
 }
 
 .meterFill {
@@ -124,20 +126,20 @@
 .resources {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: var(--space-tiny);
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .resource {
+  --box-edge-width: var(--box-edge-width-small);
+
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: var(--space-tiny) 2px;
-  border-radius: var(--radius-board);
-  background: var(--colour-surface);
+  padding: 12px 2px 10px;
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-bold);
 }
@@ -152,25 +154,13 @@
 }
 
 .piece {
+  composes: plain from "./Buttons.module.css";
+
+  --button-edge-width: var(--button-edge-width-small);
+
   min-height: 26px;
   padding: 3px 10px;
-  border: 1px solid var(--colour-border);
-  border-radius: 14px;
-  background: var(--colour-button-quiet);
-  color: var(--colour-text);
-  font-family: var(--font-body);
   font-size: var(--font-size-small);
-  cursor: pointer;
-}
-
-.piece:hover,
-.piece[aria-pressed="true"] {
-  border-color: var(--colour-heading);
-}
-
-.piece:focus-visible {
-  outline: 2px solid var(--colour-heading);
-  outline-offset: 2px;
 }
 
 .learnings {
@@ -181,7 +171,7 @@
 
 .label {
   margin: var(--space-small) 0 0;
-  font-family: var(--font-heading);
+  font-family: var(--font-painted);
   font-size: var(--font-size-body);
   color: var(--colour-text-muted);
 }
@@ -235,6 +225,8 @@
 }
 
 .bonus {
+  composes: plain from "./Buttons.module.css";
+
   box-sizing: border-box;
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr) auto auto;
@@ -243,39 +235,14 @@
   width: 100%;
   min-height: 36px;
   padding: var(--space-tiny) var(--space-small) var(--space-tiny) 5px;
-  border: 1px solid var(--colour-border);
-  border-radius: var(--radius-control);
-  background: var(--colour-button-quiet);
-  color: var(--colour-text);
-  font-family: var(--font-body);
   font-size: var(--font-size-emphasis);
   font-weight: var(--font-weight-medium);
   line-height: 1.1;
   text-align: left;
-  cursor: pointer;
-}
-
-.bonus:hover:enabled {
-  border-color: var(--colour-heading);
-}
-
-.bonus[aria-pressed="true"] {
-  border-color: var(--colour-tile-choice);
-  background: var(--colour-chosen-line);
 }
 
 .bonus[aria-pressed="true"] :is(small, .bonusCount) {
   color: var(--colour-text);
-}
-
-.bonus:focus-visible {
-  outline: 2px solid var(--colour-heading);
-  outline-offset: 2px;
-}
-
-.bonus:disabled {
-  opacity: 0.62;
-  cursor: default;
 }
 
 .tileKind,
@@ -286,11 +253,12 @@
   width: 28px;
   height: 28px;
   padding: 2px;
-  border-radius: var(--radius-board);
 }
 
 .tileKindOnPaper {
+  padding: 4px;
   background: var(--colour-paper);
+  clip-path: var(--rough-swatch);
 }
 
 .landShape {
@@ -330,6 +298,8 @@
 }
 
 .boardAction {
+  composes: plain from "./Buttons.module.css";
+
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -339,14 +309,8 @@
   width: 100%;
   min-height: 46px;
   padding: 2px var(--space-small);
-  border: 1px solid var(--colour-button-border);
-  border-radius: var(--radius-control);
-  background: var(--colour-button);
-  color: var(--colour-text);
-  font-family: var(--font-body);
   font-size: var(--font-size-small);
   line-height: 1.15;
-  cursor: pointer;
 }
 
 .wideAction {
@@ -362,20 +326,6 @@
   font-weight: var(--font-weight-bold);
 }
 
-.boardAction:hover:enabled {
-  background: var(--colour-button-hover);
-}
-
-.boardAction:disabled {
-  opacity: 0.62;
-  cursor: default;
-}
-
-.boardAction:focus-visible {
-  outline: 2px solid var(--colour-heading);
-  outline-offset: 2px;
-}
-
 .giveUp {
   grid-column: 1 / -1;
 }
@@ -385,4 +335,39 @@
   align-items: center;
   justify-content: space-between;
   font-size: var(--font-size-small);
+}
+
+@media (width < 1920px) {
+  .box {
+    --box-edge-width: var(--box-edge-width-small);
+
+    padding: 10px 8px 8px;
+  }
+
+  .resource {
+    padding: 10px 0 8px;
+  }
+
+  .bonus {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    row-gap: 1px;
+  }
+
+  .bonus > :is(.tileKind, .tileKindOnPaper, .bonusTiles) {
+    grid-row: 1 / span 2;
+  }
+
+  .bonusGain,
+  .bonusCount {
+    grid-column: 3;
+    text-align: right;
+  }
+
+  .bonusGain {
+    align-self: end;
+  }
+
+  .bonusCount {
+    align-self: start;
+  }
 }

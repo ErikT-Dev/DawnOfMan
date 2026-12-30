@@ -1,30 +1,41 @@
 import type { HexKey } from "../../shared/HexKey";
 import type { HexView } from "../../shared/HexView";
 import { hexNeighbours } from "../hexNeighbours";
+import type { CoastLayer } from "./CoastLayer";
 import type { CoastPiece } from "./CoastPiece";
+import { discoveredLandOf } from "./discoveredLandOf";
+import { COAST_PAINTING_VERSIONS } from "./paintings/COAST_PAINTING_VERSIONS";
+import { coastPaintingNameOf } from "./paintings/coastPaintingNameOf";
 import { stableHashOf } from "./stableHashOf";
-import { variantNameOf } from "./variantNameOf";
+import { TILE_SIDES } from "./TILE_SIDES";
+import type { TileSide } from "./TileSide";
 
-const COAST_VARIANTS = 3;
-
-function isLand(hex: HexView): boolean {
-  return hex.kind === "face_up" && hex.land !== "Sea";
-}
-
-function hasCoastTowards(hexes: ReadonlyArray<HexView>, neighbour: HexKey): boolean {
-  const found = hexes.find((hex) => hex.at === neighbour);
+function isWater(hexes: ReadonlyArray<HexView>, at: HexKey): boolean {
+  const found = hexes.find((hex) => hex.at === at);
   return found === undefined || (found.kind === "face_up" && found.land === "Sea");
 }
 
-function coastPiecesAround(hexes: ReadonlyArray<HexView>, at: HexKey): ReadonlyArray<CoastPiece> {
-  const hash = stableHashOf(at);
-  return hexNeighbours(at).flatMap((towards, side) =>
-    hasCoastTowards(hexes, towards)
-      ? [{ at, towards, model: variantNameOf("coast", COAST_VARIANTS, hash + side) }]
-      : [],
-  );
+function coastPieceOf(at: HexKey, layer: CoastLayer, side: TileSide, version: number): CoastPiece {
+  return { at, side, layer, painting: coastPaintingNameOf(layer, side, version) };
+}
+
+function coastPiecesAround(hexes: ReadonlyArray<HexView>, land: HexKey): ReadonlyArray<CoastPiece> {
+  const neighbours = hexNeighbours(land);
+  return TILE_SIDES.flatMap((side, index): ReadonlyArray<CoastPiece> => {
+    const water = neighbours[index];
+    const sideOfWater = TILE_SIDES[(index + 3) % TILE_SIDES.length];
+    if (water === undefined || sideOfWater === undefined || !isWater(hexes, water)) {
+      return [];
+    }
+    const version = 1 + ((stableHashOf(land) + index) % COAST_PAINTING_VERSIONS.length);
+    return [
+      coastPieceOf(water, "shallows", sideOfWater, version),
+      coastPieceOf(water, "shore", sideOfWater, version),
+      coastPieceOf(land, "beach", side, version),
+    ];
+  });
 }
 
 export function coastPiecesOf(hexes: ReadonlyArray<HexView>): ReadonlyArray<CoastPiece> {
-  return hexes.filter(isLand).flatMap((hex) => coastPiecesAround(hexes, hex.at));
+  return discoveredLandOf(hexes).flatMap((land) => coastPiecesAround(hexes, land));
 }

@@ -14,7 +14,7 @@ export function renderPageHeader(summary: PageSummary): string {
   const links = summary.navigation.map(([id, title]) => `<a href="#${id}">${title}</a>`).join("");
   return [
     '<body>\n<header class="band head">\n<div class="wrap">',
-    "<h1>Dawn of Man</h1>",
+    '<h1><img class="tent" src="painted-tent.svg" alt=""><span class="name">Dawn of Man</span></h1>',
     `<p class="lede">${summary.lede}</p>`,
     '<p class="note">Every rule has a number, such as <a href="#T5.8">T5.8</a>. To suggest a change, comment on the rule and name its number.</p>',
     '<ul class="figs">',

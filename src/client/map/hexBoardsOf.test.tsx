@@ -1,14 +1,15 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { sampleView } from "../../hosts/testing/sampleView";
-import type { EventSpot } from "../../shared/EventSpot";
+import { EVENT_SPOT_NAMES } from "../../shared/EVENT_SPOT_NAMES";
 import type { FaceUpHexView } from "../../shared/FaceUpHexView";
 import type { PlayerView } from "../../shared/PlayerView";
 import { sampleTribe } from "../../shared/testing/sampleTribe";
 import { hexBoardsOf } from "./hexBoardsOf";
 import { hexBoardSvg } from "./hexBoardSvg";
 import { MapBoardList } from "./MapBoardList";
-import { pieceBadgeSvg } from "./pieceBadgeSvg";
+import { badgePaintingNameOf } from "./paintings/badgePaintingNameOf";
+import { boardLayersOf } from "./paintings/boardLayersOf";
 
 const SEA: FaceUpHexView = {
   kind: "face_up",
@@ -152,47 +153,61 @@ describe("hexBoardsOf", () => {
     expect(hexBoardsOf(settlementAlone, "0,0")[0]?.isHighlighted).toBe(true);
   });
 
-  it("draws improved amounts and the food type tech in green on the board picture", () => {
+  it("draws a brush stroke behind an improved amount only", () => {
     const [forest, meadows] = hexBoardsOf(viewWithImprovedForest(), "0,0");
     const improved = forest === undefined ? "" : hexBoardSvg(forest);
     const plain = meadows === undefined ? "" : hexBoardSvg(meadows);
     expect(improved).toContain(">+4</text>");
     expect(improved).toContain(">-1</text>");
-    expect(improved.match(/<rect [^>]*rx="7"/gu)).toHaveLength(1);
-    expect(plain.match(/<rect [^>]*rx="7"/gu)).toBeNull();
+    expect(improved.match(/<polygon /gu)).toHaveLength(3);
+    expect(plain.match(/<polygon /gu)).toHaveLength(1);
   });
 
-  it("draws the selection frame and the food type tech border together on a selected board", () => {
-    const view = viewWithImprovedForest();
-    const borders = /<rect [^>]*fill="none"/gu;
-    const [selectedForest, meadows] = hexBoardsOf(view, "0,0");
-    const [forest] = hexBoardsOf(view, "1,0");
-    expect(
-      selectedForest === undefined ? null : hexBoardSvg(selectedForest).match(borders),
-    ).toHaveLength(2);
-    expect(forest === undefined ? null : hexBoardSvg(forest).match(borders)).toHaveLength(1);
-    expect(meadows === undefined ? null : hexBoardSvg(meadows).match(borders)).toHaveLength(1);
-  });
-
-  it("draws a bottom border with the colour of its event under the board", () => {
-    const view = viewWithImprovedForest();
-    const [forest] = hexBoardsOf(view, null);
-    const shades = /<linearGradient /gu;
-    function shadesWith(eventSpot: EventSpot | null): number {
-      return forest === undefined
-        ? 0
-        : [...hexBoardSvg({ ...forest, eventSpot }).matchAll(shades)].length;
+  it("puts four amounts in two rows, larger than one row has room for", () => {
+    const [forest] = hexBoardsOf(viewWithImprovedForest(), null);
+    const amounts = (["Idea", "Production", "Skill", "Culture"] as const).map((name) => ({
+      name,
+      amount: -1,
+      isImproved: false,
+    }));
+    function rowsOf(count: number): ReadonlyArray<string | undefined> {
+      const svg =
+        forest === undefined ? "" : hexBoardSvg({ ...forest, amounts: amounts.slice(0, count) });
+      return [...svg.matchAll(/<g transform="translate\(\S+ (\d+)\) scale/gu)].map(([, y]) => y);
     }
-    expect(shadesWith(null)).toBe(0);
-    expect(shadesWith("Plenty")).toBe(1);
-    expect(shadesWith("Inhospitable")).toBe(1);
+    expect(rowsOf(3)).toEqual(["88"]);
+    expect(rowsOf(4)).toEqual(["74", "96"]);
   });
 
-  it("draws a tapped badge with a dashed ring", () => {
-    expect(pieceBadgeSvg({ piece: "Warrior", isTapped: true }, 2)).toContain("stroke-dasharray");
-    expect(pieceBadgeSvg({ piece: "Warrior", isTapped: false }, 2)).not.toContain(
-      "stroke-dasharray",
+  it("paints the selection and the food type tech around a board, together when both hold", () => {
+    const view = viewWithImprovedForest();
+    const [selectedForest] = hexBoardsOf(view, "0,0");
+    const [forest, meadows] = hexBoardsOf(view, null);
+    const layers = [selectedForest, forest, meadows].map((board) =>
+      board === undefined ? [] : boardLayersOf(board),
     );
+    expect(layers).toEqual([
+      ["board-blue", "board-edge-selected-tech"],
+      ["board-blue", "board-edge-tech"],
+      ["board-red"],
+    ]);
+  });
+
+  it("paints the event's border under the board", () => {
+    const [, meadows] = hexBoardsOf(viewWithImprovedForest(), null);
+    const layers = EVENT_SPOT_NAMES.map((eventSpot) =>
+      meadows === undefined ? [] : boardLayersOf({ ...meadows, eventSpot }),
+    );
+    expect(layers).toEqual([
+      ["board-event-inhospitable", "board-red"],
+      ["board-event-easy-going", "board-red"],
+      ["board-event-plenty", "board-red"],
+    ]);
+  });
+
+  it("paints a tapped badge on its own stone", () => {
+    expect(badgePaintingNameOf(true, 2)).toBe("badge-tapped-red");
+    expect(badgePaintingNameOf(false, 2)).toBe("badge-red");
   });
 
   it("describes every board in a text the map's readers can find", () => {

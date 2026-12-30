@@ -6,7 +6,6 @@ import { HomeScenery } from "./HomeScenery";
 import { LargeScreenPage } from "./LargeScreenPage";
 import { PageOutsideMaintenance } from "./PageOutsideMaintenance";
 import { PrivacyNotice } from "./PrivacyNotice";
-import { showHomePicture } from "./showHomePicture";
 import "./loadSiteStyles";
 
 function mountPrivacyNotice(): void {
@@ -27,5 +26,4 @@ function mountPrivacyNotice(): void {
   );
 }
 
-showHomePicture();
 mountPrivacyNotice();

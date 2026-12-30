@@ -1,9 +1,9 @@
 import type { ReactElement } from "react";
 import type { GameIntent } from "../shared/GameIntent";
 import type { TribeView } from "../shared/TribeView";
+import { ButtonText } from "./ButtonText";
 import styles from "./DiscoveriesWindow.module.css";
 import dialog from "./GameDialog.module.css";
-import { StatText } from "./icons/StatText";
 import { masterTargetText } from "./masterTargetText";
 
 type Props = {
@@ -29,7 +29,7 @@ export function MasterControls({ tribe, onSend }: Props): ReactElement | null {
                 onSend({ type: "master", target });
               }}
             >
-              <StatText text={masterTargetText(target)} tone="own-light" />
+              <ButtonText text={masterTargetText(target)} />
             </button>
           </li>
         ))}

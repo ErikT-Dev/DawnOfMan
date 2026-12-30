@@ -1,6 +1,7 @@
 :root {
   --colour-ground: #1c1712;
-  --colour-map-ground: #1f2d38;
+  --colour-map-ground: #1f2b3b;
+  --colour-painted-tile-base: #100d0b;
   --colour-map-sky: #c9b48f;
   --colour-map-sun: #ffe5c4;
   --colour-surface: #2b231a;
@@ -9,44 +10,49 @@
   --colour-slate-divider: rgba(150, 122, 88, 0.35);
   --colour-carved: rgba(16, 11, 7, 0.42);
   --colour-carved-deep: rgba(12, 8, 5, 0.5);
-  --colour-hide: #d7ba8d;
-  --colour-hide-text: #2b1a0e;
-  --colour-hide-text-muted: #3f2711;
-  --colour-hide-heading: #4c1c0b;
-  --colour-hide-icon: #54391f;
-  --colour-hide-link: #5c1f09;
-  --colour-hide-link-hover: #451505;
-  --colour-hide-border: #8a6236;
-  --colour-hide-divider: rgba(90, 55, 25, 0.4);
-  --colour-hide-box: rgba(255, 240, 208, 0.5);
-  --colour-hide-box-deep: rgba(255, 240, 208, 0.42);
-  --colour-hide-button: #d9b27a;
-  --colour-hide-button-hover: #e6c48f;
-  --colour-hide-button-border: #7a5128;
-  --colour-hide-improved: #193c10;
-  --colour-hide-away: #6e1a0c;
-  --colour-button-quiet: #2b231a;
+  --colour-title-edge: #140b05;
+  --colour-hide: #483424;
+  --colour-hide-text-muted: #d3c5a8;
+  --colour-hide-border: #947d5e;
+  --colour-hide-divider: rgba(170, 143, 106, 0.4);
+  --colour-soot: rgba(14, 10, 7, 0.46);
+  --colour-soot-solid: rgba(22, 18, 15, 0.86);
+  --colour-soot-faint: rgba(22, 18, 15, 0.22);
+  --colour-soot-deep: rgba(10, 7, 5, 0.78);
+  --colour-soot-under-mouse: rgba(62, 45, 28, 0.6);
+  --colour-chip: #2b231a;
   --colour-overlay: rgba(10, 8, 6, 0.6);
   --colour-border: #5b4a35;
   --colour-divider: #3a2f23;
   --colour-heading: #f0c477;
-  --colour-heading-on-paper: #6b4a1e;
+  --colour-heading-on-light-hide: #4c1c0b;
+  --colour-text-on-light-hide: #1c0f06;
   --colour-text: #f2e8d5;
   --colour-text-muted: #c4b393;
   --colour-icon: #f0dcb0;
+  --colour-icon-edge: #140d09;
   --colour-link: #f0c477;
   --colour-link-hover: #ffd99a;
-  --colour-button: #3a2f23;
-  --colour-button-hover: #4a3c2c;
   --colour-button-border: #7a6446;
   --colour-button-primary: #c9862f;
-  --colour-button-primary-hover: #dc9840;
   --colour-button-primary-border: #e0a34a;
   --colour-button-primary-text: #1c1712;
+  --colour-button-hide: #4b3320;
+  --colour-button-words: #f6ecd8;
+  --colour-button-words-on-ochre: #160d06;
+  --colour-button-words-muted: #dccdaf;
+  --colour-button-words-chosen: #ffd684;
+  --colour-button-words-off: #ab9a80;
+  --colour-button-off-shade: rgba(28, 24, 21, 0.72);
+  --colour-button-focus: #fff3c4;
   --colour-away: #e8907d;
   --colour-selection: #fff3c4;
   --colour-selection-fill: #fff6d8;
   --colour-tile-choice: #ffd45e;
+  --colour-torch-line: #ffd67a;
+  --colour-torch-line-picked: #ffeaa2;
+  --colour-torch-light: #bd6a13;
+  --colour-pale-light: #9c8a66;
   --colour-found-glow: #ffb52e;
   --colour-found-edge: #fff0a8;
   --colour-not-found: #14110f;
@@ -55,18 +61,22 @@
   --colour-gain: #b9e08a;
   --colour-step-now: #4a3716;
   --colour-paper: #f3e8cf;
-  --colour-paper-card: #efe3c8;
   --colour-paper-rule: #c9b48c;
-  --colour-paper-text: #2b231a;
   --colour-paper-border: #7a6446;
   --colour-discovered: #9fd39a;
   --colour-improved: #cdeebc;
   --colour-improved-tile: #d6f2c6;
-  --colour-improved-border: #3f9a35;
-  --colour-improved-text: #16661a;
   --colour-improved-glow: rgba(110, 210, 80, 0.5);
-  --colour-food-type-tech: #6fdc4f;
-  --colour-board-yield: #e6d6a0;
+  --colour-land-crack: #181310;
+  --colour-board-ink: #1a110b;
+  --colour-board-daub: #17100b;
+  --colour-board-improved: #8ea04e;
+  --colour-badge-icon: #f0e6cc;
+  --colour-badge-icon-dark: #20150c;
+  --colour-player-blue-tapped: #7db4ee;
+  --colour-player-red-tapped: #f07a62;
+  --colour-player-purple-tapped: #c79af2;
+  --colour-player-yellow-tapped: #f4d566;
   --colour-badge-ring: rgba(20, 15, 10, 0.45);
   --colour-meter-track: #3a2f23;
   --colour-meter-food: #d9a441;
@@ -86,14 +96,9 @@
   --colour-land-tundra: #b9c3c6;
   --colour-land-wetlands: #5c8c7c;
   --colour-hex-face-down: #6b5a44;
-  --colour-event-inhospitable: #8a72bd;
-  --colour-event-inhospitable-dark: #3f3160;
+  --colour-event-inhospitable: #8f6fd0;
   --colour-event-easy-going: #e2eaee;
-  --colour-event-easy-going-dark: #8497a5;
-  --colour-event-easy-going-glow: #ccdbe3;
-  --colour-event-plenty: #8fae58;
-  --colour-event-plenty-dark: #3d6130;
-  --colour-event-plenty-glow: #759e47;
+  --colour-event-plenty: #8fc24a;
   --colour-resource-food: #f0b54a;
   --colour-resource-food-dark: #a56a0c;
   --colour-resource-health: #ff8540;
@@ -129,6 +134,7 @@
   --colour-stat-craft: #bcd0d2;
   --colour-stat-craft-dark: #3d6266;
   --font-heading: "Alegreya SC", Georgia, "Times New Roman", serif;
+  --font-painted: "Painted Hand", var(--font-heading);
   --font-body: "Alegreya Sans", "Segoe UI", Arial, sans-serif;
   --font-weight-body: 400;
   --font-weight-medium: 500;
@@ -147,7 +153,8 @@
   --font-size-amount: 22px;
   --font-size-title-large: 26px;
   --font-size-heading: 48px;
-  --letter-spacing-heading: 0.04em;
+  --font-size-site-title: 60px;
+  --font-size-site-title-small: 38px;
   --letter-spacing-label: 0.08em;
   --space-tiny: 4px;
   --space-small: 8px;
@@ -156,7 +163,6 @@
   --control-min-height: 44px;
   --radius-small: 3px;
   --radius-meter: 5px;
-  --radius-board: 6px;
   --radius-control: 8px;
   --radius-panel: 10px;
   --radius-chip: 12px;
@@ -165,12 +171,142 @@
   --shadow-text-on-slate: 0 1px 2px rgba(0, 0, 0, 0.85);
   --shadow-title-on-picture:
     0 4px 12px rgba(0, 0, 0, 0.55), 0 0 28px var(--colour-ground), 0 0 10px var(--colour-ground);
-  --hide: url("/hide-panels/hide.webp") 0 0 / 620px var(--colour-hide);
-  --hide-edge: url("/hide-panels/hide-edge.webp") 60 / 30px / 9px round;
+  --shadow-around-title: drop-shadow(0 0 1px var(--colour-title-edge))
+    drop-shadow(0 0 2px var(--colour-title-edge)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.8));
+  --hide: url("/hide-panels/hide.webp") 0 0 / 600px var(--colour-hide);
+  --hide-edge: url("/hide-panels/hide-edge.webp") 36 / 24px / 7px round;
+  --hide-edge-golden: url("/box-edges/gold.webp") 24 / 14px / 4px round;
+  --light-hide-look: 64 fill / 64px / 6px round;
+  --rough-swatch: polygon(
+    1% 9%,
+    14% 2%,
+    31% 7%,
+    48% 1%,
+    66% 6%,
+    83% 0%,
+    98% 8%,
+    100% 34%,
+    97% 61%,
+    99% 90%,
+    85% 98%,
+    69% 93%,
+    52% 100%,
+    34% 95%,
+    17% 99%,
+    2% 92%,
+    3% 65%,
+    0% 38%
+  );
+  --rough-picture: polygon(
+    3.2% 5%,
+    8.8% 2.6%,
+    20.3% 2.1%,
+    27.3% 2.7%,
+    34.8% 2.3%,
+    46.1% 3.9%,
+    52.5% 1.2%,
+    61.6% 4%,
+    73.7% 0%,
+    84.3% 5%,
+    91.7% 2.9%,
+    97.1% 4.2%,
+    100% 10.1%,
+    99.9% 25.2%,
+    99.4% 35.3%,
+    98.6% 46.7%,
+    97.1% 62.1%,
+    97.9% 75.1%,
+    97.8% 87.5%,
+    96.6% 95.4%,
+    91.1% 98.9%,
+    79.3% 94.8%,
+    71% 96.6%,
+    64.6% 99.1%,
+    55.6% 100%,
+    44.1% 98.3%,
+    34.6% 98.3%,
+    24.9% 95.7%,
+    20.7% 99.2%,
+    7% 97.9%,
+    2.9% 95.8%,
+    1.2% 84.1%,
+    2% 78%,
+    0.7% 60.6%,
+    0.9% 52.9%,
+    2.5% 34.3%,
+    0.7% 27.7%,
+    0% 15.3%
+  );
+  --brush-stroke: polygon(
+    0% 55%,
+    1% 20%,
+    8% 30%,
+    19% 6%,
+    31% 26%,
+    45% 0%,
+    57% 24%,
+    70% 8%,
+    84% 30%,
+    97% 10%,
+    100% 45%,
+    99% 85%,
+    88% 72%,
+    74% 98%,
+    61% 76%,
+    46% 100%,
+    33% 74%,
+    17% 94%,
+    3% 78%
+  );
+  --brush-stroke-long: polygon(
+    0% 50%,
+    0.6% 18%,
+    3% 24%,
+    7% 8%,
+    12% 20%,
+    18% 4%,
+    25% 18%,
+    31% 6%,
+    38% 16%,
+    46% 0%,
+    53% 16%,
+    61% 5%,
+    68% 20%,
+    76% 6%,
+    83% 17%,
+    91% 4%,
+    97% 20%,
+    99.6% 14%,
+    100% 52%,
+    99.3% 88%,
+    95% 80%,
+    88% 96%,
+    81% 82%,
+    73% 98%,
+    65% 84%,
+    57% 95%,
+    49% 82%,
+    41% 100%,
+    33% 84%,
+    26% 97%,
+    19% 81%,
+    12% 95%,
+    5% 80%,
+    1% 92%
+  );
   --slate: url("/rock-panels/slate.webp") 0 0 / 560px var(--colour-slate);
   --slate-carved: linear-gradient(var(--colour-carved) 0 0), var(--slate);
   --slate-edge: url("/rock-panels/slate-edge.webp") 40 / 20px / 4px round;
   --slate-edge-width: 8px;
+  --box-edge-width: 14px;
+  --box-edge-width-small: 10px;
+  --button-edge-width: 12px;
+  --button-edge-width-small: 8px;
+  --button-under-mouse: brightness(1.2);
+  --button-pressed: brightness(0.8);
+  --shadow-around-picture: drop-shadow(0 0 1px var(--colour-icon-edge))
+    drop-shadow(0 0 1px var(--colour-icon-edge)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
+  --shadow-button: 0 2px 5px rgba(0, 0, 0, 0.45);
   --shadow-board: 0 4px 12px rgba(0, 0, 0, 0.55);
   --layout-edge: 16px;
   --layout-top-bar-height: 64px;

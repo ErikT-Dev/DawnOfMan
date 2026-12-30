@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { cardTechsOf } from "../shared/cardTechsOf";
 import type { HeldCard } from "../shared/HeldCard";
+import { ButtonText } from "./ButtonText";
 import styles from "./DiscoveriesWindow.module.css";
 import dialog from "./GameDialog.module.css";
 
@@ -26,7 +27,7 @@ export function DiscoverButton(props: Props): ReactElement | null {
       disabled={!canAct || !names.some((name) => picked.includes(name))}
       onClick={onDiscover}
     >
-      {text}
+      <ButtonText text={text} />
     </button>
   );
 }

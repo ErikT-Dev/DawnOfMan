@@ -6,7 +6,7 @@ import { viewFor } from "../src/rules/viewFor";
 import type { PlayerView } from "../src/shared/PlayerView";
 import { checkScreen } from "./checkScreen";
 import { differingPixels } from "./differingPixels";
-import { hideDrawnSea } from "./hideDrawnSea";
+import { hideCaveWall } from "./hideCaveWall";
 import { islandMatch } from "./islandMatch";
 import { partlyDiscovered } from "./partlyDiscovered";
 import { playerOn } from "./playerOn";
@@ -50,8 +50,8 @@ test("the fog looks the same wherever undiscovered land out of sight lies", asyn
   await showWholeFog(ann.page);
   await showWholeFog(bob.page);
   await checkScreen(ann.page, testInfo, "undiscovered-map");
-  await hideDrawnSea(ann.page);
-  await hideDrawnSea(bob.page);
+  await hideCaveWall(ann.page);
+  await hideCaveWall(bob.page);
   const wholeView = await steadyMapPicture(ann.page, panelsBesideTheMap(ann.page));
   const viewInSight = await steadyMapPicture(bob.page, panelsBesideTheMap(bob.page));
   expect(await differingPixels(ann.page, wholeView, viewInSight)).toBeLessThan(

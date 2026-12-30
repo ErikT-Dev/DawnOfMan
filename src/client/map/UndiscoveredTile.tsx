@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import type { MeshBasicMaterialParameters } from "three";
+import { UNSEEN_MATERIAL } from "./UNSEEN_MATERIAL";
 import type { HexKey } from "../../shared/HexKey";
 import { hexCentre } from "../hexCentre";
 
@@ -7,8 +7,6 @@ type Props = {
   readonly at: HexKey;
   readonly onChoose: (at: HexKey) => void;
 };
-
-const UNSEEN: [MeshBasicMaterialParameters] = [{ colorWrite: false, depthWrite: false }];
 
 export function UndiscoveredTile({ at, onChoose }: Props): ReactElement {
   const [x, z] = hexCentre(at);
@@ -21,7 +19,7 @@ export function UndiscoveredTile({ at, onChoose }: Props): ReactElement {
       }}
     >
       <cylinderGeometry args={[1, 1, 0.2, 6]} />
-      <meshBasicMaterial args={UNSEEN} />
+      <meshBasicMaterial args={UNSEEN_MATERIAL} />
     </mesh>
   );
 }

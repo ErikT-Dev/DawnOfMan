@@ -16,6 +16,8 @@
 }
 
 .dialog {
+  --dialog-padding: 25px;
+
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -23,18 +25,20 @@
   max-width: calc(100% - 2 * var(--layout-edge));
   max-height: calc(100% - 2 * var(--layout-edge));
   overflow-y: auto;
-  padding: 25px;
+  padding: var(--dialog-padding);
   color: var(--colour-text);
 }
 
 .wide {
+  --dialog-padding: 17px;
+
   width: 1120px;
-  padding: 17px;
 }
 
 .medium {
+  --dialog-padding: 17px;
+
   width: 1040px;
-  padding: 17px;
 }
 
 .narrow {
@@ -51,7 +55,7 @@
 .title {
   margin: 0;
   color: var(--colour-heading);
-  font-family: var(--font-heading);
+  font-family: var(--font-painted);
   font-size: var(--font-size-title-large);
 }
 
@@ -72,46 +76,38 @@
 }
 
 .button {
+  composes: hide from "./Buttons.module.css";
+
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   gap: var(--space-small);
   min-height: var(--control-min-height);
   padding: 0 var(--space-medium);
-  border: 1px solid var(--colour-button-border);
-  border-radius: var(--radius-control);
-  background: var(--colour-button);
-  color: var(--colour-text);
-  font-family: var(--font-body);
   font-size: var(--font-size-body);
-  font-weight: var(--font-weight-medium);
-  cursor: pointer;
 }
 
-.button:not(:disabled):hover {
-  background: var(--colour-button-hover);
-}
+.calm {
+  composes: box from "./Boxes.module.css";
 
-.button:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-
-.button:focus-visible {
-  outline: 2px solid var(--colour-heading);
-  outline-offset: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-medium);
+  padding: 14px 18px;
+  background-color: var(--colour-soot-solid);
 }
 
 .messages {
   position: sticky;
-  bottom: 0;
+  bottom: calc(-1 * var(--dialog-padding));
   display: flex;
   flex-direction: column;
   gap: var(--space-small);
 }
 
 .messages:has(p, button) {
-  padding: var(--space-small) 0;
+  margin-bottom: calc(-1 * var(--dialog-padding));
+  padding: var(--space-small) 0 var(--dialog-padding);
   background: var(--slate);
 }
 
@@ -121,13 +117,12 @@
 
 .painting {
   flex: none;
-  width: 60px;
+  width: 76px;
   aspect-ratio: 200 / 136;
   padding: 0;
-  overflow: hidden;
   border: 0;
-  border-radius: var(--radius-small);
   background: none;
+  filter: var(--shadow-around-picture);
   cursor: zoom-in;
 }
 
@@ -135,6 +130,7 @@
   display: block;
   width: 100%;
   height: 100%;
+  clip-path: var(--rough-picture);
 }
 
 .menu {
@@ -153,32 +149,13 @@
 }
 
 .menuLink {
+  composes: hide from "./Buttons.module.css";
+
   box-sizing: border-box;
   width: 100%;
   display: flex;
   align-items: center;
   min-height: 44px;
   padding: 0 var(--space-medium);
-  border: 1px solid var(--colour-button-border);
-  border-radius: var(--radius-control);
-  background: var(--colour-button);
-  color: var(--colour-text);
-  font-family: var(--font-body);
   font-size: var(--font-size-emphasis);
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.menuLink:disabled {
-  color: var(--colour-text-muted);
-  cursor: default;
-}
-
-.menuLink:not(:disabled):hover {
-  background: var(--colour-button-hover);
-}
-
-.menuLink:focus-visible {
-  outline: 2px solid var(--colour-heading);
-  outline-offset: 2px;
 }

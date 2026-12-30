@@ -2,6 +2,7 @@ import { mkdirSync } from "node:fs";
 import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
 import react from "@vitejs/plugin-react";
 import { configDefaults, defineConfig } from "vitest/config";
+import { bundledSourcePlugin } from "./tools/check/bundledSourcePlugin.ts";
 
 mkdirSync("dist/client", { recursive: true });
 
@@ -21,6 +22,7 @@ export default defineConfig({
         test: {
           name: "engine",
           pool: "threads",
+          isolate: false,
           environment: "node",
           include: [
             "src/rules/**/*.test.ts",
@@ -33,6 +35,7 @@ export default defineConfig({
       },
       {
         plugins: [
+          bundledSourcePlugin(["src/rules", "src/shared", "src/bots", "src/server"]),
           cloudflareTest(({ inject }) => ({
             wrangler: { configPath: "./wrangler.jsonc" },
             miniflare: {
@@ -59,6 +62,7 @@ export default defineConfig({
         test: {
           name: "client",
           pool: "threads",
+          isolate: false,
           environment: "jsdom",
           setupFiles: ["src/client/testing/cleanUpAfterEachTest.ts"],
           include: ["src/client/**/*.test.tsx", "src/hosts/**/*.test.ts"],

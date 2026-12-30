@@ -1,0 +1,101 @@
+@layer boxes {
+  .box,
+  .field {
+    --box-edge: url("/box-edges/soot.webp");
+
+    box-sizing: border-box;
+    border: 0 solid transparent;
+    border-radius: calc(var(--box-edge-width) * 0.83);
+    border-image: var(--box-edge) 24 / var(--box-edge-width) / calc(var(--box-edge-width) / 4) round;
+    background-color: var(--colour-soot);
+  }
+
+  .box:has(> input:checked) {
+    --box-edge: url("/box-edges/gold.webp");
+  }
+
+  .marked {
+    --box-edge: url("/box-edges/gold.webp");
+  }
+
+  .free {
+    border: 0 solid transparent;
+    border-image: url("/box-edges/free.webp") 24 / var(--box-edge-width) /
+      calc(var(--box-edge-width) / 4) round;
+  }
+
+  .field {
+    background-color: var(--colour-soot-deep);
+    color: var(--colour-text);
+    font-family: var(--font-body);
+  }
+
+  .field:hover {
+    background-color: var(--colour-soot-under-mouse);
+  }
+
+  .field::placeholder {
+    color: var(--colour-text-muted);
+    opacity: 1;
+  }
+
+  .field:is(select) {
+    appearance: none;
+    background-image: url("/box-edges/arrow.svg");
+    background-position: right 12px center;
+    background-repeat: no-repeat;
+    background-size: 16px;
+    cursor: pointer;
+  }
+
+  .field option {
+    background-color: var(--colour-ground);
+  }
+
+  .box:has(> input):hover {
+    background-color: var(--colour-soot-under-mouse);
+  }
+
+  .field:focus-visible,
+  .box:has(> input:focus-visible) {
+    outline: 2px solid var(--colour-heading);
+    outline-offset: 4px;
+  }
+
+  .tick,
+  .ring {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    appearance: none;
+    background: var(--mark) center / contain no-repeat;
+    cursor: pointer;
+  }
+
+  .tick {
+    --mark: url("/box-edges/tick-box.svg");
+  }
+
+  .tick:checked {
+    --mark: url("/box-edges/tick-box-ticked.svg");
+  }
+
+  .ring {
+    --mark: url("/box-edges/ring.svg");
+  }
+
+  .ring:checked {
+    --mark: url("/box-edges/ring-chosen.svg");
+  }
+
+  .tick:hover,
+  .ring:hover {
+    filter: var(--button-under-mouse);
+  }
+
+  .tick:focus-visible {
+    outline: 2px solid var(--colour-heading);
+    outline-offset: 2px;
+  }
+}

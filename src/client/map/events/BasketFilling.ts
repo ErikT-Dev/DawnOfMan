@@ -1,1 +1,1 @@
-export type BasketFilling = "empty" | "herbs" | "berries" | "both";
+export type BasketFilling = "empty" | "herbs" | "berries" | "few-berries" | "both";

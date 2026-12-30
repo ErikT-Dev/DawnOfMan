@@ -42,6 +42,9 @@ async function openFromLinkIn(page: Page, region: string): Promise<void> {
 test("anyone opens the privacy notice, with its sections in order", async ({ page }, testInfo) => {
   await page.goto("/privacy/");
   await expectPrivacyNotice(page);
+  await expect(page.getByRole("region", { name: "Picture credits" })).toContainText(
+    "The pictures are shown with rough edges and in other colours.",
+  );
   await checkAccountScreen(page, testInfo, "privacy-notice");
   await page.getByRole("link", { name: "licence file" }).click();
   await expect(page.getByText(/Icons made by Lorc/u)).toBeVisible();

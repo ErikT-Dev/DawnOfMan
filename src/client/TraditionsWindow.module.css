@@ -13,20 +13,21 @@
 .traditions {
   display: flex;
   flex-direction: column;
-  gap: var(--space-small);
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .tradition {
+  composes: box from "./Boxes.module.css";
+
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-small) 12px;
-  padding: var(--space-small) 12px;
-  border-radius: var(--radius-control);
-  background: var(--colour-surface);
+  padding: 7px 14px;
+  background-color: var(--colour-soot-solid);
 }
 
 .traditionText {
@@ -71,5 +72,12 @@
 }
 
 .price {
-  font-size: var(--font-size-small);
+  composes: figures from "./Buttons.module.css";
+
+  font-weight: var(--font-weight-bold);
+  text-align: right;
+}
+
+.guidanceNumber {
+  font-size: var(--font-size-title-small);
 }

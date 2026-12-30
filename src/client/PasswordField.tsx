@@ -1,5 +1,6 @@
 import { useState, type ReactElement } from "react";
 import { AccountField } from "./AccountField";
+import boxes from "./Boxes.module.css";
 import styles from "./AccountPanel.module.css";
 
 type Props = {
@@ -23,6 +24,7 @@ export function PasswordField({ label, isNew, value, onChange }: Props): ReactEl
       />
       <label className={styles["showPassword"]}>
         <input
+          className={boxes["tick"]}
           type="checkbox"
           checked={isShown}
           onChange={(event) => {

@@ -6,6 +6,7 @@ import { clickTargetsUnder24Pixels } from "./clickTargetsUnder24Pixels";
 import { differingPixels } from "./differingPixels";
 import { islandWithBonuses } from "./islandWithBonuses";
 import { ownBoard } from "./ownBoard";
+import { partsWiderThanTheirPlace } from "./partsWiderThanTheirPlace";
 import { showMadeUpView } from "./showMadeUpView";
 import { startMatchOfTwo } from "./startMatchOfTwo";
 import { steadyMapPicture } from "./steadyMapPicture";
@@ -19,6 +20,8 @@ const TWO_DIGIT_COUNTS = {
   victoryPoints: 23,
   endPoints: 14,
 } as const;
+const CLEAR_ABOVE_AN_ICON_PX = 9;
+const WIDEST_EVENT_CARDS = ["Leafy Greens", "Waterbody", "Shrublands"] as const;
 const PARTS_IN_ORDER = [
   "Points",
   "Food and Health",
@@ -45,6 +48,23 @@ function partOf(page: Page, name: string): Locator {
     .first();
 }
 
+async function expectClearSpaceAboveIcons(page: Page): Promise<void> {
+  const boxes = [
+    ...(await partOf(page, "Points").getByRole("term").all()),
+    ...(await partOf(page, "Tracks").getByRole("term").all()),
+    ...(await partOf(page, "Resources").getByRole("listitem").all()),
+  ];
+  expect(boxes.length).toBeGreaterThan(0);
+  for (const part of boxes) {
+    const clear = await part.evaluate((held) => {
+      const box = held.tagName === "LI" ? held : held.parentElement;
+      const icon = held.querySelector("svg");
+      return (icon?.getBoundingClientRect().top ?? 0) - (box?.getBoundingClientRect().top ?? 0);
+    });
+    expect(clear).toBeGreaterThanOrEqual(CLEAR_ABOVE_AN_ICON_PX);
+  }
+}
+
 async function expectCountsInside(card: Locator): Promise<void> {
   const box = await card.boundingBox();
   let end = { x: 0, y: 0 };
@@ -57,6 +77,20 @@ async function expectCountsInside(card: Locator): Promise<void> {
     expect(place.y > end.y || place.x >= end.x).toBe(true);
     end = { x: place.x + place.width, y: place.y };
   }
+}
+
+async function expectEventSpotsBesideTheClock(page: Page): Promise<void> {
+  const clock = await page.getByText("Turn ends in").boundingBox();
+  const spots = page.getByRole("list", { name: "Event spots" }).getByRole("listitem");
+  await expect(spots).toHaveText(WIDEST_EVENT_CARDS.map((card) => new RegExp(`${card}$`, "u")));
+  let end = 0;
+  for (const spot of await spots.all()) {
+    expect(await spot.evaluate((box) => box.scrollWidth <= box.clientWidth)).toBe(true);
+    const box = await spot.boundingBox();
+    expect(box?.x).toBeGreaterThanOrEqual(end);
+    end = (box?.x ?? Number.NaN) + (box?.width ?? Number.NaN);
+  }
+  expect(end).toBeLessThan(clock?.x ?? Number.NaN);
 }
 
 async function expectBarRowsWhole(page: Page): Promise<void> {
@@ -90,6 +124,7 @@ test("the stats panel puts the most important first, lights up a bonus's tiles, 
   const seen = viewFor(state, state.turn, 0);
   const view: PlayerView = {
     ...seen,
+    events: WIDEST_EVENT_CARDS,
     tribes: seen.tribes.map((tribe) => ({ ...tribe, ...TWO_DIGIT_COUNTS })),
   };
   await showMadeUpView(page, view);
@@ -110,6 +145,13 @@ test("the stats panel puts the most important first, lights up a bonus's tiles, 
       await expect(points).toHaveCount(1);
       await expectCountsInside(card);
     }
+  });
+  await test.step("no word on the board is cut, and the icons are clear of the edges of their boxes", async () => {
+    expect(await partsWiderThanTheirPlace(ownBoard(page))).toEqual([]);
+    await expectClearSpaceAboveIcons(page);
+  });
+  await test.step("the longest event names fit in the top bar", async () => {
+    await expectEventSpotsBesideTheClock(page);
   });
   await test.step("both rows of the bottom bar are whole, with and without a selection", async () => {
     await expectBarRowsWhole(page);

@@ -2,7 +2,7 @@
 
 Decided 2026-12-06. Dawn of Man is an online, turn-based multiplayer strategy game for 2-4 players
 on a hexagonal map: players move around the map and place buildings, one player's turn at a
-time while the others wait. It uses simple 3D graphics.
+time while the others wait. Its map is made of flat paintings (D17, phase 18; 3D models before).
 
 ## Summary
 
@@ -10,15 +10,14 @@ time while the others wait. It uses simple 3D graphics.
 |---|---|
 | Delivery | Desktop browsers only. No mobile support and no local install. |
 | Language | TypeScript everywhere: rules engine, client, server. |
-| 3D map | Three.js through React Three Fiber. |
-| Game UI | React (HTML) on top of the 3D canvas: menus, panels, turn controls. |
+| Map | Three.js through React Three Fiber, drawing flat paintings. |
+| Game UI | React (HTML) on top of the map canvas: menus, panels, turn controls. |
 | Rules engine | Pure TypeScript engine shared by the server, the simulator and the tests. |
 | Server | Cloudflare Workers + Durable Objects (one per game room, WebSocket Hibernation API). |
 | Data that outlives a room | Cloudflare D1: accounts, each player's unfinished matches, match history. |
 | Long matches | A match lasts many sessions; it is saved after every action and continued later. |
-| 3D models | Blender, built by Python scripts and checked with rendered previews; exported as glTF (`.glb`). |
-| Map terrain | Low-poly hex tile models made in Blender, one per terrain type with a few variants each; the client lays them out and adds water animation, fog of war, borders and highlights. |
-| Placeholder art | Kenney CC0 low-poly packs until custom models exist. |
+| Map paintings | Drawn by scripts in `art/`, exported as WebP. |
+| Map terrain | Painted hex tiles, several versions per land type; the client lays them out and adds fog of war, borders and highlights. |
 | Testing | Unit and scenario tests, bot simulator with invariants, leak test, Playwright e2e and screenshots. |
 | Tooling | Wrangler, Vite, Vitest, Playwright, ESLint and the other checks listed there, GitHub Actions; see "Tooling". |
 | Cost target | $0/month on the Cloudflare Free plan. |
@@ -31,8 +30,8 @@ time while the others wait. It uses simple 3D graphics.
 
 ## Client
 
-- **Three.js + React Three Fiber** draws the map, units and buildings, the camera (pan, zoom,
-  rotate) and picking (clicking a tile, unit or building).
+- **Three.js + React Three Fiber** draws the map, units and buildings, the camera (pan and zoom)
+  and picking (clicking a tile, unit or building).
 - **React with HTML/CSS** draws all other UI on top of the canvas, so buttons have accessible
   names and Playwright can test them.
 - The client only renders the player's view and sends intents. It never computes rule outcomes.
@@ -77,24 +76,20 @@ Open questions for the spec: what happens when a match resumes and not all playe
 
 ## Art pipeline
 
-1. **Blender**, driven by Python scripts that Claude writes. Claude renders a preview image,
-   checks it and adjusts. The owner can open any `.blend` file and fine-tune by hand.
-2. Models are exported as **glTF (`.glb`)** and loaded by Three.js.
-3. **Terrain tiles are made in Blender**: a simple but good-looking low-poly hex tile for each
-   usual terrain type (such as grassland, plains, forest, hills, mountains, desert, tundra,
-   marsh, coast and ocean), with details like trees, rocks, peaks and reeds, and 2-3 variants
-   per type so the map does not look repetitive. The client lays the tiles out on the map and
-   draws what changes during play: animated water, fog of war, borders and highlights for
-   selection and movement.
-4. **Kenney CC0 packs** are used as placeholders, so the game is playable before custom art
-   exists.
+1. **Scripts in `art/`**, written by Claude, draw every painting: tiles, shore, water, units,
+   settlements, events, backgrounds, panels and tech pictures. Claude looks at the result and
+   adjusts; the owner approves the look on pictures.
+2. The paintings are exported as **WebP** into `public/`, and Three.js draws them as flat pictures.
+3. **Terrain tiles** have about 6 versions per land type, chosen so that neighbours differ. The
+   client lays the tiles out on the map and draws what changes during play: fog of war, borders and
+   highlights for selection and movement. Nothing on the map is animated.
 
 ## Testing
 
 - Unit and scenario tests on the rules engine.
 - A bot simulator that plays seeded random games and checks invariants after every action.
 - A leak test: no message to a player contains anything hidden from them by fog of war.
-- Playwright e2e tests with 2-4 browsers in one room; screenshots of the 3D map.
+- Playwright e2e tests with 2-4 browsers in one room; screenshots of the map.
 
 ## Tooling
 
@@ -110,8 +105,7 @@ The tools used to build, check and deploy the game:
 | ESLint, Prettier, dependency-cruiser, knip, jscpd | Code rules, formatting, import direction, unused code, duplication. |
 | size-limit, secretlint | Client download budget; no secrets in the repo. |
 | GitHub Actions | Running the full check on every push and deploying from master. |
-| Blender (command line) | Running the model scripts and rendering previews; exporting glTF. |
-| glTF Validator | Checking every exported model before it is used. |
+| sharp | Turning the drawings of `art/` into WebP files. |
 
 ## Not chosen, and why
 

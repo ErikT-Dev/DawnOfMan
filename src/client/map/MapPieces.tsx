@@ -4,24 +4,19 @@ import type { PlayerView } from "../../shared/PlayerView";
 import type { Seat } from "../../shared/Seat";
 import { settlementOnHex } from "../settlementOnHex";
 import { unitOnHex } from "../unitOnHex";
-import { DOMESTICATION_MODEL_NAMES } from "./DOMESTICATION_MODEL_NAMES";
+import { DomesticationPiece } from "./DomesticationPiece";
 import type { HexPiece } from "./HexPiece";
-import type { MapModel } from "./MapModel";
-import type { MapModels } from "./MapModels";
-import { PieceMarker } from "./PieceMarker";
+import type { MapPaintings } from "./paintings/MapPaintings";
 import { PiecesOverTiles } from "./PiecesOverTiles";
 import { piecePlaceOf } from "./piecePlaceOf";
-import { unitModelNameOf } from "./unitModelNameOf";
+import { SettlementPiece } from "./SettlementPiece";
+import { UnitPiece } from "./UnitPiece";
 
 type Props = {
+  readonly paintings: MapPaintings | null;
   readonly view: PlayerView;
-  readonly models: MapModels | null;
   readonly onChoose: ((at: HexKey) => void) | null;
 };
-
-function modelNamed(models: MapModels | null, name: string): MapModel | null {
-  return models === null ? null : (models[name] ?? null);
-}
 
 function piecesOnHex(view: PlayerView, at: HexKey): ReadonlyArray<HexPiece> {
   const domestications = view.tribes.flatMap((tribe) =>
@@ -50,47 +45,50 @@ function domesticationRank(view: PlayerView, seat: Seat, at: HexKey): number {
     .filter((tribe) => tribe.domesticated.some((domesticated) => domesticated.at === at)).length;
 }
 
-export function MapPieces({ view, models, onChoose }: Props): ReactElement {
+export function MapPieces({ view, paintings, onChoose }: Props): ReactElement {
   return (
     <>
       <PiecesOverTiles />
       {view.tribes.flatMap((tribe) =>
         tribe.settlements.map((settlement) => (
-          <PieceMarker
+          <SettlementPiece
             key={`settlement ${settlement.at}`}
             seat={tribe.seat}
-            at={settlement.at}
+            settlement={settlement}
             place={placeOf(view, "settlement", settlement.at)}
-            model={modelNamed(models, settlement.level)}
+            paintings={paintings}
             onChoose={onChoose}
           />
         )),
       )}
       {view.tribes.flatMap((tribe) =>
         tribe.domesticated.map((domesticated) => (
-          <PieceMarker
+          <DomesticationPiece
             key={`${tribe.seat} ${domesticated.kind}`}
             seat={tribe.seat}
-            at={domesticated.at}
+            domesticated={domesticated}
+            rank={domesticationRank(view, tribe.seat, domesticated.at)}
+            isBesideASettlement={settlementOnHex(view, domesticated.at) !== null}
             place={placeOf(
               view,
               "domestication",
               domesticated.at,
               domesticationRank(view, tribe.seat, domesticated.at),
             )}
-            model={modelNamed(models, DOMESTICATION_MODEL_NAMES[domesticated.kind])}
+            paintings={paintings}
             onChoose={onChoose}
           />
         )),
       )}
       {view.tribes.flatMap((tribe) =>
         tribe.units.map((unit) => (
-          <PieceMarker
+          <UnitPiece
             key={`unit ${unit.at}`}
             seat={tribe.seat}
-            at={unit.at}
+            unit={unit}
+            isAlone={piecesOnHex(view, unit.at).length === 1}
             place={placeOf(view, "unit", unit.at)}
-            model={modelNamed(models, unitModelNameOf(unit))}
+            paintings={paintings}
             onChoose={onChoose}
           />
         )),

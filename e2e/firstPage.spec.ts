@@ -23,6 +23,22 @@ test("shows the game name as its heading at a desktop size", async ({ page }, te
   await screenshot(page, testInfo, "first-page");
 });
 
+test("draws the title in the painted font", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCSS(
+    "font-family",
+    /^"Painted Hand"/u,
+  );
+  function isLoaded(): Promise<boolean> {
+    return page.evaluate(() =>
+      [...document.fonts].some(
+        (font) => font.family.includes("Painted Hand") && font.status === "loaded",
+      ),
+    );
+  }
+  await expect.poll(isLoaded).toBe(true);
+});
+
 test("fills in a username that a new player can use as it is", async ({ page }) => {
   await page.goto("/");
   const field = page.getByRole("textbox", { name: "Username" });
@@ -50,6 +66,16 @@ test("links the tab icon as an SVG with a PNG fallback that both load", async ({
     expect(response.headers()["content-type"]).toContain(type ?? "");
     expect((await response.body()).length).toBeGreaterThan(0);
   }
+});
+
+test("shows the painted tent beside the site's name as the tab icon", async ({ page }) => {
+  const [tabIcon, titleTent] = await Promise.all(
+    ["/favicon.svg", "/painted-tent.svg"].map(async (address) =>
+      (await (await page.request.get(address)).text()).replace(/ viewBox="[^"]+"/u, ""),
+    ),
+  );
+  expect(tabIcon).toContain("<svg");
+  expect(tabIcon).toBe(titleTent);
 });
 
 test("shows only the larger screen message under 1280 pixels wide", async ({ page }) => {

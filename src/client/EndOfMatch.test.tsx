@@ -41,7 +41,10 @@ function sendRoom(rooms: FakeGameRooms, change: RoomOfNames): void {
   });
 }
 
-async function openEndedRoom(room: RoomOfNames = ENDED): Promise<OpenRoom> {
+async function openEndedRoom(
+  room: RoomOfNames = ENDED,
+  winners: PlayerView["winners"] = [1],
+): Promise<OpenRoom> {
   const site = new FakeSite(ANN_TOKEN, () => FakeSite.view(siteViewOf("Ann", room)));
   const rooms = new FakeGameRooms();
   render(
@@ -53,13 +56,19 @@ async function openEndedRoom(room: RoomOfNames = ENDED): Promise<OpenRoom> {
     />,
   );
   await screen.findByText("Connecting to the match.");
-  deliverView(rooms, matchView(9, [1]));
+  deliverView(rooms, matchView(9, winners));
   sendRoom(rooms, room);
   return { site, rooms };
 }
 
 function endOfMatch(): HTMLElement {
   return screen.getByRole("region", { name: "The match is over" });
+}
+
+function winnerPictures(): ReadonlyArray<readonly [name: string | null, file: string | null]> {
+  return within(endOfMatch())
+    .queryAllByRole("img", { name: /^A painted city/u })
+    .map((picture) => [picture.getAttribute("alt"), picture.getAttribute("src")]);
 }
 
 function playerTexts(): ReadonlyArray<string> {
@@ -85,6 +94,22 @@ describe("the end of the match", () => {
     expect(within(tribes).getByText("Winner")).toBeDefined();
     expect(within(tribes).queryByText("Waiting")).toBeNull();
     expect(screen.queryByText("Your turn")).toBeNull();
+  });
+
+  it.each([
+    [[1], [["A painted city for Ann", "/map/winner-blue.webp"]]],
+    [[2], [["A painted city for Bob", "/map/winner-red.webp"]]],
+    [
+      [1, 2],
+      [
+        ["A painted city for Ann", "/map/winner-beside-blue.webp"],
+        ["A painted city for Bob", "/map/winner-beside-red.webp"],
+      ],
+    ],
+    [[], []],
+  ] as const)("shows a city in the colour of each winner: seats %j", async (winners, pictures) => {
+    await openEndedRoom(ENDED, winners);
+    expect(winnerPictures()).toEqual(pictures);
   });
 
   it("names a player who left and waits for a second player before a rematch", async () => {

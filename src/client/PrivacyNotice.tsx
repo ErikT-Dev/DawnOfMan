@@ -41,7 +41,8 @@ export function PrivacyNotice({ contactAddress }: Props): ReactElement {
           <a className={styles["textLink"]} href="/player-icons/LICENCE.txt">
             licence file
           </a>{" "}
-          names the artist of each picture.
+          names the artist of each picture. The pictures are shown with rough edges and in other
+          colours.
         </p>
       </PrivacySection>
       <PrivacySection title="Your choices">

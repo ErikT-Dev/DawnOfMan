@@ -1,4 +1,5 @@
 import type { ReactElement } from "react";
+import boxes from "./Boxes.module.css";
 import styles from "./RoomAccessField.module.css";
 import site from "./site.module.css";
 
@@ -19,6 +20,7 @@ export function RoomAccessField({ isPublic, onChange }: Props): ReactElement {
       {CHOICES.map((choice) => (
         <label key={choice.name} className={styles["choice"]}>
           <input
+            className={boxes["ring"]}
             type="radio"
             name="room-access"
             checked={choice.isPublic === isPublic}

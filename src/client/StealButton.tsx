@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import type { StealPrice } from "../shared/StealPrice";
+import { ButtonText } from "./ButtonText";
 import controls from "./controls.module.css";
-import { StatText } from "./icons/StatText";
 
 type Props = {
   readonly price: StealPrice;
@@ -19,7 +19,7 @@ export function StealButton({ price, onSteal }: Props): ReactElement {
         onSteal(price.card);
       }}
     >
-      <StatText text={stealText} tone="own-light" />
+      <ButtonText text={stealText} />
     </button>
   );
 }

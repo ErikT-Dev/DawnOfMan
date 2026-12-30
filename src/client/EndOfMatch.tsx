@@ -5,6 +5,7 @@ import styles from "./EndOfMatch.module.css";
 import { GameIcon } from "./icons/GameIcon";
 import { PlayerIconImage } from "./PlayerIconImage";
 import site from "./site.module.css";
+import { WinnerPictures } from "./WinnerPictures";
 import { winnersText } from "./winnersText";
 
 type Props = {
@@ -22,6 +23,7 @@ export function EndOfMatch(props: Props): ReactElement {
   const headingId = useId();
   return (
     <section className={styles["end"]} aria-labelledby={headingId}>
+      <WinnerPictures winners={winners} players={players} />
       <h3 id={headingId} className={styles["title"]}>
         <GameIcon name="Influence" label={null} tone="own-light" />
         The match is over
