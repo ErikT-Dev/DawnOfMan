@@ -6946,3 +6946,28 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      Health as lost, and the engine follows the steps of T5 to know whether 0 is reached. The button's total counts all units, as the note says. Gains after the upkeep are not taken off.
   18. **The map's limit** holds for the opening view and after a change of the window's size too, or the map could stand where it cannot be dragged. The fog is the same large hexagon in every match (`FOG_HEXES`), so the limit gives nothing away.
 - **Where:** `docs/plan/phase-19-discoveries-map-buttons-and-upkeep.md`, D18; the spec and the code in phase 19. Readiness is phase 20 from now on.
+
+## Q214. Settled by the starter of phase 19
+
+- **From:** the starter of phase 19 (2026-12-30), who compared the phase file with the owner's note, the approved sketches, the spec and the code.
+- **Questions and solutions.** All easy to undo.
+  1. **How the Discover message names one discovery.** Stored action logs are read with the same schema as new messages (`GAME_ACTION_SCHEMA`), and old logs hold lists of 2. The message keeps its list `techs`; the engine refuses every list
+     that does not name exactly 1, with `invalid_choice`. So old logs load as they are, and the scenario "two at once are refused" can be played. `PROTOCOL_VERSION` still goes to 17, because an old page would send 2. Option: one name in place of
+     the list, with a second schema for old logs.
+  2. **The start of a turn.** The note selects "the untapped unit with the lowest number", and passes over units that can do nothing. At the start the first untapped unit that can do something is selected; when none can, the first untapped one;
+     when all are tapped, none. Option: always the first untapped one, from which the selection would jump on at once.
+  3. **Opening the page again in the middle of the own turn** selects a unit in the same way, since the selection is not kept anywhere. Option: nothing selected.
+  4. **When the selection stays.** After every action that leaves the selected unit able to act, also one that is not the unit's (learning, taking a card). A selected settlement or other tile stays selected too. Ending the turn clears it. When the
+     selected unit is lost, the next in line follows, as when it is tapped. Option: only after the unit's own actions.
+  5. **Forage on the map when there is something to choose.** Today the choices are fields in the tile's panel, filled in before the click. The Forage button on the map opens a small window with the same fields, "Forage" and "Cancel", and nothing is
+     done before "Forage". It opens for a Plenty tile that needs a choice, and when the resources foraging gives do not all fit. Option: forage at once with what the panel's fields say, which the player may not see while the chat is open.
+  6. **Which grey buttons a unit has.** One button for each kind of action. "Rebuild" stands there once for each lost level, and once in grey when none is lost. The two buttons for attacking a settlement (take, destroy) show only beside an enemy
+     settlement, as variants of Attack. The tribe's Exhaust and Recover stay with every unit. Scout stands in the bottom bar while a unit of the player is selected. After the match, and for a player who left, the buttons are gone, as today.
+     Option: every variant in grey, up to 5 buttons more on every unit.
+  7. **The close vote's reason.** The room's view does not say that the player has already called a vote in this round (SV1.4). It gets one field for it, seen only by that player.
+  8. **10 % and the corners of the map.** By calculation, 10 % outside is not enough to show a tile at a corner of the fog whole: that takes 13 to 15 %. The note asks for "about 10%" and for every tile at the edge to be reachable. The limit is 10 %, and
+     only towards the corners as much more as the outermost tile needs. The same holds when the map is zoomed out so far that more than 10 % shows by itself. Option: a strict 10 %, with a corner tile partly under a panel.
+  9. **Names of files and budgets.** The scenario files `techs.yaml` and `settlement-techs.yaml` become `discovery-effects.yaml` and `settlement-discoveries.yaml`, and the two budgets keep their ids but get names without "tech", since the owner sees them in
+     the harness report. The keys `techs:` in `data/cards.yaml` change with the spec. Renamed scenarios keep the phase they had in `harness/required.yaml` (TE-04).
+  10. **The rulebook page is published once for items 1 and 3.** Its own texts (`tools/rulebook/`) change together with the spec in item 1.1. Item 3 then changes nothing on it.
+- **Where:** `docs/plan/phase-19-discoveries-map-buttons-and-upkeep.md`, Progress; the spec in item 1.1, the code in the items named there.

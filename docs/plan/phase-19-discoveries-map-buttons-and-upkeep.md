@@ -1,6 +1,6 @@
 # Phase 19: Discoveries, map buttons and upkeep
 
-Status: approved
+Status: in progress
 
 ## Goal
 
@@ -46,7 +46,7 @@ text and a picture differ, the text wins. The gaps in the note are settled in Q2
    rules page's own texts, and the scenarios with their words (`techs`, `tech` and `tech_not_held` become
    `discoveries`, `discovery` and `discovery_not_held`) together with the harness driver, so that every
    earlier scenario keeps passing. A test finds "tech" in any text a player can see. Names inside the code, the picture
-   files and the budget ids stay (Q213.4). The rulebook page is published again.
+   files and the budget ids stay (Q213.4). The rulebook page changes with item 1 (Q214.10).
 
 ### What the view says
 
@@ -154,6 +154,7 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - **Gathering stays as it is**: it copies another player's bonus, and that is the effect of a learned discovery, not a free one. Option: drop it. Shows up on that card. (Q213.3)
 - **Names inside the code, picture files and two budget names keep "tech"**, because no player sees them. Option: rename about 200 files more. Shows up nowhere in the game. (Q213.4)
 - **3 scenarios leave** because they say the opposite of point 1, and many others get new names because of point 2. Option: none; they would fail. Shows up in the harness report. (Q213.5)
+- **Two scenario files and two budgets lose "tech" from their names.** Option: keep them. Shows up in the harness report. (Q214.9)
 
 **Greyed out buttons**
 
@@ -161,12 +162,14 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
   price. Option: all of them. (Q213.6)
 - **A unit shows the actions its kind can ever take**, locked ones in grey. A Warrior has no Forage button and a Human no Attack button. Option: every action on every unit. Shows up in the tile's panel. (Q213.7)
 - **Buttons that are no action of the game stay as they are**: menu, chat, Find, zoom, Close, Cancel. The site's 2,000 actions a day still answer with a message. Option: none. (Q213.8)
+- **Rare variants show only when they mean something**: "take" and "destroy" only beside an enemy settlement, "Rebuild" once in grey when nothing is lost. Option: all of them in grey, up to 5 buttons more. (Q214.6)
 
 **The map's buttons**
 
 - **Only the Scout button scouts, not a click elsewhere on its tile**, because a scouting costs Food, Action and Influence. Option: the whole tile, as with Move. (Q213.9)
 - **The second click of a double click, or a held key, does nothing on Forage, Hunt and Scout**, as with Move today. Option: it counts. (Q213.9)
 - **The new buttons hide while another choice is made on the map**, and far out, where the Move labels show no word. Option: always there. (Q213.9)
+- **Forage on the map opens a small window when there is something to choose** (a Plenty tile, or resources that do not fit), with "Forage" and "Cancel". Option: forage with what the tile's panel says. (Q214.5)
 
 **The turn and "Your tribe"**
 
@@ -175,6 +178,8 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
   other actions of the tribe do not count. Option: count only moving, foraging, hunting and scouting. (Q213.11)
 - **When the game selects a unit while you have the chat open, the chat stays open** and you can go on typing. Option: the tile's panel takes its place. (Q213.12)
 - **The list of units on "Your board" has no numbers** and keeps its own order. Option: the same order there. (Q213.13)
+- **A turn begins with the first untapped unit that can do something**, also when you open the page again during your turn. Option: always the first untapped one, and nothing after opening the page again. (Q214.2, Q214.3)
+- **What is selected stays selected after every action**, also after learning or taking a card, and ending the turn clears it. Option: only after the unit's own actions. (Q214.4)
 
 **Events on the map**
 
@@ -192,13 +197,14 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 **The map's edge**
 
 - **The limit also holds when a match opens and when the window changes size.** Option: only for what the note names. (Q213.18)
+- **Towards the 6 corners of the map up to about 15 % of the outside can show**, because with 10 % the outermost tile stays partly under a panel. Option: a strict 10 %. (Q214.8)
 
 **Protected files** (WF-04), expected: `harness/required.yaml`, `tools/harness/`, `tools/simulator/`, `tools/rulebook/` and
 `docs/rulebook/published.json`. The helper that changes one writes its line here.
 
 ## Waiting for the owner
 
-- [ ] **Publishing the rulebook page again** (claude.ai, "Dawn of Man rules"), for this whole phase: with the new rule and words after items 1 and 3,
+- [ ] **Publishing the rulebook page again** (claude.ai, "Dawn of Man rules"), for this whole phase: with the new rule and words after item 1,
   and after 17 if it changed again. Until each time it is published, `npm run check` fails at `harness:check`.
   - Steps: the owner says yes. It can be said at any time.
   - Check: the owner says so.
@@ -211,13 +217,102 @@ No secret, key, account or dashboard setting is needed.
 
 ## Progress
 
-Written by the starter.
+Written by the starter (2026-12-30).
+
+**Order:** 1.1, 1.2, 2.1, 2.2, 3.1, 3.2, 4.1, 4.2, 5.1, 5.2, 6.1, 6.2, 7, 8.1, 8.2, 9.1, 9.2, 16, 14.1, 14.2, 10.1, 10.2, 11.1, 11.2, 12.1, 12.2, 13.1, 13.2, 15.1, 15.2, 17.
+Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 depend on nothing after 3.
+
+**For every builder:**
+- Read the point of the note, Q213 and Q214 first, and the `APPROVED.md` of your item. The sketches are gitignored: read them, never change them. Their notes "a changed view raises `PROTOCOL_VERSION`" are met by item 2.1.
+- **The check while the page is not published:** `npm run check` fails at `harness:check` from item 1.1 until the rulebook page is published. Only that one failure is expected; run the later steps by themselves then.
+- **Scenarios** of this phase carry `phase: "19"`: an ordinary run reports them and does not fail on them. Read the harness report for yours. A new scenario field needs `harness/scenario-format.yaml`, `HARNESS.md` and
+  `tools/harness/` (`GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts`, `viewsForThen.ts`).
+- **Words:** what a player reads says "discovery" and "learned". Names inside the code keep "tech" (Q213.4).
+- **What the player can do is already in the view for tiles:** `own.tileChoices` (`tileChoicesOf.ts`, `unitTileChoicesOf.ts`) tries the real transitions, and `own.foodPrices`, `own.boardActions` and `own.stealPrices` are there too. Extend these; do not add a second way.
+- **Budgets to watch:** `server-cpu-per-action` (10 ms; `acceptAction.ts` builds every view twice), `awake-seconds-per-action` (9.48 of 10 in phase 17), `check-time` (4.11 of 5 minutes), `game-screen-code` (432 of 600 KB), `initial-download` (161 of 200 KB).
+  Write the figure into your note when you change it. No limit is raised.
+- `tools/harness/`, `tools/simulator/`, `tools/rulebook/` and `harness/required.yaml` are protected (WF-04): one line each under For the owner's approval.
+- Browser tests locally: only your screen's spec files, `--workers=2`, nothing listening on 8787 first (CF-06). The finisher commits the screenshots.
+
+### The rules and the word
+
+- [ ] **1.1 The spec, and the rulebook page** (large). All points; the table under Covers, Q213 and Q214. Every spec file, `data/cards.yaml` (key `techs:`, read by `tools/rulebook/readCards.ts`), `glossary.md`.
+  - Retire no id that still has a rule. Write UI2.1's lists anew where they contradict the note: two rows, "Move here", ticked techs on two cards, the board's boxes for upkeep. UI2.2 and UI2.6 part 7 lose what hides or fades a button. New: V2.4 (the order).
+  - The rulebook page's own texts in `tools/rulebook/` too (Q214.10). Make it with `npm run rulebook`. **Publish only when the coordinator says that the owner agreed**: compare the live page's version and hashes (`list_files`) with `docs/rulebook/published.json`
+    first, and stop when they differ. Phase 18, item 17.2 and Q211 say how it was done.
+- [ ] **1.2 The scenarios** (large). "Required scenarios" above, with `scenario-format.yaml`, `HARNESS.md`, the 3 new invariants in `invariants.yaml` and `required.yaml`. V2.4 needs a scenario, or `harness:check` reports a gap.
+  - **The present scenarios that learn 2 at once belong to done phases, so they must pass in every run.** Leave their steps as they are here; item 2.1 changes them in the commit that changes the engine. The 3 that leave go in 2.1 too.
+  - New fields to define: per action the reason it is not possible; the order; whether a unit can act; the forecast; free moves and what Plenty adds. Write them so that a scenario reads as a sentence, and note them here for 4 to 7.
+- [ ] **2.1 One Idea, one discovery: engine, bots, simulator** (large). D5.2, A1.4; `discovery.yaml`. `discoverTechs.ts` (exactly 1, Q214.1), `TECHS_PER_DISCOVERY.ts`, `src/bots/discoverIntents.ts` and `withDiscoverChoices.ts`, `PROTOCOL_VERSION` to 17.
+  - Then measure `simulated-match-ends`, `saved-match-size` and `check-time`, also with the phase-end counts of `SIMULATION_COUNTS.ts`, and write the figures here and under Waiting for the owner. Too long: better bots first (which card, which discovery, when to gain an Idea).
+  - A test that a stored log with a Discover of 2 still loads.
+- [ ] **2.2 The Discoveries window** (small). UI2.1, UI2.8. One choice in place of ticks: `useTechPicks.ts`, `TechPicks.ts`, `TechChoice.tsx`, `DiscoverButton.tsx`, `OwnCards.tsx`; `e2e/discoverTechs.ts`, `discoveryCards.spec.ts`.
+- [ ] **3.1 "Discovery" on every screen** (large). Point 2. `REASON_TEXTS.ts`, the windows, `boardActions`, tooltips ("you have a tech for its food type"), "Card 4 techs", names for screen readers, `e2e/`. The test: no text of `src/client/` that can be shown
+  holds the word, over the string literals and JSX texts, and one browser test over the open windows.
+- [ ] **3.2 "Discovery" in the harness** (large). 52 lines of `required.yaml`, 8 scenario files, the fields and `discovery_not_held` (`REASON_CODES.ts`), the driver, `coverage-exceptions.yaml`, the names of 2 budgets, the 2 file names (Q214.9). Each renamed entry keeps its
+  phase. A script does the bulk; read the result, since "discover 1 discovery" reads badly (Q213.2). Every earlier scenario passes.
+
+### What the view says
+
+- [ ] **4.1 Why not: a unit's actions** (large). Points 3, 4 and 6; `unavailable-actions.yaml`. Move, scout, forage, hunt, attack, create, train, build, upgrade, rebuild, domesticate, exhaust, recover, for each own unit: possible, or the first reason by Q213.6.
+  - The reason comes from the transitions' own refusals (`findActingUnit.ts`, `findSpendingRejection.ts`, `find*Rejection.ts`). For an action with a target, try every target and choose the reason by the order of Q213.6. "cannot_pay" must also say what is missing, for "Needs 1 Action".
+  - No reason may come from an undiscovered tile (MP-02): "No tile to move to", never why. `isHexInSight.ts`.
+  - It also says whether each unit can still do something (Q213.11). Where a unit can scout is in `tileChoices.units[].scout` already.
+- [ ] **4.2 Why not: everything else** (large). End turn, cards (take, steal, discover, master), traditions, spirit guidance, experience, craft, trade, abilities, purchases, choose later, and the close vote in the room's view (Q214.7; `CloseVotes.ts` knows it). `payableBoardActionsOf.ts`
+  joins the same way. The invariant `offered-actions-are-legal`: what is offered is accepted, what is refused in the view is refused by the engine. Measure `server-cpu-per-action`.
+- [ ] **5.1 The order in the saved state** (large). Point 6; `tribe-order.yaml`, V2.4. Units have no id today: they are known by their tile, and a settlement can share its tile with a unit. A number on each `Unit` and `Settlement` in the state would survive moving, training and escaping by
+  itself, because the transitions copy the piece; a list of tiles would have to follow every one of them. `tribeViewOf.ts` must then leave it out for everyone: `UnitView` and `Settlement` are shared types.
+  - `SAVE_SCHEMA_VERSION` 10 and the migration from 9: today `isSaveOutdated.ts` closes every other version (`Room.ts`, lines 45 and 231). Versions before 9 still close. The migration writes the new state and `schema_version` together, once, for running
+    matches and saved games. A fixture of version 9 with an old log of 2 discoveries is loaded, played on and closed (AR-09). `exportedReplayOf.ts` must not call such a match replayable.
+- [ ] **5.2 The order in the messages** (large). The new intent, `own` in the view, hostile tests (MP-10), `order-holds-every-piece`, `views-hide-hidden-information`, and the simulator reorders now and then.
+  - Allowed at any time in a running match: also in another player's turn, while a choice waits and during a scouting. `apply.ts` line 200 refuses everyone else. It changes no clock and only that player's state version (`acceptAction.ts` does this by itself when only `own` changes).
+  - The client needs to know which unit is which after a move (item 11): give the entries something that stays the same.
+- [ ] **6.1 The parts of the upkeep level and the total** (small). Point 8. `upkeepLevelOf.ts` adds the parts up already; the view gives each with its amount, the sum before and after the bounds of TB7.2, and units' Food plus the level's cost. For every tribe, from open information only.
+- [ ] **6.2 The forecast** (large). `end-of-turn-forecast.yaml`; Q213.16 and 17. `continueEndOfTurn.ts` runs the steps; use the same functions on a copy, without `passTurn`, and go on when a unit would be lost. In another player's turn the past-tense effects are left out, the city is not.
+  The invariant `forecast-matches-the-end-of-turn`.
+- [ ] **7 What an event changes for a unit** (small). Point 7; `event-hints.yaml`. `isEasyGoingMove` in `moveUnit.ts`, `plentyGainOf.ts`, `isEventSpotHex.ts`. Q213.14 and 15.
+
+### The screen
+
+- [ ] **8.1 The grey button, and a unit's buttons** (large). Point 4; UI2.2, UI2.5, UI2.7. One part with `aria-disabled` (not `disabled`, which cannot be reached), the reason in a tooltip and as its description. The look for "cannot be used" exists (phase 18, item 9). Used for `UnitActions.tsx`,
+  `unitTileActionsOf.ts` (which leaves buttons out today), `TradeChoices.tsx`, Scout and End turn (`BottomBar.tsx`, `UnitControls.tsx`), by Q214.6. `useDialogFocus.ts` steps over `disabled` only, so it needs no change.
+- [ ] **8.2 Every other button in a match** (large). `BoardActionButton.tsx`, `RowCard.tsx`, `StealButton.tsx`, `DiscoverButton.tsx`, `MasterControls.tsx`, `TraditionItem.tsx`, `SpiritGuidanceList.tsx`, `AbilityControl.tsx`, `CloseVoteQuestion.tsx`, `MatchMenuItems.tsx`; `isFreeToAct.ts` hides some today.
+  A button that waits for the server's answer may stay `disabled`.
+- [ ] **9.1 The limit of the map** (large). Point 9; UI2.2, Q213.18, Q214.8. One pure function from camera and room to the allowed camera, used for dragging, arrow keys and zooming (`useMapCamera.ts`, `zoomCamera.ts`). The camera's room is the part between the panels (`useMapRoom.ts`), the map is
+  `FOG_HEXES`, seen under `CAMERA_TILT`. The places where at most a given share is outside form a convex shape, so the nearest allowed place is always one place and the map slides along its edge. Drag from the start's camera, so that nothing is saved up beyond the edge.
+  Tests: every tile of `FOG_HEXES` can be brought whole into the room, at every zoom and in rooms from 1280x720 to 2560x1440.
+- [ ] **9.2 The limit everywhere else** (small). `openingCameraOf.ts`, a change of the window's size, `bringIntoView`, `useTilesInView.ts`. Browser tests in `mapView.spec.ts` at the 3 sizes; `scoutOnMap.spec.ts` and `chooseOnMap.spec.ts` still pass.
+- [ ] **16 The player's colour beside "Your board"** (small). Point 10; UI2.6. `TribeBoard.tsx`, the `swatch` of `TribeCardHeader.tsx`, at 17 px.
+- [ ] **14.1 Larger event pictures** (small). Point 5. `art/event-icons/event_icons.mjs` makes the present 264 px ones; 190 px on the screen needs about 760 px at 2560x1440 on a sharp screen. Loaded only when the window opens, and not counted in `match-pictures` (`tools/harness/MATCH_PICTURES.ts`).
+- [ ] **14.2 The Events window** (large). Point 5; UI2.3. `EventSpotCard.tsx`, `GameWindow.ts`, `OpenGameWindow.tsx`, `GameDialog.tsx` (wide). `EVENT_SPOT_TEXTS.ts` becomes the one source of the texts, with a test against E1.4 to E1.7. `eventSpots.spec.ts`; 0, 1 and 3 empty cards.
+- [ ] **10.1 "Your tribe", the list** (large). Point 6; UI1.3, UI2.7. `UnitControls.tsx`, `PieceRow.tsx` and `PieceButton.tsx` (`TribePieces.tsx` uses `PieceList.tsx` too and gets no numbers, Q213.13). Numbers, the tapped look, the 4 steps, measured, never more than 2 lines; the full text on pointing.
+  18 test files name "Your units" or "Your settlements". Screenshots with 2, 4 and 6 units and with many settlements, with and without Scout.
+- [ ] **10.2 Dragging and the keyboard** (large). Point 6. No library (FE-09). The order shows at once, marked as waiting, and goes back when it is refused (FE-04). A drag never selects, a click never drags; reordering by keyboard is announced; nothing moves with `prefers-reduced-motion`.
+- [ ] **11.1 The selection stays and goes on** (large). Point 6; Q213.11 and Q214.4. `useSelectedHex.ts` keeps a tile and `useGameChoices.ts` clears it in `send`: it must follow the unit instead, by what item 5.2 gives it, also over moves, a scouting's last step and an attack. Then the next in line.
+  A refused action leaves the selection where it was.
+- [ ] **11.2 The turn begins with a unit** (large). Q213.12, Q214.2 and 3. The map moves as from the list (`useListedTile.ts`, `show`). An open chat stays (`usePlaceUnderTribes.ts`), the focus stays in a text field or window. A choice of the morning comes first (TB1.2). Browser test: a whole turn with the
+  keyboard alone (exit criterion).
+- [ ] **12.1 "Move", "Stay", Forage and Hunt on the map** (large). Point 3; UI2.2, UI2.5, UI2.11, Q213.9, Q214.5. `moveChoiceOf.ts`, `scoutingChoiceOf.ts`; new labels beside `TileChoiceButtons.tsx`, with its `SMALLEST_RADIUS_WITH_TEXT`, `ignoreHeldKey`, `useRepeatedClick.ts` and
+  `unlessDragged`, and the places of `APPROVED.md`. Health for missing Food on the button (`withMissingFoodPrice.ts`). They must not cover a Move label at any zoom.
+- [ ] **12.2 Scout on the map** (small). One click sends `start_scouting` with the unit and the tile, which pays and uncovers in one step already. Names that tell the buttons apart by direction ("Scout, north-east of Human in Meadows"), never by number (`expectNoTileNumbers.ts`). `scoutOnMap.spec.ts`.
+- [ ] **13.1 The red mark** (small). Point 7. On every Inhospitable tile with own units, reachable by keyboard, with its explanation; at any zoom where the board can be read.
+- [ ] **13.2 "Move (free)", "Forage +1", "Hunt +1"** (large). Point 7. A painted label for each event colour (`art/`, beside `label-action.webp`), the explanation box, the longer labels at every zoom. `eventSpots.spec.ts`.
+- [ ] **15.1 The upkeep button and the stripes** (large). Point 8; UI2.6. `TrackMeters.tsx`, `trackMetersOf.ts`, `trackBoxesOf.ts` (loses 2 boxes), own and other boards, longest total on the button at the 3 sizes. The stripes also need words for a screen reader. No stripes: Q213.16.
+- [ ] **15.2 The Upkeep window** (large). Point 8. The trail's costs come from `UPKEEP_COSTS.ts`, which is in `src/rules/`: the client cannot import it, so it moves to `src/shared/` like `FOOD_PER_UNIT.ts`. Below 0 and above 16; another tribe's texts.
+- [ ] **17 The rulebook page once more** (small). Compare it with the spec; publish again only if it changed, with the owner's go-ahead for the phase.
 
 **For the deployer:** follow "Deploying" in `docs/plan/README.md`.
 
 ### Finish
 
 Weekly usage at the start: 53 % (shown in a 2x week)
+
+For the finisher, besides `phase-helpers.md`: tick off the 10 points of the note here, put every sketched part beside its approved picture, and play one match saved by the live version (9) on the branch's code.
+
+#### Helper log
+
+| Job | Minutes | Tokens | Tool calls | Result |
+|---|---|---|---|---|
 
 ## Report
 
