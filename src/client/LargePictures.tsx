@@ -4,6 +4,7 @@ import type { LargePicture } from "./LargePicture";
 import { largePicturePlace } from "./largePicturePlace";
 import { ShowLargePictureContext } from "./ShowLargePictureContext";
 import { techPictureUrl } from "./techPictureUrl";
+import { useScreenScale } from "./useScreenScale";
 
 type Props = {
   readonly children: ReactNode;
@@ -11,6 +12,7 @@ type Props = {
 
 export function LargePictures({ children }: Props): ReactElement {
   const [shown, setShown] = useState<LargePicture | null>(null);
+  const scale = useScreenScale();
   return (
     <ShowLargePictureContext value={setShown}>
       {children}
@@ -24,6 +26,7 @@ export function LargePictures({ children }: Props): ReactElement {
             ...largePicturePlace(shown.beside, {
               width: window.innerWidth,
               height: window.innerHeight,
+              scale,
             }),
             backgroundImage: `url("${techPictureUrl(shown.tech, "small")}")`,
           }}
