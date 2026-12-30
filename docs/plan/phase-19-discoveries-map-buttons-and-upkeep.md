@@ -205,6 +205,10 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - **The limit also holds when a match opens and when the window changes size.** Option: only for what the note names. (Q213.18)
 - **Towards the 6 corners of the map up to about 15 % of the outside can show**, because with 10 % the outermost tile stays partly under a panel. Option: a strict 10 %. (Q214.8)
 
+**The Discoveries window**
+
+- **A round mark beside each discovery, one choice over all your cards**, and the button of that card says "Discover". Option: a Learn button beside every discovery. (Q218)
+
 **The simulator**
 
 - **The bots that play the test matches play better**, so that a match still ends well within 400 rounds; no limit is raised. Option: leave them as they were, and a match between 2 bots takes up to 531 rounds. Shows up nowhere in the game. (Q217.1)
@@ -284,7 +288,10 @@ Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 
   - `harness:phase-end` fails only for the scenarios and invariants of items 4 to 7.
   - **For 2.2:** the window still lets 2 be ticked, and the server refuses that now; its note reads "1 techs". `e2e/discoverTechs.ts`, `takeAMasterCard.ts` and `useAnAbility.ts` still learn 2 at once, so their browser tests fail until 2.2. A browser test that needs 2 discoveries needs a
     second summer round.
-- [ ] **2.2 The Discoveries window** (small). UI2.1, UI2.8. One choice in place of ticks: `useTechPicks.ts`, `TechPicks.ts`, `TechChoice.tsx`, `DiscoverButton.tsx`, `OwnCards.tsx`; `e2e/discoverTechs.ts`, `discoveryCards.spec.ts`.
+- [x] **2.2 The Discoveries window** (small). UI2.1, UI2.8. One choice in place of ticks: `useTechPicks.ts`, `TechPicks.ts`, `TechChoice.tsx`, `DiscoverButton.tsx`, `OwnCards.tsx`; `e2e/discoverTechs.ts`, `discoveryCards.spec.ts`.
+  - **Done (2026-12-30).** Radio buttons over all cards held (Q218); a Discover button works only for the choice on its own card. `discoveryCards.spec.ts` passes locally at all three sizes. The help text of `invalid_choice` says the new rule.
+  - **For 3.1:** the texts written here already say "discovery" (the note above the cards, "Learning the discovery."); every other "tech" in the window is still there, such as the list name "Card 4 techs".
+  - **For 8.2:** the Discover button is `disabled` when nothing on its card is chosen or it is not the player's turn. A missing Idea or Action does not grey it yet.
 - [ ] **3.1 "Discovery" on every screen** (large). Point 2. `REASON_TEXTS.ts`, the windows, `boardActions`, tooltips ("you have a tech for its food type"), "Card 4 techs", names for screen readers, `e2e/`. The test: no text of `src/client/` that can be shown
   holds the word, over the string literals and JSX texts, and one browser test over the open windows.
 - [ ] **3.2 "Discovery" in the harness** (large). 52 lines of `required.yaml`, 8 scenario files, the fields and `discovery_not_held` (`REASON_CODES.ts`), the driver, `coverage-exceptions.yaml`, the names of 2 budgets, the 2 file names (Q214.9). Each renamed entry keeps its

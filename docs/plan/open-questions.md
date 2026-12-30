@@ -7003,3 +7003,12 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   2. **A tribe's last unit** cannot be lost (TB3.3), so its bot works for Production before Food, and pays for it down to 1 Health. Before, such a tribe foraged Food for hundreds of rounds. Option: feed it first, as before.
   3. **Two seeds in the simulator's own tests** are others, as in Q180.3: the old ones no longer reach a choice that runs out of time and an escape. What the tests expect is unchanged.
 - **Where:** `src/bots/`, `tools/simulator/simulateMatch.test.ts`.
+
+## Q218. Choosing the one discovery in the Discoveries window (phase 19, item 2.2)
+
+- **From:** the builder of item 2.2 (2026-12-30).
+- **Questions and solutions.** All easy to undo.
+  1. **One choice over all cards held.** A round mark stands beside every discovery that can be learned, in place of a tick box. Choosing another one, also on another card, moves the choice, and only the button of that card can be used. Option: a
+     Learn button beside every discovery, which UI2.1 does not say.
+  2. **The button says "Discover"**, without a number, since it is always 1. The card's number is in its name for screen readers. While the server answers, the message is "Learning the discovery.". Option: the discovery's name on the button.
+- **Where:** `src/client/OwnCards.tsx`, `OwnCardTech.tsx`, `DiscoverButton.tsx`.
