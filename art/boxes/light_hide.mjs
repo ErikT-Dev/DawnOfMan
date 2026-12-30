@@ -9,9 +9,18 @@ const WAVE = 9;
 const INK = [17, 11, 8];
 
 export const LIGHT_HIDE = { width: MIDDLE.width + 2 * SLICE, height: MIDDLE.height + 2 * SLICE };
-export const LIGHT_HIDE_SEEDS = { "light-hide": 0, "light-hide-2": 57, "light-hide-3": 128 };
 
 const CARD = { deep: [172, 134, 90], light: [212, 174, 124], worn: [236, 208, 162] };
+const PALE = { deep: [208, 178, 132], light: [236, 212, 168], worn: [248, 230, 192] };
+
+export const LIGHT_HIDES = {
+  "light-hide": { seed: 0, colours: CARD },
+  "light-hide-2": { seed: 57, colours: CARD },
+  "light-hide-3": { seed: 128, colours: CARD },
+  "pale-card": { seed: 0, colours: PALE },
+  "pale-card-2": { seed: 57, colours: PALE },
+  "pale-card-3": { seed: 128, colours: PALE },
+};
 
 const noiseAt = createTiledNoise(MIDDLE);
 
@@ -22,7 +31,7 @@ const distanceToEdge = (x, y) => {
   return CORNER - outside - Math.min(Math.max(across, down), 0);
 };
 
-export const lightHideColourAt = (seed, { deep, light, worn } = CARD) => {
+export const lightHideColourAt = ({ seed, colours: { deep, light, worn } }) => {
   const layer = (across, down, octaves, from) => (x, y) =>
     noiseAt(x, y, { across, down, octaves, seed: seed + from });
   const wave = layer(7, 8, 2, 5);

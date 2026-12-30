@@ -20,13 +20,21 @@ export const BUTTON_EDGES = {
     glint: [196, 150, 98],
     band: BUTTON_BAND,
   },
+  pale: {
+    ink: [23, 15, 10],
+    line: null,
+    glint: [255, 243, 214],
+    shade: [112, 74, 36],
+    band: { ink: [10, 6], line: BUTTON_BAND.line },
+  },
 };
 
 const BOX_BAND = { ink: [11, 7], line: [6, 8, 13, 16] };
 const FREE_BAND = { ink: null, line: [4, 6, 9, 12] };
 const WORN_LINE = { across: 45, down: 27, seed: 90, gap: [0.24, 0.42] };
 const BROKEN_LINE = { across: 7, down: 4, seed: 31, gap: [0.46, 0.56] };
-const NOTHING = { rgb: [0, 0, 0], alpha: 0 };
+const BLACK = [0, 0, 0];
+const NOTHING = { rgb: BLACK, alpha: 0 };
 
 export const BOX_EDGES = {
   soot: { ink: [15, 11, 8], line: [104, 86, 62], glint: null, band: BOX_BAND },
@@ -70,7 +78,7 @@ const over = (above, below) => {
   return { rgb: mix(below.rgb, above.rgb, share), alpha };
 };
 
-export const edgeColourAt = ({ ink, line, glint, band, strokes = WORN_LINE }) => {
+export const edgeColourAt = ({ ink, line, glint, shade = BLACK, band, strokes = WORN_LINE }) => {
   return (x, y) => {
     const inside = insideAt(x, y);
     const grain = noiseAt(x, y, { across: 45, down: 27, octaves: 2, seed: 90 });
@@ -82,7 +90,7 @@ export const edgeColourAt = ({ ink, line, glint, band, strokes = WORN_LINE }) =>
         ? { rgb: ink, alpha: 0 }
         : slope > 0
           ? { rgb: glint, alpha: clamp(slope * 0.42) * fade * (0.45 + 0.7 * grain) }
-          : { rgb: [0, 0, 0], alpha: clamp(-slope * 0.5) * fade };
+          : { rgb: shade, alpha: clamp(-slope * 0.5) * fade };
     const rough = inside + 5 * (grain - 0.5);
     const border =
       band.ink === null

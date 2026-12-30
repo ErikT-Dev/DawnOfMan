@@ -2,7 +2,8 @@ import { mkdirSync } from "node:fs";
 import { BOX_EDGES, EDGE, edgeColourAt, PANEL_EDGE } from "../button-panels/edge.mjs";
 import { FACE, faceColourAt, PANEL_FACE } from "../button-panels/face.mjs";
 import { savePicture } from "../button-panels/save_picture.mjs";
-import { LIGHT_HIDE, LIGHT_HIDE_SEEDS, lightHideColourAt } from "./light_hide.mjs";
+import { LIGHT_HIDE, LIGHT_HIDES, lightHideColourAt } from "./light_hide.mjs";
+import { PALE_HIDE, paleHideColourAt } from "./pale_hide.mjs";
 
 const [folder = "public"] = process.argv.slice(2);
 
@@ -20,11 +21,17 @@ await savePicture(
   EDGE.width,
   edgeColourAt(PANEL_EDGE),
 );
-for (const [name, seed] of Object.entries(LIGHT_HIDE_SEEDS)) {
+for (const [name, look] of Object.entries(LIGHT_HIDES)) {
   await savePicture(
     `${folder}/hide-panels/${name}.webp`,
     LIGHT_HIDE,
     LIGHT_HIDE.width,
-    lightHideColourAt(seed),
+    lightHideColourAt(look),
   );
 }
+await savePicture(
+  `${folder}/hide-panels/pale-hide.webp`,
+  PALE_HIDE,
+  PALE_HIDE.width,
+  paleHideColourAt,
+);
