@@ -10,6 +10,7 @@ import { scoutingForThen } from "./scoutingForThen.ts";
 import { stealPricesForThen } from "./stealPricesForThen.ts";
 import { tileBonusesForThen } from "./tileBonusesForThen.ts";
 import { tribesForThen } from "./tribesForThen.ts";
+import { whyNotForThen } from "./whyNotForThen.ts";
 
 const MS_PER_SECOND = 1000;
 
@@ -54,6 +55,10 @@ function plainViewValues(view: PlayerView): Readonly<Record<string, unknown>> {
     events: view.events,
     deck_in_play: view.deckInPlay,
     cards_taken: view.cardsTaken,
+    can_act: view.own.actionChecks.units.flatMap(({ unit, canAct }) => (canAct ? [unit] : [])),
+    can_scout: Object.fromEntries(
+      view.own.tileChoices.units.map(({ unit, scout }) => [unit, scout]),
+    ),
     board_actions: {
       boxes: view.own.boardActions.boxes,
       clear_marks: view.own.boardActions.clearMarks,
@@ -83,6 +88,8 @@ function viewFieldForThen(
       return tileBonusesForThen(view.own.tileBonuses, expected);
     case "scouting":
       return scoutingForThen(view.own.scouting, expected);
+    case "why_not":
+      return whyNotForThen(view.own, expected);
     case "event_deck":
       return "eventDeck" in view ? view : "hidden";
     case "seed":
