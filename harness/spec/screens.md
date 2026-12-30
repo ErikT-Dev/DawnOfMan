@@ -236,8 +236,9 @@ disagree, this file wins.
        number beside the amount ("-3 3 of 6"). It follows the steps of T5, so Food that comes in
        before upkeep, such as from a city, pays first. In the Food bar it is the part of the Food it
        has now that the tribe then pays, at most all of it. In the Health bar it is 1 for each Food, Culture or Opportunity it is
-       short of and 2 for each of its units on an Inhospitable tile. Food gained after upkeep is not
-       taken off.
+       short of and 2 for each of its units on an Inhospitable tile, less the Health that comes in
+       before upkeep. Food gained after upkeep is not taken off. While the tribe chooses the unit it
+       loses during these steps, the stripes show what the steps still to come would take.
      - When Health would reach 0, all of it is striped, and "You will lose a unit" stands beside it
        if the tribe has more than 1 unit (TB3.3).
      - Outside the tribe's own turn the stripes count from what it has now, without the past-tense

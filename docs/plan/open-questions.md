@@ -7073,3 +7073,13 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   3. **An order equal to the present one is accepted** like any other and counts as an action; the screen need not send it. Option: refuse it.
   4. **The simulator changes orders in the random matches only** (`reorderShare` 0.03, a quarter of them wrong), with random numbers of its own, so the matches that measure the rounds and the budgets play out as before. Option: in all matches.
 - **Where:** `src/rules/changeOrder.ts`, `ownPiecesOf.ts`, `apply.ts`; `src/server/handleActionMessage.ts`; `tools/simulator/reorderStep.ts`; `harness/spec/screens.md` UI2.7; `harness/scenarios/tribe-order.yaml`.
+
+## Q225. What the end of the turn will take (phase 19, item 6.2)
+
+- **From:** the builder of item 6.2 (2026-12-31).
+- **Questions and solutions.** All easy to undo.
+  1. **Health that comes in before upkeep** (a city on a Health tile, or "When [Leader] was connected to your unit +1 Health") pays first, as Food from a city does (Q216.1). UI2.6 only counted 1 for each thing missing and 2 for each unit on an Inhospitable tile; it now adds "less the
+     Health that comes in before upkeep". Option: only the sum of what is lost, which would show more Health as lost than is gone afterwards.
+  2. **While a tribe chooses the unit it loses at the end of its turn,** the stripes show what the steps still to come would take, with one unit fewer. Which unit it will be is not known yet, so one that does not stand on an Inhospitable tile is taken as lost, if there is one. UI2.6 says what
+     the stripes show then. Option: no stripes until the unit is chosen.
+- **Where:** `src/rules/endOfTurnLossOf.ts`, `src/shared/EndOfTurnLoss.ts`; `harness/spec/screens.md` UI2.6; `tools/simulator/findForecastProblems.ts`.
