@@ -10,7 +10,8 @@ import { findLandEntryRejection } from "./findLandEntryRejection";
 import type { GameState } from "./GameState";
 import { hexDistance } from "./hexDistance";
 import { MOVES_PER_TURN } from "./MOVES_PER_TURN";
-import { payAttackCost } from "./payAttackCost";
+import { attackCostOf } from "./attackCostOf";
+import { payHexCost } from "./payHexCost";
 import { settlementBonusesOf } from "./settlementBonusesOf";
 
 function findTarget(state: GameState, attack: AttackAction): AttackTarget | undefined {
@@ -86,7 +87,7 @@ export function prepareAttack(
   if (strengthGap <= 0) {
     return { ok: false, error: "strength_too_low" };
   }
-  return payAttackCost(attacker.tribe, attack).ok
+  return payHexCost(attacker.tribe, attackCostOf(attack)).ok
     ? { ok: true, value: { target, strengthGap } }
     : { ok: false, error: "cannot_pay" };
 }

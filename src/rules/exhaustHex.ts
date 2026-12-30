@@ -1,17 +1,15 @@
 import type { HexKey } from "../shared/HexKey";
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Result } from "../shared/Result";
-import { SETTLEMENT_LEVELS } from "../shared/SETTLEMENT_LEVELS";
 import { changeTribe } from "./changeTribe";
 import type { ExhaustAction } from "./ExhaustAction";
-import { EXHAUST_COST } from "./EXHAUST_COST";
+import { exhaustCostOf } from "./exhaustCostOf";
 import { EXHAUSTION_COUNTERS } from "./EXHAUSTION_COUNTERS";
 import { exhaustionCountersOnMap } from "./exhaustionCountersOnMap";
 import type { GameState } from "./GameState";
 import { isConnectedToUnit } from "./isConnectedToUnit";
-import { isConnectedToSettlement } from "./isConnectedToSettlement";
 import { isUnlocked } from "./isUnlocked";
-import { techEffectsOf } from "./techEffectsOf";
+import { payHexCost } from "./payHexCost";
 import type { Tribe } from "./Tribe";
 
 function findHexRejection(state: GameState, tribe: Tribe, at: HexKey): ReasonCode | undefined {
@@ -35,7 +33,6 @@ function findExhaustRejection(
   state: GameState,
   tribe: Tribe,
   at: HexKey,
-  opportunityCost: number,
 ): ReasonCode | undefined {
   if (!isUnlocked(tribe, "hex exhaustion")) {
     return "not_unlocked";
@@ -44,43 +41,20 @@ function findExhaustRejection(
   if (hexRejection !== undefined) {
     return hexRejection;
   }
-  if (exhaustionCountersOnMap(state, tribe.seat) >= EXHAUSTION_COUNTERS) {
-    return "limit_reached";
-  }
-  const canPay =
-    tribe.action >= EXHAUST_COST.action && tribe.resources.Opportunity >= opportunityCost;
-  return canPay ? undefined : "cannot_pay";
-}
-
-function otherSettlementsExtraCost(state: GameState, tribe: Tribe, at: HexKey): number {
-  return state.tribes
-    .filter((other) => other.seat !== tribe.seat && isConnectedToSettlement(other, at, SETTLEMENT_LEVELS))
-    .flatMap((other) => techEffectsOf(other))
-    .reduce((total, effect) => (effect.kind === "settlement_exhaust_cost" ? total + effect.amount : total), 0);
+  return exhaustionCountersOnMap(state, tribe.seat) >= EXHAUSTION_COUNTERS
+    ? "limit_reached"
+    : undefined;
 }
 
 function exhaustingTribe(state: GameState, tribe: Tribe, at: HexKey): Result<Tribe, ReasonCode> {
-  const isFree =
-    tribe.traditions["Free exhaustion"] > 0 ||
-    techEffectsOf(tribe).some((effect) => effect.kind === "free_exhaustion");
-  const opportunityCost = isFree
-    ? 0
-    : EXHAUST_COST.opportunity +
-      EXHAUST_COST.opportunityPerCounterOnMap * exhaustionCountersOnMap(state, tribe.seat) +
-      otherSettlementsExtraCost(state, tribe, at);
-  const rejection = findExhaustRejection(state, tribe, at, opportunityCost);
+  const rejection = findExhaustRejection(state, tribe, at);
   if (rejection !== undefined) {
     return { ok: false, error: rejection };
   }
-  return {
-    ok: true,
-    value: {
-      ...tribe,
-      action: tribe.action - EXHAUST_COST.action,
-      exhaustionCounters: tribe.exhaustionCounters - 1,
-      resources: { ...tribe.resources, Opportunity: tribe.resources.Opportunity - opportunityCost },
-    },
-  };
+  const paid = payHexCost(tribe, exhaustCostOf(state, tribe, at));
+  return paid.ok
+    ? { ok: true, value: { ...paid.value, exhaustionCounters: tribe.exhaustionCounters - 1 } }
+    : paid;
 }
 
 export function exhaustHex(state: GameState, action: ExhaustAction): Result<GameState, ReasonCode> {

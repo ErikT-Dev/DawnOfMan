@@ -2,9 +2,9 @@ import type { ReasonCode } from "../shared/ReasonCode";
 import type { Result } from "../shared/Result";
 import { changeTribe } from "./changeTribe";
 import type { DomesticateAction } from "./DomesticateAction";
-import { DOMESTICATION_COST } from "../shared/DOMESTICATION_COST";
 import { DOMESTICATION_EXTRAS } from "../shared/DOMESTICATION_EXTRAS";
 import { domesticationBonusOf } from "./domesticationBonusOf";
+import { domesticationCostOf } from "./domesticationCostOf";
 import { findOwnUnit } from "./findOwnUnit";
 import type { GameState } from "./GameState";
 import { hexDistance } from "./hexDistance";
@@ -47,13 +47,12 @@ function domesticatedTribe(
   tribe: Tribe,
   action: DomesticateAction,
 ): Result<Tribe, ReasonCode> {
-  const bonus = domesticationBonusOf(tribe);
-  const rejection = findDomesticationRejection(state, tribe, action, bonus.range);
+  const { range } = domesticationBonusOf(tribe);
+  const rejection = findDomesticationRejection(state, tribe, action, range);
   if (rejection !== undefined) {
     return { ok: false, error: rejection };
   }
-  const production = Math.min(0, (DOMESTICATION_COST.Production ?? 0) + bonus.productionLess);
-  const paid = payHexCost(tribe, { ...DOMESTICATION_COST, Production: production });
+  const paid = payHexCost(tribe, domesticationCostOf(tribe));
   if (!paid.ok) {
     return paid;
   }

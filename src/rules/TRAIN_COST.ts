@@ -1,5 +1,9 @@
-export const TRAIN_COST = {
-  action: 1,
-  influence: 1,
-  resources: { Production: 1, Birth: 1, Morale: 3 },
-} as const;
+import type { HexEffect } from "../shared/HexEffect";
+
+export const TRAIN_COST: HexEffect = {
+  Action: -1,
+  Influence: -1,
+  Production: -1,
+  Birth: -1,
+  Morale: -3,
+};
