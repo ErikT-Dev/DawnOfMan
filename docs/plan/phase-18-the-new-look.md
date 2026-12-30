@@ -810,6 +810,7 @@ pictures' size, the event's stripe, the hide and boxes, the 4 pictures of the ru
 | Phase reviewer | 7 | 340,433 | 53 | done; 8 findings |
 | Fixer F1 to F3, R7, R8 | 71 | 247,923 | 82 | done |
 | Fixer R1 to R6 and the approval list | 7 | 167,070 | 22 | done |
+| Releaser | 25 | 103,057 | 19 | done; ready to deploy |
 
 ## Report
 
