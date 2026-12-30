@@ -181,6 +181,10 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 - **"Owner" and "Accepted" in the waiting room stand in small dark patches with worn edges.** Option: a green edge for "Accepted". (Q204.3)
 - **Where a player chooses the colours of their picture, the two colours are shown exactly as chosen, with rough edges;** the picture beside them has the toned colours. Option: toned there too. (Q204.4)
 - **The buttons in the account settings are a little narrower,** so that an email address fits beside them. Option: as wide as elsewhere. (Q204.5)
+- **A notice above the lobby or the waiting room has the worn golden edge,** such as "The connection was lost". In a match it stays on slate. Option: the panels' plain edge. (Q205.1)
+- **The names of the groups in a match record are golden,** like other headings; they were white. Shows up on its page and in the window of a match. Option: white. (Q205.2)
+- **The message for a small screen has the painted tent** in place of a plain icon. Option: no picture. (Q205.3)
+- **The privacy notice, the maintenance page and the test room still show no site title,** as before. Option: the title with the tent there too. (Q205.4)
 - **The check that text can be read covers the 4 painted labels too.** Option: only by eye. (Q194.6)
 - **The spec says that the large picture of the selected tile shows its pieces and its event** (UI2.5), as built in item 5.2. Option: none. (Q193.2)
 
@@ -541,8 +545,14 @@ What depends on what: 1.1 before 1.2, 15 and 12.2 (it brings the generator of th
   - **For 13.2:** `composes: free` (`Boxes.module.css`) is the broken line for an empty place. Every panel made with `hide` gets the golden edge with the keyboard focus by itself, so take out a module's own `:focus-visible` outline on such a panel. A small mark like "Owner" is a `box` with `--box-edge-width-small` and 4 px 8 px of padding.
     `NoticePanel` and the notice above the waiting room ("The connection was lost") were not changed. The thin lines between rows stay plain, as on the approved stats board.
   - **For 11.1:** `free` is also for the free holding places, whose line is still dashed (`DiscoveriesWindow.module.css`). `free.webp` is then loaded in a match too: add it to `tools/harness/MATCH_PICTURES.ts`. **For 10.1:** `--rough-swatch` in `designTokens.css` is a `clip-path` that gives a colour square rough edges.
-- [ ] **13.2 The other screens** (large). Saved games, match history and match record as pages, privacy, maintenance, test room, notices, and the message for a small screen. `privacy/`, `maintenance/` and `test-room/` are pages of their own. Also opened over a match (Q170.1). The
+- [x] **13.2 The other screens** (large). Saved games, match history and match record as pages, privacy, maintenance, test room, notices, and the message for a small screen. `privacy/`, `maintenance/` and `test-room/` are pages of their own. Also opened over a match (Q170.1). The
   privacy notice's credit gets the line of AC4.1.
+  - **Done (2026-12-30).** Most of the look was there from 9.1 to 12.2. New: the privacy notice says that the animal pictures are shown with rough edges and in other colours (AC4.1, Q185.9); the message for a small screen has the painted tent; notices above the lobby and the waiting room
+    have the worn golden edge; the names of the groups in a match record are golden (Q205).
+  - **Checks:** full check green in 3.75 minutes. `initial-download` 160 of 200 KB, `game-screen-code` 431 of 600; no picture was added. Browser tests, local, after the last visual change, all 45 pass at all three sizes: `savedGames`, `matchHistories`, `maintenance`, `testRoom`, `privacyNotice`, `largerScreenMessage`, `waitingRoom` and `fullRoom`.
+    Looked at, besides these screens: the lost connection, a room opened in another tab, a notice in a match, and the match record in its window. Not looked at: the message after an update, which uses the same panel as maintenance. The new screenshots are not committed (the finisher's).
+  - **For later items:** a panel made with `hide` gets the golden edge with `--panel-edge: var(--hide-edge-golden)`, because its own `border-image` would lose to the one it takes over. **For 11.2:** the names of the groups in the match record's window are golden already. **For the finisher:** a player's animal can be missing in a
+    screenshot of the lobby taken just as that player comes online, because the picture is still loading; take it again.
 - [x] **14 Event pictures and players' pictures** (small). Point 10; UI2.3, UI2.9, AC2.5. `public/event-icons/` from `art/event-icons/`, in a worn ring; `small-pictures.cjs` in the sketches. `PlayerIconImage.tsx`: rough edges and earthier colours, drawn over the unchanged SVG files, because
   `tools/check/playerIconPictures.test.ts` allows one shape a file. One pure function tones both colours and tones less when the contrast would fall under 3 to 1 (`contrastBetween.ts`); test it over many random pairs. The account keeps the chosen colours.
   - **Done (2026-12-29).** The 3 event pictures are painted anew by `node art/event-icons/event_icons.mjs` with the map's own brush, 47 KB together, and are 54 px in the top bar in place of 46, in the same space. The stag is a little smaller than in the approved picture, so that its antlers fit in the ring.
