@@ -5,6 +5,7 @@ import { hexNeighbours } from "../hexNeighbours";
 import { discoveredSeaOf } from "./discoveredSeaOf";
 import { FOG_HEXES } from "./FOG_HEXES";
 import { foggedHexesOf } from "./foggedHexesOf";
+import { outermostSeaOf } from "./outermostSeaOf";
 
 const DISCOVERED: HexView = {
   kind: "face_up",
@@ -45,6 +46,12 @@ describe("the fog", () => {
     const farAway = [...inSight, undiscovered("2,0"), undiscovered("5,-3")];
     expect(foggedHexesOf(farAway)).toEqual(foggedHexesOf(inSight));
     expect(discoveredSeaOf(farAway)).toEqual(discoveredSeaOf(inSight));
+  });
+
+  it("names the sea that has neither fog nor water on its far side", () => {
+    expect(outermostSeaOf([DISCOVERED, { ...DISCOVERED, at: "5,0" }])).toEqual([]);
+    const outermost = outermostSeaOf([DISCOVERED, { ...DISCOVERED, at: "6,0" }]);
+    expect([...outermost].sort()).toEqual(["6,1", "7,-1", "7,0"]);
   });
 
   it("names every sea hex next to two discovered hexes once", () => {

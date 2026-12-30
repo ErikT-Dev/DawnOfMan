@@ -7,6 +7,7 @@ export const PAINTING_RENDER_ORDERS = {
   frontOfLand: 0.08002,
   storm: 0.1,
   eventEdge: 0.12,
+  seaEnd: 0.19,
   fog: 0.2,
   settlement: 0.3665,
   eventUnderPieces: [0.366501, 0.366502, 0.366503],

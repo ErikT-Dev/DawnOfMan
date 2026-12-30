@@ -110,4 +110,16 @@ void main() {
   gl_FragColor = vec4(colour * cover.x / max(alpha, 0.001), alpha);
 }`;
 
-export const FOG_SHADER = { vertex: VERTEX, swirls: SWIRLS, fog: FOG } as const;
+const SEA_END = `${PLACE}
+uniform sampler2D swirls;
+uniform sampler2D mask;
+void main() {
+  vec2 at = place / area + 0.5;
+  vec4 noise = texture2D(swirls, at);
+  float inside = (texture2D(mask, at).r - 0.5) * ${(2 * FOG_MASK_REACH).toFixed(2)};
+  float ragged = inside + 0.35 * (noise.r - 0.48) + 0.3 * (noise.g - 0.48);
+  float left = smoothstep(0.08, 0.4, ragged) * smoothstep(0.0, 0.14, inside);
+  gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0 - left);
+}`;
+
+export const FOG_SHADER = { vertex: VERTEX, swirls: SWIRLS, fog: FOG, seaEnd: SEA_END } as const;

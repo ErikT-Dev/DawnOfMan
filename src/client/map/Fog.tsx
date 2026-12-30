@@ -7,6 +7,8 @@ import { FOG_SHADER } from "./FOG_SHADER";
 import { foggedHexesOf } from "./foggedHexesOf";
 import { OVERLAY_BLENDING } from "./OVERLAY_BLENDING";
 import { PAINTING_RENDER_ORDERS } from "./paintings/PAINTING_RENDER_ORDERS";
+import { SeaEnd } from "./SeaEnd";
+import { outermostSeaOf } from "./outermostSeaOf";
 import { TILE_TOP } from "./TILE_TOP";
 import { useFogMask } from "./useFogMask";
 import { useFogSwirls } from "./useFogSwirls";
@@ -26,6 +28,7 @@ export function Fog({ hexes }: Props): ReactElement {
   const swirls = useFogSwirls();
   const fogged = useMemo(() => foggedHexesOf(hexes), [hexes]);
   const land = useMemo(() => discoveredLandOf(hexes), [hexes]);
+  const outermostSea = useMemo(() => outermostSeaOf(hexes), [hexes]);
   const mask = useFogMask(fogged);
   const landMask = useFogMask(land);
   const material = useMemo<[ShaderMaterialParameters]>(
@@ -43,13 +46,16 @@ export function Fog({ hexes }: Props): ReactElement {
     [swirls, mask, landMask],
   );
   return (
-    <mesh
-      position={[0, FOG_HEIGHT, 0]}
-      rotation={[-Math.PI / 2, 0, 0]}
-      renderOrder={PAINTING_RENDER_ORDERS.fog}
-    >
-      <planeGeometry args={[FOG_AREA.width, FOG_AREA.height]} />
-      <shaderMaterial args={material} />
-    </mesh>
+    <>
+      {outermostSea.length === 0 ? null : <SeaEnd outermostSea={outermostSea} swirls={swirls} />}
+      <mesh
+        position={[0, FOG_HEIGHT, 0]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        renderOrder={PAINTING_RENDER_ORDERS.fog}
+      >
+        <planeGeometry args={[FOG_AREA.width, FOG_AREA.height]} />
+        <shaderMaterial args={material} />
+      </mesh>
+    </>
   );
 }
