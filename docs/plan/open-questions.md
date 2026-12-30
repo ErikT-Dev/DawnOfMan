@@ -7090,3 +7090,15 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Question and solution.** Easy to undo. UI2.2 shows the red mark on every Inhospitable tile with units of the player and does not say what happens when the match is over. The mark says what the player loses when they end their turn, which is no longer true then, so after the match
   no mark, "Move (free)" or "+1" is shown, as the stripes of upkeep go too (Q213.16). In another player's turn the marks stay. UI2.2 now says so, with a scenario. Option: keep the red mark on the finished map.
 - **Where:** `src/rules/eventHintsOf.ts`; `harness/spec/screens.md` UI2.2; `harness/scenarios/event-hints.yaml`.
+
+## Q227. Greyed out buttons in the tile's panel and the bottom bar (phase 19, item 8.1)
+
+- **From:** the builder of item 8.1 (2026-12-31).
+- **Questions and solutions.** All easy to undo.
+  1. **While the game asks the player for a choice** (making room, losing a unit, an escape), the bottom bar shows that choice where the units and Scout stand, as before, since there is no room for both. Everything in the tile's panel stays, greyed out, and so does End turn. UI2.7 says so now.
+     Option: Scout in grey beside the choice.
+  2. **End turn can be used after "Scout" is pressed and before the first tile is uncovered,** because nothing has been paid and the rules allow it. It was hidden then. Option: greyed out, although no rule refuses it.
+  3. **"Domesticate" is one grey button** while no tile is in reach. When there is one, a button stands there for each kind that has a tile, as before. Option: always one for animals and one for grains.
+  4. **Trade stands with every unit,** as before, like Exhaust and Recover, although only a Human within trade range makes it possible. UI2.5 says so now. Option: only with a Human.
+  5. **A trade that takes resources costs Influence for them,** which the view's reason does not know: it is about the trade itself. A trade with too many resources is still answered by the message above the board. Option: a price for every selection of resources in the view.
+- **Where:** `src/client/ActionButton.tsx`, `unitTileActionsOf.ts`, `unitIntentsOf.ts`, `ScoutButton.tsx`, `BottomBar.tsx`; `harness/spec/screens.md` UI2.5 and UI2.7.

@@ -218,8 +218,8 @@ disagree, this file wins.
   the hex and the action buttons.
   - The player's own unit has one button for each action its kind can take at some time in the game,
     such as Forage the land, Hunt, Attack and Train, also while it is still locked. A button that
-    cannot be used now is greyed out (UI2.12). The tribe's Exhaust and Recover stand with every
-    unit.
+    cannot be used now is greyed out (UI2.12). The tribe's Exhaust, Recover and Trade stand with
+    every unit.
   - "Rebuild" stands there once for each level that can be rebuilt, and once, greyed out, when there
     is none. The two buttons for attacking a settlement, to conquer or to destroy it, stand there
     only beside another tribe's settlement.
@@ -269,7 +269,8 @@ disagree, this file wins.
      limits and upkeep raised or lowered, domestications). Each line says where it came from.
 - **UI2.7** **The bottom bar** shows the selected unit or settlement, the list "Your tribe", a Scout
   button while one of the player's units is selected, a Discoveries button with the number of
-  holding places used, a Traditions button, and End turn.
+  holding places used, a Traditions button, and End turn. While the game asks the player for a
+  choice, that choice stands in the place of the first three.
   - **"Your tribe"** is one list of the player's units and settlements, each with its number at its
     left. At first the units come first and the settlements after them. The button of a tapped unit
     is dark blue-grey, with a small tick, and its number is dimmed. When the entries do not fit on 2
