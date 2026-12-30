@@ -684,6 +684,53 @@ For the finisher, besides `phase-helpers.md`:
 2. The time per frame, measured as in item 1.2, beside the figures from before the phase.
 3. Every screen beside its approved picture, and every point of the note (1, 2, 4 to 13) ticked off here.
 
+**Finisher, 2026-12-30.**
+
+- **Checks:** `npm run check` green locally in 3.73 minutes (`initial-download` 161 of 200 KB, `game-screen-code` 432 of 600) and `npm run harness:phase-end` green (3.9 minutes). `harness/required.yaml` needs no new entry: the phase adds no scenario.
+  `docs/enforcement.md` already names what changed (items 7 and 8).
+- **GitHub check of the branch:** run 52749298505 (`a36bd9a5`). `check` and 5 of the 6 browser jobs pass; `browser-tests (1280x720, 2/2)` fails with 2 wrong results, not time-outs, so not run again (F2, F3). The same two tests pass here at 1280x720.
+- **Screenshots:** made again at all three sizes and committed; the 9 old `lobby-on-camp`, `-cave` and `-dawn` pictures are deleted. Those that showed plain tiles, because the paintings were still loading, were taken again with a 3 s wait that is not committed; the paintings appear after it.
+- **The page of pictures of what was not drawn (step 1):** `design/sketches/not-drawn-phase-18/index.html` (one file; open it in a browser).
+
+**Time per frame (step 2)**, `npx playwright test --config map-speed.config.ts`, the middle frame of the middle run of 3, ms, "no tiles to choose / 30 to choose". The figures before the phase (`7ba303d`) are those of item 6.2 and were not measured again.
+
+| Size, view, movement | Before the phase | Now |
+|---|---|---|
+| 1280x720, whole map, dragging | 22.8 / 25.6 | 18.4 / 21.2 |
+| 1280x720, whole map, zooming | 24.9 / 27.7 | 18.6 / 25.4 |
+| 1280x720, near, dragging | 26.2 / 28.7 | 21.0 / 25.4 |
+| 1280x720, near, zooming | 24.9 / 28.1 | 18.0 / 25.2 |
+| 2560x1440, whole map, dragging | 29.5 / 40.2 | 26.8 / 29.9 |
+| 2560x1440, whole map, zooming | 35.8 / 53.2 | 34.6 / 41.1 |
+| 2560x1440, near, dragging | 41.0 / 58.2 | 40.1 / 46.4 |
+| 2560x1440, near, zooming | 36.3 / 53.2 | 37.9 / 50.2 |
+
+No middle frame is slower than before the phase, except near zooming at 2560x1440 with nothing to choose (37.9 against 36.3, with single runs from 35.1 to 40.5): within the spread of the runs on this computer, which was also doing other work. The slowest 5 % of
+frames at 2560x1440 near reach 54 to 114 ms; other runs of the same code on a busier computer went higher still.
+
+**The note, screen by screen (step 3).** Each screenshot of `harness/screens/` was looked at, at all three sizes, the screens with an approved picture beside it. A tick means: as the note and the pictures say, or as a line under "For the owner's approval" says.
+
+- [x] 1 Home screen: the one cave wall of `approved-lobby.png` on the lobby and every screen outside a match; no hand prints; the 3 old pictures are gone.
+- [x] 2 Game screen: the cracked blue wall of `approved-game.png`, the whale, octopus and fish on the left, the serpent, turtle and stingray on the right; it stays still under the map.
+- [ ] 4 Map (`approved-land-and-events`, `-tile-variations`, `-land-colours`, `-whole-map`): lands, trees inside their tile, varied tiles, fog, hide boards, events. Open: F1.
+- [x] 5 Units, settlements and markers (`approved-units-and-settlements`, `-moving-and-exhausted`, `-scouting`).
+- [ ] 6 Buttons and boxes (`approved-whole-screen`, `-close`). The look is as drawn; open: F2 and F3, what does not fit at 1280x720 on GitHub.
+- [x] 7 Font: painted headings and main buttons, plain small text and unit buttons.
+- [x] 8 Lobby and the other screens (`approved-lobby-panels`): dark hide, painted title with the tent, worn fields.
+- [x] 9 Discoveries and Traditions (`approved-discoveries`, `-traditions`).
+- [x] 10 Event pictures and player pictures (`approved-event-pictures`, `-player-pictures`).
+- [x] 11 The end of a match (`approved-end-of-match`): one, two and four winners, and nobody.
+- [x] 12 Tab icon (`approved-tab-icon`).
+- [x] 13 Rules page (`approved-rules-top`, `-text`, `-cards`). Its look on claude.ai stays the owner's to check ("Waiting for the owner").
+
+**Findings, for a fixer.**
+
+- **F1** With every tile open on an island that reaches far (seed 11, 3 players), the sea ends in a hard black stepped line at the edge of the fog, lower right. Picture: `design/sketches/not-drawn-phase-18/f1-sea-edge.png` (the whole screen:
+  `f1-sea-edge-whole.png`).
+- **F2** GitHub, 1280x720: `e2e/sharedPlace.spec.ts:94`, step "a search lights up its tiles, also while the chat hides Find": the row of the heading "Find on the map" and "Close" is 5 px wider than its place
+  (received `["DIV \"Find on the mapClose\" by 5"]`, expected `[]`).
+- **F3** GitHub, 1280x720: `e2e/statsPanel.spec.ts:107`, step "both rows of the bottom bar are whole, with and without a selection": the list's lower edge is at 713 px, expected at most 704.
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
