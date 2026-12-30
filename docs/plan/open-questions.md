@@ -7026,3 +7026,14 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Question.** With "tech" replaced word for word, names read "A discovered discovery is in effect at once" and "discovers 1 discovery".
 - **Solution.** About a discovery the names say "learn" and "learned", as the spec does (D5). The action `discover` and the field `discovered` stay (Q213.2). Only the names change, not what a scenario tests. Easy to undo. Option: word for word.
 - **Where:** `harness/scenarios/`, `harness/required.yaml`, `harness/HARNESS.md`.
+
+## Q221. The reasons for a unit's actions (phase 19, item 4.1)
+
+- **From:** the builder of item 4.1 (2026-12-30).
+- **Questions and solutions.** All easy to undo.
+  1. **An enemy that is too strong.** UI2.12 has "there is no tile or target for it", but an enemy stands there. The reason is `strength_too_low`, before the price, as the engine checks it. Option: "no target".
+  2. **Upgrade.** Without a settlement on the unit's hex nobody can say which level is meant. It is locked until villages or cities are unlocked; after that the reason is that nothing can be upgraded on this hex (`cannot_build_here`). Option: always the second.
+  3. **Rebuild with nothing lost** is locked until any settlement level is unlocked, and then has no target. Option: always "no target".
+  4. **Attacking a settlement has a reason of its own**, one for "take" and "destroy" together, since both cost the same. It is in the view only beside another tribe's settlement (UI2.5). Attack without a settlement keeps its own reason.
+  5. **Domesticate has one reason**, that of the kind that comes nearest; kinds already domesticated do not count unless both are.
+- **Where:** `src/rules/actionChecksOf.ts` and the files it uses, `src/shared/ActionChecks.ts`.

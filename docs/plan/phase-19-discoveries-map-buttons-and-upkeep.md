@@ -169,6 +169,8 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - **Of several tiles, the one that comes nearest to being possible gives the reason**: with a free tile beside the unit but no Action, "Needs 1 Action", not "No tile to move to". Option: the first tile. (Q216.2)
 - **"Needs 4 Influence" names what the player must have**, not how much more. Option: "Needs 1 more". Shows up in the short sentence at a grey button. (Q216.3)
 - **While another player chooses an escape in your turn**, your buttons say that this choice comes first, not that it is not your turn. Option: the other. (Q216.4)
+- **Beside an enemy that is too strong, Attack says so**, not "no target". Option: "no target". Shows up in the short sentence at the grey button. (Q221.1)
+- **Upgrade and Rebuild say "locked" until a settlement level they could give is unlocked**, and only then that there is nothing to upgrade or rebuild. Option: always the second. (Q221.2, Q221.3)
 
 **The map's buttons**
 
@@ -225,6 +227,7 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - `tools/check/textsNamingTechs.ts` and its test (new): the check fails when a text of the site says "tech". (item 3.1)
 - `harness/required.yaml`: the scenarios named "tech" are renamed and 2 groups follow their files' new names. All 1,046 entries are still there, each with its phase. (item 3.2)
 - `tools/harness/` and `tools/simulator/`: they read the scenarios' new fields `discoveries` and `discovery`, and the code `discovery_not_held`. (item 3.2)
+- `tools/harness/` (`viewsForThen.ts`, `whyNotForThen.ts` new) and `tools/simulator/findViewProblems.ts`: they read what the view now says about a unit's actions. (item 4.1)
 
 ## Waiting for the owner
 
@@ -310,10 +313,17 @@ Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 
 
 ### What the view says
 
-- [ ] **4.1 Why not: a unit's actions** (large). Points 3, 4 and 6; `unavailable-actions.yaml`. Move, scout, forage, hunt, attack, create, train, build, upgrade, rebuild, domesticate, exhaust, recover, for each own unit: possible, or the first reason by Q213.6.
+- [x] **4.1 Why not: a unit's actions** (large). Points 3, 4 and 6; `unavailable-actions.yaml`. Move, scout, forage, hunt, attack, create, train, build, upgrade, rebuild, domesticate, exhaust, recover, for each own unit: possible, or the first reason by Q213.6.
   - The reason comes from the transitions' own refusals (`findActingUnit.ts`, `findSpendingRejection.ts`, `find*Rejection.ts`). For an action with a target, try every target and choose the reason by the order of Q213.6. "cannot_pay" must also say what is missing, for "Needs 1 Action".
   - No reason may come from an undiscovered tile (MP-02): "No tile to move to", never why. `isHexInSight.ts`.
   - It also says whether each unit can still do something (Q213.11). Where a unit can scout is in `tileChoices.units[].scout` already.
+  - **Done (2026-12-30).** `own.actionChecks` in the view: `units[]` with `unit`, `canAct` and `actions[]` (only what the unit's kind can ever take), and `exhaust` and `recover` for the tribe. Each check is `possible`, `refused` with a reason, or `unpaid` with what is needed.
+    Each transition's price is now a function of its own (`createCostOf`, `exhaustCostOf`, `attackCostOf`, …), used for paying and for `needs`. `server-cpu-per-action` went from 3.13 to 4.55 of 10 ms (4.21 when the harness runs alone); `check-time` 3.84 of 5 minutes.
+  - **Scenarios:** every scenario of a unit's action, `can_act` (but the one that reorders) and `can_scout` pass. In `unavailable-actions.yaml` those that also name an action of 4.2 stop in the driver there; their entries for units were checked with those actions left out.
+  - **For 4.2:** reuse `checkOfAttempt` (one try), `checkOfAttempts` (several tiles or targets, the nearest wins), `firstRefusalOf` (reasons in the order of UI2.12) and `findTurnRejection`; `whyNotForThen.ts` throws for actions it does not know. The simulator's invariant is not built yet;
+    a one-off run compared `actionChecks` with `tileChoices` in every match the simulator plays and found no difference.
+  - **For 5.2:** `actionChecks.units` is in the order of the tribe's units; it must become the player's order.
+  - **For 8.1:** `attack_settlement` is there only beside another tribe's settlement and holds for both "take" and "destroy". `rebuild` has a `level`, or `null` when nothing is lost. After the match, and for a player who left, `units` is empty.
 - [ ] **4.2 Why not: everything else** (large). End turn, cards (take, steal, discover, master), traditions, spirit guidance, experience, craft, trade, abilities, purchases, choose later, and the close vote in the room's view (Q214.7; `CloseVotes.ts` knows it). `payableBoardActionsOf.ts`
   joins the same way. The invariant `offered-actions-are-legal`: what is offered is accepted, what is refused in the view is refused by the engine. Measure `server-cpu-per-action`.
 - [ ] **5.1 The order in the saved state** (large). Point 6; `tribe-order.yaml`, V2.4. Units have no id today: they are known by their tile, and a settlement can share its tile with a unit. A number on each `Unit` and `Settlement` in the state would survive moving, training and escaping by
