@@ -35,7 +35,7 @@ export function sharedViewOf(
     turn: state.turn,
     hexes: hexViewsInPlaceOrder(state.hexes, state.events),
     tribes: state.tribes.map((tribe) => ({
-      ...tribeViewOf(tribe),
+      ...tribeViewOf(tribe, state),
       isAway: awaySeats.includes(tribe.seat) && !hasTribeLeft(tribe),
     })),
     deckInPlay: state.deckInPlay,

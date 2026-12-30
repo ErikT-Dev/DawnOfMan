@@ -44,7 +44,7 @@ function seatlessPartsOf(room: RoomMatch): SeatlessParts {
     hexesInPlaceOrder: room.state.hexes
       .filter(({ at }) => isHexInSight(room.state.hexes, at))
       .sort((first, second) => comparePlaces(first.at, second.at)),
-    tribes: room.state.tribes.map(tribeViewOf),
+    tribes: room.state.tribes.map((tribe) => tribeViewOf(tribe, room.state)),
   };
 }
 

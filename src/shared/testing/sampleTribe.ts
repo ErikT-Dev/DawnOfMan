@@ -74,6 +74,7 @@ export function sampleTribe(
     upkeepLevel: 0,
     upkeepCost: { Food: 0, Culture: 0, Opportunity: 0 },
     upkeep: sampleUpkeepOf(unitPlaces.length),
+    endOfTurnLoss: { food: 0, health: 0, willLoseUnit: false },
     victoryPoints: 0,
     endPoints: 0,
     age: 0,

@@ -7,6 +7,6 @@ import type { TribeView } from "../../src/shared/TribeView.ts";
 export function liveTribeViewsOf(state: GameState, now: number): ReadonlyArray<TribeView> {
   const clock = clockViewOf(state);
   return state.tribes
-    .map(tribeViewOf)
+    .map((tribe) => tribeViewOf(tribe, state))
     .map((tribe) => ({ ...tribe, timeBankMs: liveTimeBankMsOf(tribe, clock, now) }));
 }

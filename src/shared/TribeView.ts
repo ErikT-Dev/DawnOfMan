@@ -2,6 +2,7 @@ import type { AbilityView } from "./AbilityView";
 import type { DomesticatedHex } from "./DomesticatedHex";
 import type { TraditionCounts } from "./TraditionCounts";
 import type { SpiritGuidance } from "./SpiritGuidance";
+import type { EndOfTurnLoss } from "./EndOfTurnLoss";
 import type { ExperienceBox } from "./ExperienceBox";
 import type { HeldCard } from "./HeldCard";
 import type { HexKey } from "./HexKey";
@@ -38,6 +39,7 @@ export type TribeView = {
   readonly upkeepLevel: number;
   readonly upkeepCost: UpkeepCost;
   readonly upkeep: UpkeepSum;
+  readonly endOfTurnLoss: EndOfTurnLoss | null;
   readonly experience: number;
   readonly markedBoxes: ReadonlyArray<ExperienceBox>;
   readonly craft: number;

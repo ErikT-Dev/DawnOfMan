@@ -66,6 +66,10 @@ describe("viewFor", () => {
       { Food: 2, Culture: 0, Opportunity: 0 },
       { Food: 3, Culture: 0, Opportunity: 0 },
     ];
+    const endOfTurnLosses = [
+      { food: 2, health: 0, willLoseUnit: false },
+      { food: 3, health: 0, willLoseUnit: false },
+    ];
     const abilities = [
       [],
       [
@@ -94,6 +98,7 @@ describe("viewFor", () => {
         foodForUnits: 2,
         total: upkeepTotals[index],
       },
+      endOfTurnLoss: endOfTurnLosses[index],
       holdingPlaces: 3,
       abilities: abilities[index],
       tradeResources: [],

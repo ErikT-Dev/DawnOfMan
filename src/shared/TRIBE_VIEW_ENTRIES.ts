@@ -71,6 +71,9 @@ export const TRIBE_VIEW_ENTRIES = {
     foodForUnits: COUNT_SCHEMA,
     total: UPKEEP_COST_SCHEMA,
   }),
+  endOfTurnLoss: v.nullable(
+    v.object({ food: COUNT_SCHEMA, health: COUNT_SCHEMA, willLoseUnit: v.boolean() }),
+  ),
   experience: COUNT_SCHEMA,
   markedBoxes: v.array(v.picklist(EXPERIENCE_BOXES)),
   craft: COUNT_SCHEMA,
