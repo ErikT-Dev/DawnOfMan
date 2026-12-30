@@ -9,7 +9,7 @@
   minus. Health pays for missing Food (A1.6). If the player cannot pay the cost, the hex cannot be
   foraged (A1.5, A1.7). Where the effect offers a choice, such as on a Plenty hex (E1.6), the
   player makes it when the hex is foraged.
-- **W1.3** Techs add to what a forage type gives: "Health +1 Health" means a Health hex gives
+- **W1.3** Discoveries add to what a forage type gives: "Health +1 Health" means a Health hex gives
   1 Health more when foraged.
 - **W1.4** A [Warrior] or [Leader] that attacks forages the hex it attacked, as part of the attack
   (C2.6). This foraging never uses Health for missing Food: if the tribe has too little Food, or
@@ -54,7 +54,7 @@
 
 - **W3.4** The cost is paid from the resource pool, so it must fit in the resource limit (TB1.2):
   6 at the beginning of the game, 3 more with each adoption of the tradition More resources and
-  with each tech that says "Increase resource limit by 3" (TB1.4).
+  with each discovery that says "Increase resource limit by 3" (TB1.4).
 
 ## 4. Exhausting and recovering hexes
 

@@ -10,7 +10,7 @@
   - +1 Strength for every 2 in its tribe's Influence count when it stands on its tribe's
     settlement (ST3.1);
   - +1 Strength when it is connected to its tribe's village or city (ST3.2);
-  - tech bonuses.
+  - discovery bonuses.
 
 ## 2. Attacking
 
@@ -38,7 +38,7 @@
   the attacker's hex.
 - **C3.4** If it cannot move 2 hexes at all, the unit is lost and its owner gains 6 Health.
 - **C3.5** The attacked unit is tapped until the end of its owner's next turn (U3.3).
-- **C3.6** Techs can let the owner choose the direction from the start, or move 1 extra hex: 3
+- **C3.6** Discoveries can let the owner choose the direction from the start, or move 1 extra hex: 3
   hexes instead of 2, as the owner chooses. "While escaping you can move extra hex and +1
   Opportunity" also gives 1 Opportunity every time one of the tribe's units escapes.
 
@@ -48,11 +48,11 @@
   attacker must also conquer or destroy the settlement (ST4). The attack can only be made if
   the tribe can pay both the attack and the conquest (A1.5).
 - **C4.2** If no unit stands on it, the settlement defends with Strength equal to its own
-  bonuses: +1 for every 2 in its owner's Influence count, plus the village and tech bonuses.
+  bonuses: +1 for every 2 in its owner's Influence count, plus the village and discovery bonuses.
 
 ## 5. Hunting
 
 - **C5.1** A unit on a food hex can hunt: the tribe pays -1 Action and the unit is tapped.
 - **C5.2** A [Warrior] or [Leader] that hunts gains +4 Food.
 - **C5.3** A [Human] can hunt only until its tribe enters age 2, and gains +1 Food.
-- **C5.4** Techs that say "Hunting +1 Food" add to every hunt.
+- **C5.4** Discoveries that say "Hunting +1 Food" add to every hunt.

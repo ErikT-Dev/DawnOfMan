@@ -56,5 +56,5 @@
   -2 Opportunity.
 - **ST6.3** Each domestication lowers the upkeep level by 3. Having both raises the Influence
   count by 1 and gives 1 victory point.
-- **ST6.4** Techs with "domestication range +1" let the [Human] stand on a neighbouring hex
+- **ST6.4** Discoveries with "domestication range +1" let the [Human] stand on a neighbouring hex
   instead.

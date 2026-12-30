@@ -36,7 +36,8 @@ the spec.
   - `working.md` (W): foraging hexes, upgrade hexes, exhausting and recovering
   - `combat.md` (C): Strength, attacking, escaping, attacking settlements, hunting
   - `trade.md` (TR): trade
-  - `discovery.md` (D): discovery cards, taking, stealing, discovering, completing, tech effects
+  - `discovery.md` (D): discovery cards, taking, stealing, learning, completing, the effects of
+    discoveries
   - `ages.md` (AG): ages and unlocking
   - `settlements.md` (ST): settlements, levels, conquest, rebuilding, domestication
   - `traditions.md` (TD): traditions and spirit guidance
