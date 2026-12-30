@@ -14,6 +14,7 @@ import type { GameState } from "./GameState";
 import { hexDistance } from "./hexDistance";
 import { hexNeighbours } from "./hexNeighbours";
 import { moveUnit } from "./moveUnit";
+import { ownNeighboursOf } from "./ownNeighboursOf";
 import { prepareAttack } from "./prepareAttack";
 import { startScouting } from "./startScouting";
 import type { Tribe } from "./Tribe";
@@ -59,7 +60,7 @@ export function unitTileChoicesOf(
 ): UnitTileChoices {
   const by = tribe.seat;
   const neighbours = hexNeighbours(unit);
-  const partners = neighbours.filter((place) => tribe.units.some(({ at }) => at === place));
+  const partners = ownNeighboursOf(tribe, unit);
   const rebuild = tribe.lostSettlements.flatMap((level): ReadonlyArray<RebuildHelpers> => {
     const helpers = partners.filter(
       (helper) => buildSettlement(state, { type: "rebuild", by, receivedAt: 0, at: unit, helper, level }).ok,

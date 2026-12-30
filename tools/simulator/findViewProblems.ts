@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
+import { actionChecksOf } from "../../src/rules/actionChecksOf.ts";
 import { clockViewOf } from "../../src/rules/clockViewOf.ts";
 import { comparePlaces } from "../../src/rules/comparePlaces.ts";
 import { eventSpotOf } from "../../src/rules/eventSpotOf.ts";
@@ -53,6 +54,8 @@ function ownInformation(room: RoomMatch, parts: SeatlessParts, viewer: Tribe | u
   const named = namedTechEffectsOf(viewer);
   const effects = named.map(({ effect }) => effect);
   const discoveredHexes = parts.hexesInPlaceOrder.filter(({ isFaceUp }) => isFaceUp);
+  const discovered = discoveredHexes.map(({ at }) => at);
+  const tileChoices = tileChoicesOf(room.state, viewer, discovered);
   return {
     hexes: discoveredHexes.map((mapHex) => ({
       at: mapHex.at,
@@ -64,11 +67,8 @@ function ownInformation(room: RoomMatch, parts: SeatlessParts, viewer: Tribe | u
     foodPrices: foodPricesOf(room.state, viewer, named),
     boardActions: payableBoardActionsOf(viewer),
     tileBonuses: tileBonusesOf(viewer, named, discoveredHexes, room.state.hexes),
-    tileChoices: tileChoicesOf(
-      room.state,
-      viewer,
-      discoveredHexes.map(({ at }) => at),
-    ),
+    tileChoices,
+    actionChecks: actionChecksOf(room.state, viewer, discovered, tileChoices),
     hexesPerScouting: scoutedHexCountOf(viewer),
     scouting: scoutingViewOf(room.state, viewer),
   };

@@ -101,6 +101,26 @@ const VIEW = {
       homeTerrain: ["0,0"],
       escape: [{ at: "2,0", path: ["1,0", "2,0"] }],
     },
+    actionChecks: {
+      units: [
+        {
+          unit: "0,0",
+          canAct: true,
+          actions: [
+            { action: "move", check: { kind: "possible" } },
+            { action: "scout", check: { kind: "refused", reason: "no_target" } },
+            { action: "rebuild", level: null, check: { kind: "refused", reason: "not_unlocked" } },
+            {
+              action: "rebuild",
+              level: "village",
+              check: { kind: "unpaid", needs: { Action: 2 } },
+            },
+          ],
+        },
+      ],
+      exhaust: { kind: "refused", reason: "limit_reached" },
+      recover: { kind: "possible" },
+    },
     hexesPerScouting: 2,
     scouting: {
       unit: "0,0",
@@ -191,7 +211,7 @@ describe("parseServerMessage", () => {
     expect(bonuses).toHaveLength(1);
   });
 
-  it("rejects a view with a price, a board action, a tile bonus or a scouting out of shape as malformed", () => {
+  it("rejects a view with a price, a board action, a tile bonus, an action check or a scouting out of shape as malformed", () => {
     const { own } = VIEW;
     const outOfShape = [
       { stealPrices: [{ card: 5, influence: -1 }] },
@@ -199,6 +219,7 @@ describe("parseServerMessage", () => {
       { boardActions: { ...own.boardActions, boxes: [2] } },
       { tileBonuses: own.tileBonuses.map((bonus) => ({ ...bonus, at: ["here"] })) },
       { tileChoices: { ...own.tileChoices, exhaust: ["here"] } },
+      { actionChecks: { ...own.actionChecks, recover: { kind: "refused", reason: "rain" } } },
       { scouting: { ...own.scouting, opened: ["here"] } },
     ];
     expect(

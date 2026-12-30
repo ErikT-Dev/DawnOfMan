@@ -1,3 +1,4 @@
+import type { ActionChecks } from "./ActionChecks";
 import type { FoodPrice } from "./FoodPrice";
 import type { Learnings } from "./Learnings";
 import type { OwnHexView } from "./OwnHexView";
@@ -15,6 +16,7 @@ export type OwnView = {
   readonly boardActions: PayableBoardActions;
   readonly tileBonuses: ReadonlyArray<TileBonus>;
   readonly tileChoices: TileChoices;
+  readonly actionChecks: ActionChecks;
   readonly hexesPerScouting: number;
   readonly scouting: ScoutingView | null;
 };

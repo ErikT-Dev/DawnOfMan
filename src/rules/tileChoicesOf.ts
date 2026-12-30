@@ -2,12 +2,11 @@ import type { HexKey } from "../shared/HexKey";
 import { NO_TILE_CHOICES } from "../shared/NO_TILE_CHOICES";
 import type { TileChoices } from "../shared/TileChoices";
 import { adoptTradition } from "./adoptTradition";
-import { distinctValues } from "./distinctValues";
+import { connectedPlacesOf } from "./connectedPlacesOf";
 import { domesticationBonusOf } from "./domesticationBonusOf";
 import { escapeTilesOf } from "./escapeTilesOf";
 import { exhaustHex } from "./exhaustHex";
 import type { GameState } from "./GameState";
-import { hexNeighbours } from "./hexNeighbours";
 import { recoverHex } from "./recoverHex";
 import type { Tribe } from "./Tribe";
 import { unitTileChoicesOf } from "./unitTileChoicesOf";
@@ -19,7 +18,7 @@ function turnTileChoicesOf(
 ): TileChoices {
   const by = tribe.seat;
   const unitPlaces = tribe.units.map(({ at }) => at);
-  const connected = distinctValues(unitPlaces.flatMap((at) => [at, ...hexNeighbours(at)]));
+  const connected = connectedPlacesOf(tribe);
   const { range } = domesticationBonusOf(tribe);
   return {
     units: unitPlaces.map((at) => unitTileChoicesOf(state, tribe, at, discovered, range)),

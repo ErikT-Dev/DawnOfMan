@@ -175,7 +175,7 @@ describe("viewFor", () => {
         },
       },
     });
-    expect(viewFor(state, 1, 0).own).toEqual({
+    expect({ ...viewFor(state, 1, 0).own, actionChecks: undefined }).toEqual({
       foodPrices: START_FOOD_PRICES,
       hexes: [
         { at: "0,0", effect: { Food: 3 }, hasFoodTypeTech: false },
@@ -215,7 +215,7 @@ describe("viewFor", () => {
       },
       ...NOT_SCOUTING,
     });
-    expect(viewFor(state, 2, 0).own).toEqual({
+    expect({ ...viewFor(state, 2, 0).own, actionChecks: undefined }).toEqual({
       foodPrices: START_FOOD_PRICES,
       hexes: [
         { at: "0,0", effect: { Food: 3 }, hasFoodTypeTech: false },
