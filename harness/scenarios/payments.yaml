@@ -289,7 +289,7 @@
         food: 1
       "2": *other
   when:
-    - { action: use_ability, tech: Cheese }
+    - { action: use_ability, discovery: Cheese }
   then:
     tribes:
       "1":
@@ -310,7 +310,7 @@
         health: 2
       "2": *other
   when:
-    - { action: use_ability, tech: Cheese }
+    - { action: use_ability, discovery: Cheese }
   then:
     rejected: cannot_pay
 
@@ -326,7 +326,7 @@
         health: 1
       "2": *other
   when:
-    - { action: use_ability, tech: Farming }
+    - { action: use_ability, discovery: Farming }
   then:
     rejected: cannot_pay
 
@@ -526,7 +526,7 @@
         food: 5
       "2": *other
   when:
-    - { action: use_ability, tech: Permanent Home, at: "0,0" }
+    - { action: use_ability, discovery: Permanent Home, at: "0,0" }
     - { action: end_turn }
   then:
     tribes:
@@ -551,7 +551,7 @@
         health: 2
       "2": *other
   when:
-    - { action: use_ability, tech: Permanent Home, at: "0,0" }
+    - { action: use_ability, discovery: Permanent Home, at: "0,0" }
     - { action: end_turn }
   then:
     tribes:
@@ -595,7 +595,7 @@
         prices:
           - { action: scout, food: 1, health: 0 }
           - { action: forage, at: "1,0", food: 1, health: 7 }
-          - { action: use_ability, tech: Cheese, food: 1, health: 1 }
+          - { action: use_ability, discovery: Cheese, food: 1, health: 1 }
 
 - name: The view gives the Food and Health that spirit guidance 4 would cost now
   covers: [UI2.11, A1.6]

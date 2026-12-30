@@ -39,7 +39,7 @@ function findDiscoverRejection(
   const techsLeft = tribe.cards.flatMap(techsLeftOn);
   const named = techsLeft.filter(({ name }) => action.techs.includes(name));
   if (action.techs.some((tech) => !techsLeft.some(({ name }) => name === tech))) {
-    return "tech_not_held";
+    return "discovery_not_held";
   }
   const isCountRight = action.techs.length === TECHS_PER_DISCOVERY;
   const hasOnlyNamedChoices = Object.keys(choices).every((tech) => action.techs.includes(tech));

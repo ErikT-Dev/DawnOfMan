@@ -126,7 +126,7 @@
           - { card: 1, discovered: [Learning] }
       "2": *other
   when:
-    - { action: use_ability, tech: Learning }
+    - { action: use_ability, discovery: Learning }
   then:
     tribes:
       "1":
@@ -145,8 +145,8 @@
           - { card: 75, discovered: [Blessing Rituals] }
       "2": *other
   when:
-    - { action: use_ability, tech: Blessing Rituals }
-    - { action: use_ability, tech: Blessing Rituals }
+    - { action: use_ability, discovery: Blessing Rituals }
+    - { action: use_ability, discovery: Blessing Rituals }
   then:
     tribes:
       "1":
@@ -165,9 +165,9 @@
           - { card: 75, discovered: [Blessing Rituals] }
       "2": *other
   when:
-    - { action: use_ability, tech: Blessing Rituals }
-    - { action: use_ability, tech: Blessing Rituals }
-    - { action: use_ability, tech: Blessing Rituals }
+    - { action: use_ability, discovery: Blessing Rituals }
+    - { action: use_ability, discovery: Blessing Rituals }
+    - { action: use_ability, discovery: Blessing Rituals }
   then:
     rejected: limit_reached
 
@@ -182,10 +182,10 @@
           - { card: 1, discovered: [Learning] }
       "2": *other
   when:
-    - { action: use_ability, tech: Learning }
+    - { action: use_ability, discovery: Learning }
     - { action: end_turn }
     - { action: end_turn, by: 2 }
-    - { action: use_ability, tech: Learning }
+    - { action: use_ability, discovery: Learning }
   then:
     tribes:
       "1":
@@ -205,7 +205,7 @@
           - { card: 90, discovered: [Plant Breeding] }
       "2": *other
   when:
-    - { action: pay, tech: Plant Breeding }
+    - { action: pay, discovery: Plant Breeding }
     - { action: end_turn }
     - { action: end_turn, by: 2 }
   then:
@@ -226,8 +226,8 @@
           - { card: 90, discovered: [Plant Breeding] }
       "2": *other
   when:
-    - { action: pay, tech: Plant Breeding }
-    - { action: pay, tech: Plant Breeding }
+    - { action: pay, discovery: Plant Breeding }
+    - { action: pay, discovery: Plant Breeding }
   then:
     rejected: limit_reached
 
@@ -244,7 +244,7 @@
           - { card: 30, discovered: [Culture Identity] }
       "2": *other
   when:
-    - { action: pay, tech: Culture Identity }
+    - { action: pay, discovery: Culture Identity }
     - { action: end_turn }
     - { action: end_turn, by: 2 }
   then:
@@ -267,7 +267,7 @@
           - { card: 25 }
       "2": *other
   when:
-    - { action: discover, techs: [Fire], choices: { Fire: "Opportunity +1 Opportunity" } }
+    - { action: discover, discoveries: [Fire], choices: { Fire: "Opportunity +1 Opportunity" } }
     - { action: forage, at: "0,-1" }
   then:
     tribes:
@@ -593,7 +593,7 @@
           - { card: 32 }
       "2": *other
   when:
-    - { action: discover, techs: [Club] }
+    - { action: discover, discoveries: [Club] }
     - { action: end_turn }
     - { action: end_turn, by: 2 }
   then:
@@ -649,7 +649,7 @@
           - { card: 110 }
       "2": *other
   when:
-    - { action: discover, techs: [Labor Division] }
+    - { action: discover, discoveries: [Labor Division] }
     - { action: end_turn }
     - { action: end_turn, by: 2 }
   then:
@@ -693,8 +693,8 @@
           - { card: 19, discovered: [Elder Consult] }
       "2": *other
   when:
-    - { action: use_ability, tech: Learning }
-    - { action: use_ability, tech: Elder Consult }
+    - { action: use_ability, discovery: Learning }
+    - { action: use_ability, discovery: Elder Consult }
   then:
     tribes:
       "1":
@@ -881,8 +881,8 @@
           - { card: 11, discovered: [Wide Diet] }
       "2": *other
   when:
-    - { action: use_ability, tech: Wide Diet, unit: "0,0" }
-    - { action: use_ability, tech: Wide Diet, unit: "-1,0" }
+    - { action: use_ability, discovery: Wide Diet, unit: "0,0" }
+    - { action: use_ability, discovery: Wide Diet, unit: "-1,0" }
   then:
     tribes:
       "1":
@@ -903,8 +903,8 @@
           - { card: 11, discovered: [Wide Diet] }
       "2": *other
   when:
-    - { action: use_ability, tech: Wide Diet, unit: "0,0" }
-    - { action: use_ability, tech: Wide Diet, unit: "0,0" }
+    - { action: use_ability, discovery: Wide Diet, unit: "0,0" }
+    - { action: use_ability, discovery: Wide Diet, unit: "0,0" }
   then:
     rejected: unit_tapped
 
@@ -925,7 +925,7 @@
         cards:
           - { card: 5, discovered: [Berry Eating] }
   when:
-    - { action: discover, techs: [Gathering], choices: { Gathering: Berry Eating } }
+    - { action: discover, discoveries: [Gathering], choices: { Gathering: Berry Eating } }
     - { action: forage, at: "0,0" }
   then:
     tribes:
@@ -944,7 +944,7 @@
           - { card: 16 }
       "2": *other
   when:
-    - { action: discover, techs: [Gathering] }
+    - { action: discover, discoveries: [Gathering] }
   then:
     tribes:
       "1":
@@ -967,7 +967,7 @@
         cards:
           - { card: 5, discovered: [Berry Eating] }
   when:
-    - { action: choose_later, tech: Gathering, choice: Berry Eating }
+    - { action: choose_later, discovery: Gathering, choice: Berry Eating }
     - { action: forage, at: "0,0" }
   then:
     tribes:
@@ -992,7 +992,7 @@
         cards:
           - { card: 5, discovered: [Rain Cover] }
   when:
-    - { action: choose_later, tech: Gathering, choice: Rain Cover }
+    - { action: choose_later, discovery: Gathering, choice: Rain Cover }
   then:
     rejected: invalid_choice
 
@@ -1012,7 +1012,7 @@
           - { card: 5, discovered: [Berry Eating] }
           - { card: 22, discovered: [Mushroom Eating] }
   when:
-    - { action: choose_later, tech: Gathering, choice: Mushroom Eating }
+    - { action: choose_later, discovery: Gathering, choice: Mushroom Eating }
   then:
     rejected: limit_reached
 
@@ -1041,7 +1041,7 @@
     decks: { "0": [4, 5, 6] }
     cards_taken: 0
   when:
-    - { action: use_ability, tech: Trading }
+    - { action: use_ability, discovery: Trading }
   then:
     tribes:
       "1":
@@ -1066,7 +1066,7 @@
     card_row: [1, 2, 3]
     decks: { "0": [4, 5, 6] }
   when:
-    - { action: use_ability, tech: Trading }
+    - { action: use_ability, discovery: Trading }
     - { action: trade, with: 2, gain: Food }
   then:
     rejected: limit_reached
@@ -1086,7 +1086,7 @@
     card_row: [1, 2, 3]
     decks: { "0": [4, 5, 6] }
   when:
-    - { action: use_ability, tech: Trading }
+    - { action: use_ability, discovery: Trading }
   then:
     rejected: limit_reached
 
@@ -1106,7 +1106,7 @@
     card_row: [3, 5, 6]
     decks: { "0": [4, 7] }
   when:
-    - { action: use_ability, tech: Trading }
+    - { action: use_ability, discovery: Trading }
   then:
     rejected: holding_places_full
 
@@ -1124,7 +1124,7 @@
     card_row: [1, 2, 3]
     decks: { "0": [4, 5, 6] }
   when:
-    - { action: use_ability, tech: Different Skills }
+    - { action: use_ability, discovery: Different Skills }
   then:
     tribes:
       "1":
@@ -1419,7 +1419,7 @@
           - { card: 9, discovered: [Eating Earth] }
       "2": *other
   when:
-    - { action: master, tech: Eating Earth }
+    - { action: master, discovery: Eating Earth }
   then:
     tribes:
       "1":

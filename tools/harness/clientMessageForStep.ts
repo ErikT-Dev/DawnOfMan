@@ -64,8 +64,8 @@ function choiceFieldsOf(step: SentStep): Readonly<Record<string, unknown>> {
 }
 
 function masterTargetOf(step: SentStep): Readonly<Record<string, unknown>> {
-  if (step.tech !== undefined) {
-    return { kind: "tech", tech: step.tech };
+  if (step.discovery !== undefined) {
+    return { kind: "tech", tech: step.discovery };
   }
   return step.age === undefined ? { kind: "card", card: step.card } : { kind: "age", age: step.age };
 }
@@ -75,19 +75,19 @@ function cardFieldsOf(step: SentStep, action: CardIntentType): Readonly<Record<s
     case "master":
       return { target: masterTargetOf(step) };
     case "discover":
-      return { techs: step.techs, choices: step.choices };
+      return { techs: step.discoveries, choices: step.choices };
     case "use_ability":
       return {
-        tech: step.tech,
+        tech: step.discovery,
         unit: step.unit,
         at: step.at,
         choice: step.choice,
         makeRoom: step.make_room,
       };
     case "pay":
-      return { tech: step.tech };
+      return { tech: step.discovery };
     case "choose_later":
-      return { tech: step.tech, choice: step.choice };
+      return { tech: step.discovery, choice: step.choice };
     case "take_card":
     case "steal_card":
       return { card: step.card, makeRoom: step.make_room };

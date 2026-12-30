@@ -173,7 +173,7 @@
         resources: { Production: 1, Idea: 1 }
       "2": *other
   when:
-    - { action: discover, techs: [Scanning Nature] }
+    - { action: discover, discoveries: [Scanning Nature] }
   then:
     tribes:
       "1":
@@ -195,7 +195,7 @@
         resources: { Production: 1, Culture: 1 }
       "2": *other
   when:
-    - { action: master, tech: Wood Hut }
+    - { action: master, discovery: Wood Hut }
   then:
     tribes:
       "1":

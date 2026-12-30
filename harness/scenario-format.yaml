@@ -609,7 +609,7 @@ definitions:
         pattern: ^-?[0-9]+,-?[0-9]+$
       card:
         type: integer
-      techs:
+      discoveries:
         type: array
         items:
           type: string
@@ -617,7 +617,7 @@ definitions:
         type: object
         additionalProperties:
           type: string
-      tech:
+      discovery:
         type: string
       age:
         type: integer

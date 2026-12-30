@@ -64,9 +64,9 @@ with its clock, storage and emails replaced by test doubles. A scenario that use
 - **Players** in a match are seats `1` to `4`, in turn order. In site scenarios, people are named
   by the account names of `accounts`.
 - **Units and settlements** are named by the hex they stand on.
-- **Cards** are named by their number in `data/cards.yaml`, **techs** by their name, **hexes of
-  the data** by their number in `data/hexes.yaml`, and resources, types, traditions and parts of
-  the game by their names in the spec.
+- **Cards** are named by their number in `data/cards.yaml`, **discoveries** by their name,
+  **hexes of the data** by their number in `data/hexes.yaml`, and resources, types, traditions and
+  parts of the game by their names in the spec.
 
 ### `given`
 
@@ -125,8 +125,8 @@ given: they follow from what the tribe holds.
 | `experience` | Experience. | 0 |
 | `marked_boxes` | The marked experience boxes: `1`, `3`, `5`, `10`. | none |
 | `craft` | Craft. | 0 |
-| `cards` | Cards held, not yet complete: each with `card`, `discovered` (tech names), `mastered` (tech names, and `card` for the card's own mastering) and `chosen` (tech name to the option chosen). | none |
-| `complete` | Complete card numbers, with all their techs in effect. | none |
+| `cards` | Cards held, not yet complete: each with `card`, `discovered` (names of the discoveries learned), `mastered` (names of discoveries, and `card` for the card's own mastering) and `chosen` (a discovery's name to the option chosen). | none |
+| `complete` | Complete card numbers, with all their discoveries in effect. | none |
 | `unlocked` | Parts of the game unlocked (AG1.3 names). | none |
 | `mastered_ages` | The ages whose parts the tribe has mastered. | none |
 | `traditions` | Tradition name to the times adopted. | none |
@@ -196,9 +196,9 @@ people who run the site do. A step's `action` names the action ("Actions"); its 
 | `parents` | The two [Human] that create a unit. |
 | `helper` | The second [Human] of a build, upgrade or rebuild. |
 | `card` | A card number. |
-| `techs` | Tech names to discover. |
-| `choices` | Tech name to the option chosen, for "Choose one:" techs discovered in the step. |
-| `tech` | A tech name: what is mastered, used as an ability or paid for. |
+| `discoveries` | The names of the discoveries to learn. |
+| `choices` | A discovery's name to the option chosen, for "Choose one:" discoveries learned in the step. |
+| `discovery` | A discovery's name: what is mastered, used as an ability or paid for. |
 | `age` | An age whose parts are mastered. |
 | `with` | The seat traded with. |
 | `gain` | The trade's `Food` or `Action` (TR1.5). |
@@ -209,7 +209,7 @@ people who run the site do. A step's `action` names the action ("Actions"); its 
 | `tradition` | A tradition's name. |
 | `number` | A spirit guidance's number. |
 | `box` | An experience box: `1`, `3`, `5` or `10`. |
-| `choice` | A choice the step makes: a forage choice (E1.6), an ability's option, or a tech chosen with Gathering (D7.26). |
+| `choice` | A choice the step makes: a forage choice (E1.6), an ability's option, or a discovery chosen with Gathering (D7.26). |
 | `path` | The hexes an escaping unit moves through, in order (C3). |
 | `make_room` | The resource given up when a gain meets a full pool (TB1.2). |
 | `order` | The tribe's units and settlements in the order the player wants, each as its kind or level and its hex: `"Human at 0,0"`, `"village at 2,0"` (UI2.7). |
@@ -250,7 +250,7 @@ settlements are compared by position, so only the ones written are checked.
 | `game_over` | Whether the match has ended. |
 | `winners` | The seats that won. |
 | `view` | Per seat, what that player's view holds, with the fields of `then`; a value hidden from them is `hidden` (V, MP-02). |
-| `view` fields of their own | `shown` on a hex: whether the view holds it at all (M3.3). `scouting`: the scouting under way, with `unit`, `opened`, `can_uncover` and `can_enter`, or `none` (U6.2, U6.3). `steal_prices`: per card number, the Influence that stealing it costs this player (D4.1). `board_actions`: what the player can pay for now, as `boxes`, `clear_marks` and `influence_to_craft` (TB5, TB6.2). `tile_bonuses`: the lines of "Your tile bonuses", each with `hexes`, `near`, `gain`, `at` and `from` (UI2.6). `prices`: what the actions that cost Food would cost this player now (A1.6), each with `action`, `at`, `number` or `tech`, `food` and `health`, both as amounts paid; only the ones written are checked (UI2.11). |
+| `view` fields of their own | `shown` on a hex: whether the view holds it at all (M3.3). `scouting`: the scouting under way, with `unit`, `opened`, `can_uncover` and `can_enter`, or `none` (U6.2, U6.3). `steal_prices`: per card number, the Influence that stealing it costs this player (D4.1). `board_actions`: what the player can pay for now, as `boxes`, `clear_marks` and `influence_to_craft` (TB5, TB6.2). `tile_bonuses`: the lines of "Your tile bonuses", each with `hexes`, `near`, `gain`, `at` and `from` (UI2.6). `prices`: what the actions that cost Food would cost this player now (A1.6), each with `action`, `at`, `number` or `discovery`, `food` and `health`, both as amounts paid; only the ones written are checked (UI2.11). |
 | `log` | Entries the match's action log must hold, such as `time_out` (TL3.3); on the site, the log of the last replay record exported (RM6.1). |
 | `accounts` | Accounts, with the fields of "An account in `given`", and `exists`. |
 | `rooms` | Rooms, with the fields of "A room in `given`", and `exists`. |
@@ -268,7 +268,7 @@ of a tribe in `view`):
 
 | Field | Meaning |
 |---|---|
-| `why_not` | Why each action cannot be taken now (UI2.12): a list, of which only the entries written are checked. Each has `action`, what it is about (`unit`, `card`, `tech`, `tradition`, `number`, `box`, `with`), `reason` and, when the price is the reason, `needs`. |
+| `why_not` | Why each action cannot be taken now (UI2.12): a list, of which only the entries written are checked. Each has `action`, what it is about (`unit`, `card`, `discovery`, `tradition`, `number`, `box`, `with`), `reason` and, when the price is the reason, `needs`. |
 | `can_act` | The player's untapped units that can still do something this turn, by their hex, in the player's order (UI2.7). Empty in another player's turn. |
 | `can_scout` | Per unit of the player, by its hex, every hex it can start a scouting on now (UI2.2). |
 | `free_moves` | Every move that Easy going makes free now, each with `from` and `to` (UI2.2, E1.5). |
@@ -307,8 +307,8 @@ Every `action` a step can name. Game actions follow A1.4 and are taken by a seat
 | `attack` | `from`, `to`, `settlement`, `choice` | C2, C4, ST4 |
 | `take_card` | `card` | D2 |
 | `steal_card` | `card` | D4 |
-| `discover` | `techs`, `choices`, `choice` | D5 |
-| `master` | `tech`, `card` or `age` | A2 |
+| `discover` | `discoveries`, `choices`, `choice` | D5 |
+| `master` | `discovery`, `card` or `age` | A2 |
 | `influence_to_craft` | | TB6.2 |
 | `exhaust` | `at` | W4 |
 | `recover` | `at` | W4 |
@@ -321,9 +321,9 @@ Every `action` a step can name. Game actions follow A1.4 and are taken by a seat
 | `receive_spirit_guidance` | `number` | TD2 |
 | `spend_experience` | `box` | TB5 |
 | `clear_marks` | | TB5.4 |
-| `use_ability` | `tech`, `unit`, `at`, `choice` | D7.2 |
-| `pay` | `tech` | D7.4 |
-| `choose_later` | `tech`, `choice` | D7.26 |
+| `use_ability` | `discovery`, `unit`, `at`, `choice` | D7.2 |
+| `pay` | `discovery` | D7.4 |
+| `choose_later` | `discovery`, `choice` | D7.26 |
 | `end_turn` | | T3.4 |
 | `lose_unit` | `at` | TB3.3, TL2 |
 | `escape` | `path` | C3, TL2 |
@@ -481,8 +481,8 @@ Every reason code a rejection can carry, with when it is given. A rejected step 
 | `no_enemy_there` | No unit or settlement of another tribe is there. |
 | `holding_places_full` | All holding places are full (D3.2). |
 | `card_not_available` | The card is not in the row, or cannot be stolen (D4.1). |
-| `tech_not_held` | The tech is not on a card the player holds, or is already discovered. |
-| `nothing_to_master` | The tech, card or age needs no mastering, or is already mastered (A2.3). |
+| `discovery_not_held` | The discovery is not on a card the player holds, or is already learned. |
+| `nothing_to_master` | The discovery, card or age needs no mastering, or is already mastered (A2.3). |
 | `limit_reached` | An ability, tradition, spirit guidance, domestication or trade is used up for the turn or the game, or the tribe has no exhaustion counter left (W4.1). |
 | `out_of_trade_range` | No [Human] of the two tribes is within trade range (TR1.2, TR1.3). |
 | `cannot_build_here` | The hex breaks ST1.1, W4.2 or ST3.2, or has no settlement to upgrade. |

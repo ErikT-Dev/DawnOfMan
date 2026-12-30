@@ -230,7 +230,7 @@
     card_row: [3, 5, 6]
     decks: { "0": [8, 9] }
   when:
-    - { action: master, tech: Body Language }
+    - { action: master, discovery: Body Language }
     - { action: take_card, card: 3 }
   then:
     tribes:
@@ -382,7 +382,7 @@
           - { card: 1 }
       "2": *other
   when:
-    - { action: discover, techs: [Learning] }
+    - { action: discover, discoveries: [Learning] }
   then:
     rejected: cannot_pay
 
@@ -398,9 +398,9 @@
           - { card: 1, discovered: [Learning] }
       "2": *other
   when:
-    - { action: discover, techs: [Learning] }
+    - { action: discover, discoveries: [Learning] }
   then:
-    rejected: tech_not_held
+    rejected: discovery_not_held
 
 - name: A discovery on a card the player does not hold cannot be learned
   covers: [D5.2]
@@ -414,9 +414,9 @@
           - { card: 1 }
       "2": *other
   when:
-    - { action: discover, techs: [Rain Cover] }
+    - { action: discover, discoveries: [Rain Cover] }
   then:
-    rejected: tech_not_held
+    rejected: discovery_not_held
 
 - name: A learned discovery is in effect at once
   covers: [D5.5, D7.1]
@@ -431,7 +431,7 @@
           - { card: 5 }
       "2": *other
   when:
-    - { action: discover, techs: [Berry Eating] }
+    - { action: discover, discoveries: [Berry Eating] }
     - { action: forage, at: "0,0" }
   then:
     tribes:
@@ -453,7 +453,7 @@
           - { card: 9 }
       "2": *other
   when:
-    - { action: discover, techs: [Eating Earth] }
+    - { action: discover, discoveries: [Eating Earth] }
     - { action: forage, at: "0,1" }
   then:
     tribes:
@@ -472,7 +472,7 @@
           - { card: 9, discovered: [Eating Earth] }
       "2": *other
   when:
-    - { action: master, tech: Eating Earth }
+    - { action: master, discovery: Eating Earth }
     - { action: forage, at: "0,1" }
   then:
     tribes:
@@ -495,7 +495,7 @@
           - { card: 88, discovered: [Different Skills, Gender Division], mastered: [Gender Division] }
       "2": *other
   when:
-    - { action: discover, techs: [Collective Raising], choices: { Collective Raising: "Birth +1 Food" } }
+    - { action: discover, discoveries: [Collective Raising], choices: { Collective Raising: "Birth +1 Food" } }
   then:
     tribes:
       "1":
@@ -514,7 +514,7 @@
           - { card: 88, discovered: [Different Skills, Gender Division], mastered: [Gender Division] }
       "2": *other
   when:
-    - { action: discover, techs: [Collective Raising], choices: { Collective Raising: "master: increase Action count by 1" } }
+    - { action: discover, discoveries: [Collective Raising], choices: { Collective Raising: "master: increase Action count by 1" } }
   then:
     tribes:
       "1":
@@ -539,7 +539,7 @@
             chosen: { Collective Raising: "master: increase Action count by 1" }
       "2": *other
   when:
-    - { action: master, tech: Collective Raising }
+    - { action: master, discovery: Collective Raising }
   then:
     tribes:
       "1":
@@ -559,7 +559,7 @@
       "2": *other
   when:
     - action: discover
-      techs: [Psychedelics]
+      discoveries: [Psychedelics]
       choices: { Psychedelics: "Health +1 Health" }
   then:
     tribes:
@@ -581,7 +581,7 @@
           - { card: 29 }
       "2": *other
   when:
-    - { action: discover, techs: [Shamanism] }
+    - { action: discover, discoveries: [Shamanism] }
   then:
     rejected: invalid_choice
 
@@ -617,7 +617,7 @@
           - { card: 1 }
       "2": *other
   when:
-    - { action: discover, techs: [Curiosity] }
+    - { action: discover, discoveries: [Curiosity] }
   then:
     tribes:
       "1":
@@ -641,9 +641,9 @@
           - { card: 2 }
       "2": *other
   when:
-    - { action: discover, techs: [Throwing] }
+    - { action: discover, discoveries: [Throwing] }
     - { action: forage, at: "0,0" }
-    - { action: discover, techs: [Hand Using] }
+    - { action: discover, discoveries: [Hand Using] }
   then:
     tribes:
       "1":
@@ -664,8 +664,8 @@
           - { card: 1 }
       "2": *other
   when:
-    - { action: discover, techs: [Learning] }
-    - { action: discover, techs: [Curiosity] }
+    - { action: discover, discoveries: [Learning] }
+    - { action: discover, discoveries: [Curiosity] }
   then:
     rejected: cannot_pay
 
@@ -681,7 +681,7 @@
           - { card: 1 }
       "2": *other
   when:
-    - { action: discover, techs: [Learning, Curiosity] }
+    - { action: discover, discoveries: [Learning, Curiosity] }
   then:
     rejected: invalid_choice
     tribes:
@@ -701,7 +701,7 @@
           - { card: 1 }
       "2": *other
   when:
-    - { action: discover, techs: [] }
+    - { action: discover, discoveries: [] }
   then:
     rejected: invalid_choice
 
@@ -718,7 +718,7 @@
           - { card: 2 }
       "2": *other
   when:
-    - { action: discover, techs: [Curiosity] }
+    - { action: discover, discoveries: [Curiosity] }
   then:
     tribes:
       "1":
@@ -742,7 +742,7 @@
           - { card: 3 }
       "2": *other
   when:
-    - { action: discover, techs: [Greens Eating] }
+    - { action: discover, discoveries: [Greens Eating] }
   then:
     tribes:
       "1":
@@ -765,7 +765,7 @@
       "2": *other
   when:
     - { action: end_turn, by: 2 }
-    - { action: discover, by: 1, techs: [Curiosity] }
+    - { action: discover, by: 1, discoveries: [Curiosity] }
   then:
     round: 3
     tribes:

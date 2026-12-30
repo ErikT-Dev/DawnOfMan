@@ -244,7 +244,7 @@
   given:
     hexes: *map
     tribes:
-      "1": &scoutingTech
+      "1": &scoutingDiscovery
         units:
           - { kind: Human, at: "0,0" }
           - { kind: Human, at: "-1,0" }
@@ -272,7 +272,7 @@
   given:
     hexes: *map
     tribes:
-      "1": *scoutingTech
+      "1": *scoutingDiscovery
       "2": *other
   when:
     - { action: start_scouting, unit: "0,0", at: "1,0" }

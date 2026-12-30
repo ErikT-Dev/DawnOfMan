@@ -191,7 +191,7 @@
           - { card: 17 }
       "2": *other
   when:
-    - { action: discover, techs: [Counting] }
+    - { action: discover, discoveries: [Counting] }
   then:
     tribes:
       "1":
@@ -210,7 +210,7 @@
           - { card: 55 }
       "2": *other
   when:
-    - { action: discover, techs: [Ivory] }
+    - { action: discover, discoveries: [Ivory] }
   then:
     tribes:
       "1":
@@ -229,7 +229,7 @@
       "2": *other
   when:
     - action: discover
-      techs: [Life on Ground]
+      discoveries: [Life on Ground]
       choices: { Life on Ground: "Opportunity +1 Opportunity" }
   then:
     tribes:
@@ -262,7 +262,7 @@
           - { card: 9, discovered: [Eating Earth], mastered: [Eating Earth] }
       "2": *other
   when:
-    - { action: master, tech: Eating Earth }
+    - { action: master, discovery: Eating Earth }
   then:
     rejected: nothing_to_master
 
@@ -293,8 +293,8 @@
           - { card: 31, discovered: [Stone Circle] }
       "2": *other
   when:
-    - { action: master, tech: Stone Circle }
-    - { action: master, tech: Stone Circle }
+    - { action: master, discovery: Stone Circle }
+    - { action: master, discovery: Stone Circle }
     - { action: forage, at: "0,0" }
   then:
     tribes:
@@ -314,7 +314,7 @@
           - { card: 31, discovered: [Stone Circle], mastered: [Stone Circle, Stone Circle] }
       "2": *other
   when:
-    - { action: master, tech: Stone Circle }
+    - { action: master, discovery: Stone Circle }
   then:
     rejected: nothing_to_master
 
@@ -332,8 +332,8 @@
           - { card: 40, discovered: [Earthenware] }
       "2": *other
   when:
-    - { action: master, tech: Earthenware }
-    - { action: master, tech: Earthenware }
+    - { action: master, discovery: Earthenware }
+    - { action: master, discovery: Earthenware }
     - { action: forage, at: "1,0" }
   then:
     tribes:

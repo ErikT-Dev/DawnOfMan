@@ -288,12 +288,12 @@
         food: 0
       "2": *other
   when:
-    - { action: use_ability, tech: Learning }
+    - { action: use_ability, discovery: Learning }
   then:
     view:
       "1":
         why_not:
-          - { action: use_ability, tech: Learning, reason: limit_reached }
+          - { action: use_ability, discovery: Learning, reason: limit_reached }
 
 - name: Without a hex to act on that is the reason
   covers: [UI2.12, U4.3, U6.1, C2.1, U5.1]

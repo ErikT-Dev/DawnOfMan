@@ -138,7 +138,7 @@
         food: 6
       "2": *other
   when:
-    - { action: use_ability, tech: Permanent Home, at: "0,0" }
+    - { action: use_ability, discovery: Permanent Home, at: "0,0" }
     - { action: forage, at: "0,0" }
   then:
     tribes:
@@ -160,8 +160,8 @@
         cards: *permanent_home
       "2": *other
   when:
-    - { action: use_ability, tech: Permanent Home, at: "0,0" }
-    - { action: use_ability, tech: Permanent Home, at: "0,0" }
+    - { action: use_ability, discovery: Permanent Home, at: "0,0" }
+    - { action: use_ability, discovery: Permanent Home, at: "0,0" }
   then:
     rejected: limit_reached
 
@@ -179,7 +179,7 @@
         health: 7
       "2": *other
   when:
-    - { action: use_ability, tech: Water Carrying }
+    - { action: use_ability, discovery: Water Carrying }
   then:
     tribes:
       "1":
@@ -199,8 +199,8 @@
         health: 6
       "2": *other
   when:
-    - { action: use_ability, tech: Water Carrying }
-    - { action: use_ability, tech: Water Carrying }
+    - { action: use_ability, discovery: Water Carrying }
+    - { action: use_ability, discovery: Water Carrying }
   then:
     rejected: limit_reached
 
