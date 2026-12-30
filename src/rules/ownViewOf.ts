@@ -45,7 +45,7 @@ export function ownViewOf(
     boardActions: payableBoardActionsOf(viewer),
     tileBonuses: tileBonusesOf(viewer, named, discoveredHexes, state.hexes),
     tileChoices,
-    actionChecks: actionChecksOf(state, viewer, discovered, tileChoices),
+    actionChecks: actionChecksOf(state, viewer, discovered, tileChoices, named),
     hexesPerScouting: scoutedHexCountOf(viewer),
     scouting: scoutingViewOf(state, viewer),
   };

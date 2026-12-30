@@ -6,10 +6,9 @@ import type { AdoptTraditionAction } from "./AdoptTraditionAction";
 import { changeTribe } from "./changeTribe";
 import type { GameState } from "./GameState";
 import { payHexCost } from "./payHexCost";
-import { TRADITION_COST } from "../shared/TRADITION_COST";
-import { TRADITION_EXTRA_COSTS } from "../shared/TRADITION_EXTRA_COSTS";
 import { TRADITION_TIMES } from "../shared/TRADITION_TIMES";
 import type { Tribe } from "./Tribe";
+import { traditionCostOf } from "./traditionCostOf";
 
 type HomeTerrainChoice = { readonly homeTerrain: LandType | null };
 
@@ -57,7 +56,7 @@ function adoptingTribe(
   if (!choice.ok) {
     return choice;
   }
-  const paid = payHexCost(tribe, { ...TRADITION_COST, ...TRADITION_EXTRA_COSTS[action.tradition] });
+  const paid = payHexCost(tribe, traditionCostOf(action.tradition));
   if (!paid.ok) {
     return paid;
   }

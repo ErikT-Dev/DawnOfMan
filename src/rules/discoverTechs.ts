@@ -5,27 +5,23 @@ import type { Result } from "../shared/Result";
 import type { CardTech } from "../shared/CardTech";
 import { cardTechsOf } from "../shared/cardTechsOf";
 import { changeTribe } from "./changeTribe";
-import { choiceOptionsOf } from "../shared/choiceOptionsOf";
 import { completeFinishedCards } from "./completeFinishedCards";
 import type { DiscoverAction } from "./DiscoverAction";
 import { DISCOVER_COST } from "../shared/DISCOVER_COST";
 import { TECHS_PER_DISCOVERY } from "../shared/TECHS_PER_DISCOVERY";
 import { gatheringOptionsOf } from "./gatheringOptionsOf";
-import { GATHERING_EFFECT } from "../shared/GATHERING_EFFECT";
 import type { GameState } from "./GameState";
 import type { Tribe } from "./Tribe";
+import { techChoiceOptionsOf } from "./techChoiceOptionsOf";
+import { techsLeftOn } from "./techsLeftOn";
 
-
-function techsLeftOn(held: HeldCard): ReadonlyArray<CardTech> {
-  return cardTechsOf(held.card).filter(({ name }) => !held.discovered.includes(name));
-}
 
 function isChoiceValid(
   tech: CardTech,
   choices: Readonly<Record<string, string>>,
   gatheringOptions: ReadonlyArray<string>,
 ): boolean {
-  const options = tech.effect === GATHERING_EFFECT ? gatheringOptions : choiceOptionsOf(tech.effect);
+  const options = techChoiceOptionsOf(tech, gatheringOptions);
   const chosen = choices[tech.name];
   return options.length === 0 ? chosen === undefined : options.some((option) => option === chosen);
 }

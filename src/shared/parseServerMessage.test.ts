@@ -120,6 +120,18 @@ const VIEW = {
       ],
       exhaust: { kind: "refused", reason: "limit_reached" },
       recover: { kind: "possible" },
+      endTurn: { kind: "possible" },
+      takeCards: [{ card: 3, check: { kind: "unpaid", needs: { Influence: 1 } } }],
+      stealCards: [{ card: 5, check: { kind: "possible" } }],
+      discover: { kind: "refused", reason: "no_target" },
+      master: { kind: "possible" },
+      traditions: [{ tradition: "Better storage", check: { kind: "possible" } }],
+      spiritGuidances: [{ number: 11, check: { kind: "possible" } }],
+      influenceToCraft: { kind: "possible" },
+      experienceBoxes: [{ box: 10, check: { kind: "unpaid", needs: { Experience: 10 } } }],
+      clearMarks: { kind: "refused", reason: "no_target" },
+      trades: [{ with: 2, check: { kind: "refused", reason: "out_of_trade_range" } }],
+      abilities: [{ kind: "draw", tech: "Trading", check: { kind: "possible" } }],
     },
     hexesPerScouting: 2,
     scouting: {
@@ -220,6 +232,7 @@ describe("parseServerMessage", () => {
       { tileBonuses: own.tileBonuses.map((bonus) => ({ ...bonus, at: ["here"] })) },
       { tileChoices: { ...own.tileChoices, exhaust: ["here"] } },
       { actionChecks: { ...own.actionChecks, recover: { kind: "refused", reason: "rain" } } },
+      { actionChecks: { ...own.actionChecks, master: { kind: "unpaid", needs: { Rain: 1 } } } },
       { scouting: { ...own.scouting, opened: ["here"] } },
     ];
     expect(

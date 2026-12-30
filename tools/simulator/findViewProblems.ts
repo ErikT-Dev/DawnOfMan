@@ -68,7 +68,7 @@ function ownInformation(room: RoomMatch, parts: SeatlessParts, viewer: Tribe | u
     boardActions: payableBoardActionsOf(viewer),
     tileBonuses: tileBonusesOf(viewer, named, discoveredHexes, room.state.hexes),
     tileChoices,
-    actionChecks: actionChecksOf(room.state, viewer, discovered, tileChoices),
+    actionChecks: actionChecksOf(room.state, viewer, discovered, tileChoices, named),
     hexesPerScouting: scoutedHexCountOf(viewer),
     scouting: scoutingViewOf(room.state, viewer),
   };

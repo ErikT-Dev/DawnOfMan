@@ -1,12 +1,13 @@
 import type { ActionCheck } from "../shared/ActionCheck";
 import { HEX_EFFECT_NAMES } from "../shared/HEX_EFFECT_NAMES";
 import { heldAmountOf } from "../shared/heldAmountOf";
-import type { HexEffect } from "../shared/HexEffect";
+import type { PriceNeeded } from "../shared/PriceNeeded";
+import type { RefusalReason } from "../shared/RefusalReason";
 import type { ActionAttempt } from "./ActionAttempt";
 import { checkOfAttempt } from "./checkOfAttempt";
 import type { Tribe } from "./Tribe";
 
-function shortageOf(tribe: Tribe, needs: HexEffect): number {
+function shortageOf(tribe: Tribe, needs: PriceNeeded): number {
   return HEX_EFFECT_NAMES.reduce((total, name) => {
     const needed = needs[name];
     return needed === undefined ? total : total + needed - heldAmountOf(tribe, name);
@@ -16,6 +17,7 @@ function shortageOf(tribe: Tribe, needs: HexEffect): number {
 export function checkOfAttempts(
   tribe: Tribe,
   attempts: ReadonlyArray<ActionAttempt>,
+  reasonsNamed: ReadonlyArray<RefusalReason> = ["strength_too_low"],
 ): ActionCheck {
   const checks = attempts.map((attempt) => checkOfAttempt(tribe, attempt));
   const possible = checks.find(({ kind }) => kind === "possible");
@@ -28,8 +30,8 @@ export function checkOfAttempts(
           : check,
       undefined,
     );
-  const tooStrong = checks.find(
-    (check) => check.kind === "refused" && check.reason === "strength_too_low",
+  const named = checks.find(
+    (check) => check.kind === "refused" && reasonsNamed.includes(check.reason),
   );
-  return possible ?? cheapest ?? tooStrong ?? { kind: "refused", reason: "no_target" };
+  return possible ?? cheapest ?? named ?? { kind: "refused", reason: "no_target" };
 }
