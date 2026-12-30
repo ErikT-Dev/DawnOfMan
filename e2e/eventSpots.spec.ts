@@ -17,6 +17,7 @@ import { test } from "./test";
 import { UNIT_ON_EVENT_HEX } from "./UNIT_ON_EVENT_HEX";
 
 const ISLAND_SEED = 11;
+const STRIPE_COLOURS = ["rgb(143, 111, 208)", "rgb(226, 234, 238)", "rgb(143, 194, 74)"] as const;
 
 function withEventsOnManyTiles(state: GameState): GameState {
   return { ...islandMatch(state), events: ["Meadows", "Forest", "Waterbody"] };
@@ -28,6 +29,21 @@ async function loadedEventPictures(page: Page): Promise<number> {
     images.map((image) => image instanceof HTMLImageElement && image.naturalWidth > 0),
   );
   return areLoaded.filter(Boolean).length;
+}
+
+async function expectStripesInTheEventsColours(page: Page): Promise<void> {
+  const stripes = await page
+    .getByRole("list", { name: "Event spots" })
+    .getByRole("listitem")
+    .evaluateAll((spots) =>
+      spots.map((spot) => {
+        const { backgroundColor, height } = getComputedStyle(spot, "::after");
+        return { backgroundColor, isTall: Number.parseFloat(height) >= 4 };
+      }),
+    );
+  expect(stripes).toEqual(
+    STRIPE_COLOURS.map((backgroundColor) => ({ backgroundColor, isTall: true })),
+  );
 }
 
 async function expectCountsOnOneLine(page: Page): Promise<void> {
@@ -77,6 +93,7 @@ test("event tiles show their storms, animals and baskets", async ({
   await expect.poll(() => loadedEventPictures(page)).toBe(EVENT_SPOT_NAMES.length);
   await steadyMapPicture(page);
   expect(drawingErrors).toEqual([]);
+  await expectStripesInTheEventsColours(page);
   await expectCountsOnOneLine(page);
   await checkScreen(page, testInfo, "event-tiles");
 });

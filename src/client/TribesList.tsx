@@ -25,6 +25,7 @@ export function TribesList(props: Props): ReactElement {
           tribe={tribe}
           players={players}
           matchPlayer={matchPlayers[tribe.seat - 1] ?? null}
+          hasTurn={view.winners === null && tribe.seat === view.turn}
           isMatchOver={view.winners !== null}
           clock={view.clock}
           clockOffsetMs={clockOffsetMs}

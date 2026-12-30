@@ -97,9 +97,9 @@
   --colour-land-tundra: #b9c3c6;
   --colour-land-wetlands: #5c8c7c;
   --colour-hex-face-down: #6b5a44;
-  --colour-event-inhospitable: #8a72bd;
+  --colour-event-inhospitable: #8f6fd0;
   --colour-event-easy-going: #e2eaee;
-  --colour-event-plenty: #8fae58;
+  --colour-event-plenty: #8fc24a;
   --colour-resource-food: #f0b54a;
   --colour-resource-food-dark: #a56a0c;
   --colour-resource-health: #ff8540;
@@ -197,6 +197,27 @@
     2% 92%,
     3% 65%,
     0% 38%
+  );
+  --brush-stroke: polygon(
+    0% 55%,
+    1% 20%,
+    8% 30%,
+    19% 6%,
+    31% 26%,
+    45% 0%,
+    57% 24%,
+    70% 8%,
+    84% 30%,
+    97% 10%,
+    100% 45%,
+    99% 85%,
+    88% 72%,
+    74% 98%,
+    61% 76%,
+    46% 100%,
+    33% 74%,
+    17% 94%,
+    3% 78%
   );
   --slate: url("/rock-panels/slate.webp") 0 0 / 560px var(--colour-slate);
   --slate-carved: linear-gradient(var(--colour-carved) 0 0), var(--slate);

@@ -183,24 +183,35 @@
 }
 
 .eventSpot {
+  composes: box from "./Boxes.module.css";
+
+  --box-edge-width: var(--box-edge-width-small);
+
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-small);
   min-width: 0;
-  padding: 2px var(--space-small) 6px 6px;
-  border: 1px solid var(--colour-border);
-  border-radius: var(--radius-control);
-  background:
-    linear-gradient(90deg, var(--event-dark), var(--event-light), var(--event-dark)) bottom / 100%
-      4px no-repeat,
-    var(--colour-surface);
+  height: 56px;
+  padding: 0 12px 4px var(--space-small);
+}
+
+.eventSpot::after {
+  content: "";
+  position: absolute;
+  right: 3px;
+  bottom: 0;
+  left: 3px;
+  height: 6px;
+  background: var(--event-colour);
+  clip-path: var(--brush-stroke);
 }
 
 .eventPicture {
   flex: none;
-  width: 54px;
-  height: 54px;
-  margin: -4px;
+  width: 48px;
+  height: 48px;
+  margin: -2px;
 }
 
 .eventText {
@@ -292,24 +303,25 @@
 }
 
 .tribe,
-.ownTribe {
+.tribeWithTurn {
+  composes: box from "./Boxes.module.css";
+}
+
+.tribeWithTurn {
+  composes: marked from "./Boxes.module.css";
+}
+
+.leftTribe {
+  composes: free from "./Boxes.module.css";
+}
+
+.tribe,
+.tribeWithTurn,
+.leftTribe {
   display: flex;
   flex-direction: column;
   gap: 6px;
   padding: 10px 12px;
-  border: 1px solid var(--colour-divider);
-  border-radius: var(--radius-control);
-  background: var(--colour-surface-sunken);
-}
-
-.ownTribe {
-  border-color: var(--colour-button-primary-border);
-  background: var(--colour-surface);
-}
-
-.leftTribe {
-  border-style: dashed;
-  background: none;
 }
 
 .leftTribe .tribeName,
@@ -406,7 +418,8 @@
   flex: none;
   width: 12px;
   height: 12px;
-  border-radius: var(--radius-small);
+  border-radius: 4px;
+  clip-path: var(--rough-swatch);
 }
 
 .boardStats {
@@ -700,6 +713,10 @@
   white-space: nowrap;
 }
 
+.barActions .panelHeading {
+  color: var(--colour-heading);
+}
+
 .barActions button {
   flex: none;
 }
@@ -789,10 +806,22 @@
 }
 
 @media (width < 1920px) {
+  .tribesPanel {
+    padding-right: 4px;
+    padding-left: 4px;
+  }
+
+  .tribesPanel > .panelTitle {
+    padding-left: 3px;
+  }
+
   .tribe,
-  .ownTribe {
+  .tribeWithTurn,
+  .leftTribe {
+    --box-edge-width: var(--box-edge-width-small);
+
     gap: 4px;
-    padding: 6px 8px;
+    padding: 7px 10px;
   }
 
   .tribeCounts {

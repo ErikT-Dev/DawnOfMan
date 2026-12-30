@@ -12,6 +12,7 @@ import { playerOn } from "./playerOn";
 import { secondWindow } from "./secondWindow";
 import { startMatch } from "./startMatch";
 import { test } from "./test";
+import { tribeEdgesOn } from "./tribeEdgesOn";
 import { withFourTribes } from "./withFourTribes";
 
 const TEST_TIME_MS = 120_000;
@@ -98,6 +99,7 @@ test("a vote and players who left are shown among four tribes", async ({
   await expect(vote.getByRole("button", { name: "No, play on" })).toBeInViewport({ ratio: 1 });
   expect(await vote.evaluate((card) => card.scrollWidth <= card.clientWidth)).toBe(true);
   await expect(page.getByRole("list", { name: "Tribes" }).getByText("Left")).toHaveCount(1);
+  expect(await tribeEdgesOn(page)).toEqual(["soot", "gold", "free", "soot"]);
   await checkAccountScreen(page, testInfo, "vote-asked");
   await page.getByRole("button", { name: /^Discoveries/u }).click();
   const window = page.getByRole("dialog", { name: "Discoveries" });
@@ -118,5 +120,6 @@ test("a vote and players who left are shown among four tribes", async ({
     state: "ended",
   });
   await expect(endOfMatchOn(page)).toContainText("nobody won it");
+  expect(await tribeEdgesOn(page)).toEqual(["free", "free", "free", "free"]);
   await checkAccountScreen(page, testInfo, "no-winner");
 });
