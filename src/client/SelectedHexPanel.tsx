@@ -10,13 +10,13 @@ import styles from "./GameScreen.module.css";
 import { hexEffectText } from "./hexEffectText";
 import { HexUnitList } from "./HexUnitList";
 import { StatText } from "./icons/StatText";
-import { myUnits } from "./myUnits";
 import { playerName } from "./playerName";
 import { SelectedHexPicture } from "./SelectedHexPicture";
 import { settlementOnHex } from "./settlementOnHex";
 import type { TileAction } from "./TileAction";
 import { tileName } from "./tileName";
 import { UnitActions } from "./UnitActions";
+import { unitChecksAt } from "./unitChecksAt";
 
 type Props = {
   readonly view: PlayerView;
@@ -58,11 +58,6 @@ function settlementRows(
   return [["Settlement", `${owner} ${found.settlement.level}`]];
 }
 
-function canUseUnitOn(view: PlayerView, at: HexKey): boolean {
-  const isAskedToChoose = view.waitingChoice?.by === view.seat;
-  return view.winners === null && !isAskedToChoose && myUnits(view).some((unit) => unit.at === at);
-}
-
 export function SelectedHexPanel(props: Props): ReactElement | null {
   const { view, at, players, pictureRef, onSend, onChooseTile } = props;
   const headingId = useId();
@@ -99,7 +94,7 @@ export function SelectedHexPanel(props: Props): ReactElement | null {
         )}
       </dl>
       <HexUnitList view={view} at={at} players={players} />
-      {canUseUnitOn(view, at) ? (
+      {unitChecksAt(view, at) === null ? null : (
         <UnitActions
           view={view}
           at={at}
@@ -107,7 +102,7 @@ export function SelectedHexPanel(props: Props): ReactElement | null {
           onSend={onSend}
           onChooseTile={onChooseTile}
         />
-      ) : null}
+      )}
     </aside>
   );
 }

@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import type { GameIntent } from "../shared/GameIntent";
+import { ActionButton } from "./ActionButton";
 import { ButtonText } from "./ButtonText";
 import styles from "./GameScreen.module.css";
 import type { IntentButton } from "./IntentButton";
@@ -13,17 +14,17 @@ type Props = {
 export function IntentButtonList({ label, buttons, onSend }: Props): ReactElement {
   return (
     <ul className={styles["choices"]} aria-label={label}>
-      {buttons.map(({ name, intent }) => (
+      {buttons.map(({ name, whyNot, intent }) => (
         <li key={name}>
-          <button
-            type="button"
+          <ActionButton
+            whyNot={whyNot}
             className={styles["choice"]}
             onClick={() => {
               onSend(intent);
             }}
           >
             <ButtonText text={name} />
-          </button>
+          </ActionButton>
         </li>
       ))}
     </ul>

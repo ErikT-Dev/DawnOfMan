@@ -15,6 +15,7 @@ import { openGameScreen } from "./testing/openGameScreen";
 import { pressButton } from "./testing/pressButton";
 import { pressInList } from "./testing/pressInList";
 import { tileButtonNames } from "./testing/tileButtonNames";
+import { usableButtonNames } from "./testing/usableButtonNames";
 import { withTileChoices } from "./testing/withTileChoices";
 import { pressChoice } from "./testing/pressChoice";
 
@@ -171,10 +172,19 @@ describe("GameScreen unit actions", () => {
     expect(screen.getByRole("status").textContent).toBe("Attacking the unit.");
   });
 
-  it("offers no action that needs a tile when the view lists no tile for it", () => {
+  it("greys out every action that needs a tile when the view lists no tile for it", () => {
     openWithView(sampleView(1));
     selectUnitOnForest();
-    expect(screen.queryByRole("list", { name: "Choose a tile for" })).toBeNull();
+    expect(usableButtonNames("Choose a tile for")).toEqual([]);
+    expect(buttonNames("Choose a tile for")).toEqual([
+      "Create a Human",
+      "Build a settlement",
+      "Upgrade",
+      "Rebuild",
+      "Domesticate",
+      "Exhaust a tile",
+      "Recover a tile",
+    ]);
   });
 
   it("creates a Human with the second parent and the tile chosen on the map", () => {
@@ -253,10 +263,9 @@ describe("GameScreen unit actions", () => {
             { ...onForest, isTapped: true },
             { ...onMeadows, isNew: true },
           ];
-    const rooms = openWithView({
-      ...sampleView(1),
-      tribes: [{ ...tribe, units }, sampleTribe(2, [])],
-    });
+    const rooms = openWithView(
+      withTileChoices({ ...sampleView(1), tribes: [{ ...tribe, units }, sampleTribe(2, [])] }, {}),
+    );
     expect(buttonNames("Your units")).toEqual(["Human in Forest, tapped", "Human in Meadows, new"]);
     const board = screen.getByRole("region", { name: "Your board" });
     expect(within(board).getByRole("list", { name: "Units" }).textContent).toBe(

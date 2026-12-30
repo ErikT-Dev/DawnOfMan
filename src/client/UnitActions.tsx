@@ -4,20 +4,18 @@ import type { HexKey } from "../shared/HexKey";
 import type { PlayerView } from "../shared/PlayerView";
 import type { PlentyChoice } from "../shared/PlentyChoice";
 import type { Resource } from "../shared/Resource";
-import { forageOptionFields } from "./forageOptionFields";
 import styles from "./GameScreen.module.css";
 import { GiveUpChoice } from "./GiveUpChoice";
 import { heldResources } from "./heldResources";
-import type { IntentButton } from "./IntentButton";
 import { IntentButtonList } from "./IntentButtonList";
 import { needsPlentyChoice } from "./needsPlentyChoice";
 import { PlentyChoiceField } from "./PlentyChoiceField";
 import type { TileAction } from "./TileAction";
 import { TileActionList } from "./TileActionList";
 import { TradeChoices } from "./TradeChoices";
+import { unitIntentsOf } from "./unitIntentsOf";
 import { unitTileActionsOf } from "./unitTileActionsOf";
 import { unitTilesAt } from "./unitTilesAt";
-import { withMissingFoodPrice } from "./withMissingFoodPrice";
 
 type Props = {
   readonly view: PlayerView;
@@ -39,14 +37,6 @@ export function UnitActions({ view, at, players, onSend, onChooseTile }: Props):
   const needsPlentyField = [at, ...(unitTilesAt(view, at)?.attack ?? [])].some((place) =>
     needsPlentyChoice(view, place),
   );
-  const unitIntents: ReadonlyArray<IntentButton> = [
-    {
-      name: withMissingFoodPrice(view, "Forage the land", { type: "forage", at }),
-      intent: { type: "forage", at, ...forageOptionFields(view, at, options) },
-    },
-    { name: "Hunt on this hex", intent: { type: "hunt", at } },
-    { name: "Train the unit", intent: { type: "train", at } },
-  ];
   return (
     <>
       <h3 className={styles["panelHeading"]}>Unit actions</h3>
@@ -59,7 +49,11 @@ export function UnitActions({ view, at, players, onSend, onChooseTile }: Props):
       {needsPlentyField ? (
         <PlentyChoiceField chosen={plentyChoice} onChoose={setPlentyChoice} />
       ) : null}
-      <IntentButtonList label="Unit actions" buttons={unitIntents} onSend={onSend} />
+      <IntentButtonList
+        label="Unit actions"
+        buttons={unitIntentsOf(view, at, options)}
+        onSend={onSend}
+      />
       <TileActionList buttons={unitTileActionsOf(view, at, options)} onChooseTile={onChooseTile} />
       <TradeChoices view={view} players={players} makeRoom={giveUp} onSend={onSend} />
     </>

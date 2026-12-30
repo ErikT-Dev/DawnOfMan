@@ -14,10 +14,13 @@ import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { openGameScreen } from "./testing/openGameScreen";
 import { pressButton } from "./testing/pressButton";
 import { pressInList } from "./testing/pressInList";
+import { whyNotOf } from "./testing/whyNotOf";
+import { withActionsRefused } from "./testing/withActionsRefused";
 import { withTileChoices } from "./testing/withTileChoices";
 
 const FIRST_ACTION = v.parse(ACTION_ID_SCHEMA, "action-1");
 const UNIT = "Human in Forest";
+const NOTHING_TO_SCOUT = "There is no tile to scout next to this unit.";
 const UNCOVER = "Uncover: undiscovered tile";
 const FIRST_SENTENCE = "Click one of the glowing tiles next to your Human.";
 
@@ -39,7 +42,7 @@ function viewWithFogButNoScouting(change: Partial<PlayerView> = {}): PlayerView 
 }
 
 function underWay(scouting: Partial<ScoutingView>, hexesPerScouting = 2): PlayerView {
-  const view = viewWithFog(["0,-1"], hexesPerScouting);
+  const view = withActionsRefused(viewWithFog(["0,-1"], hexesPerScouting), "choice_waiting");
   const started = {
     unit: "0,0",
     opened: [],
@@ -205,11 +208,12 @@ describe("scouting on the game screen", () => {
     expect(steps()).toEqual(["now: Uncover a tile", "Move or stay"]);
   });
 
-  it("offers no other unit, no End turn and no way to cancel while a scouting is under way", () => {
+  it("offers no other unit and no way to cancel while a scouting is under way, with End turn and Scout greyed out", () => {
     openWithView(underWay({ opened: ["1,0"] }));
     expect(screen.getByRole("region", { name: "Scouting" })).toBeDefined();
-    for (const name of ["End turn", "Cancel", "Scout"]) {
-      expect(screen.queryByRole("button", { name })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull();
+    for (const name of ["End turn", "Scout"]) {
+      expect(whyNotOf(name)).toBe("A scouting or a choice must be finished first.");
     }
     expect(screen.queryByRole("list", { name: "Your units" })).toBeNull();
     fireEvent.keyDown(document.body, { key: "Escape" });
@@ -218,10 +222,10 @@ describe("scouting on the game screen", () => {
     expect(screen.queryByRole("region", { name: UNIT })).toBeNull();
   });
 
-  it("offers Scout only next to the fog and cancels before the first tile, by button or Escape", () => {
+  it("greys out Scout away from the fog and cancels before the first tile, by button or Escape", () => {
     const rooms = openWithView(sampleView(1));
     pressInList("Your units", UNIT);
-    expect(screen.queryByRole("button", { name: "Scout" })).toBeNull();
+    expect(whyNotOf("Scout")).toBe(NOTHING_TO_SCOUT);
     deliverView(rooms, viewWithFog(["-1,0"]));
     const ways = [
       () => {
@@ -238,16 +242,18 @@ describe("scouting on the game screen", () => {
     expect(rooms.room.sentMessages()).toEqual([]);
   });
 
-  it("offers Scout next to the fog only while the view says the unit can scout", () => {
+  it("greys out Scout next to the fog while the view says the unit cannot scout", () => {
     const rooms = openWithView(viewWithFogButNoScouting());
     pressInList("Your units", UNIT);
-    expect(screen.queryByRole("button", { name: "Scout" })).toBeNull();
+    pressButton("Scout");
+    expect(screen.queryByRole("region", { name: "Scouting" })).toBeNull();
+    expect(whyNotOf("Scout")).toBe(NOTHING_TO_SCOUT);
     deliverView(rooms, viewWithFog(["-1,0"]));
     pressButton("Scout");
     expect(tileButtons()).toEqual([UNCOVER]);
     deliverView(rooms, viewWithFogButNoScouting());
     expect(screen.queryByRole("region", { name: "Scouting" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Scout" })).toBeNull();
+    expect(whyNotOf("Scout")).toBe(NOTHING_TO_SCOUT);
   });
 
   it("says in words why a scouting is refused and lets the player try again", () => {
@@ -266,7 +272,7 @@ describe("scouting on the game screen", () => {
     pressButton("Scout");
     deliverView(rooms, viewWithFogButNoScouting({ turn: 2 }));
     expect(screen.queryByRole("region", { name: "Scouting" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Scout" })).toBeNull();
+    expect(whyNotOf("Scout")).toBe(NOTHING_TO_SCOUT);
     deliverView(rooms, viewWithFog(["-1,0"]));
     expect(screen.queryByRole("region", { name: "Scouting" })).toBeNull();
   });

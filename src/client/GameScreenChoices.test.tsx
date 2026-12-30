@@ -13,6 +13,8 @@ import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { openGameScreen } from "./testing/openGameScreen";
 import { pressButton } from "./testing/pressButton";
 import { tileButtonNames } from "./testing/tileButtonNames";
+import { whyNotOf } from "./testing/whyNotOf";
+import { withActionsRefused } from "./testing/withActionsRefused";
 import { withEveryBoardAction } from "./testing/withEveryBoardAction";
 import { withTileChoices } from "./testing/withTileChoices";
 
@@ -27,7 +29,7 @@ function openWithView(view: PlayerView): FakeGameRooms {
 
 function viewWithChoice(choice: WaitingChoice): PlayerView {
   return {
-    ...sampleView(1),
+    ...withActionsRefused(sampleView(1), "choice_waiting"),
     tribes: [sampleTribe(1, ["0,0", "1,0"]), sampleTribe(2, [])],
     waitingChoice: choice,
   };
@@ -62,7 +64,7 @@ describe("GameScreen waiting choices", () => {
       "Lose this: Human in Forest",
       "Lose this: Human in Meadows",
     ]);
-    expect(screen.queryByRole("button", { name: "End turn" })).toBeNull();
+    expect(whyNotOf("End turn")).toBe("A scouting or a choice must be finished first.");
     expect(screen.queryByRole("region", { name: "Spend experience" })).toBeNull();
     pressButton("Lose this: Human in Meadows");
     expect(rooms.room.sentMessages()).toEqual([]);
@@ -111,10 +113,13 @@ describe("GameScreen waiting choices", () => {
       turn: 2,
     };
     const rooms = openWithView(
-      withTileChoices(view, { escape: [{ at: "1,0", path: ["0,1", "1,0"] }] }),
+      withActionsRefused(
+        withTileChoices(view, { escape: [{ at: "1,0", path: ["0,1", "1,0"] }] }),
+        "choice_waiting",
+      ),
     );
     expect(screen.getByRole("heading", { name: "Choose where your unit escapes" })).toBeDefined();
-    expect(screen.queryByRole("button", { name: "End turn" })).toBeNull();
+    expect(whyNotOf("End turn")).toBe("A scouting or a choice must be finished first.");
     pressButton("Map hex 0,0");
     expect(tileButtonNames()).toEqual(["Escape here: Human in Meadows"]);
     pressButton("Escape here: Human in Meadows");

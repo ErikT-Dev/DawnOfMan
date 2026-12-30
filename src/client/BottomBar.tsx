@@ -1,10 +1,12 @@
 import type { ReactElement } from "react";
 import type { PlayerView } from "../shared/PlayerView";
+import { ActionButton } from "./ActionButton";
 import type { GameChoices } from "./GameChoices";
 import styles from "./GameScreen.module.css";
 import type { GameWindow } from "./GameWindow";
 import { isStillPlaying } from "./isStillPlaying";
 import { TurnControls } from "./TurnControls";
+import { whyNotText } from "./whyNotText";
 
 type Props = {
   readonly view: PlayerView;
@@ -23,7 +25,6 @@ function holdingPlacesText(view: PlayerView): string {
 export function BottomBar(props: Props): ReactElement {
   const { view, players, choices, clockOffsetMs, openWindow, onToggleWindow } = props;
   const isPlaying = isStillPlaying(view);
-  const canEndTurn = isPlaying && view.waitingChoice?.by !== view.seat && choices.scouting === null;
   return (
     <section className={styles["bottomBar"]} aria-label="Selected unit and turn">
       <div className={styles["barActions"]}>
@@ -56,16 +57,16 @@ export function BottomBar(props: Props): ReactElement {
       >
         Traditions
       </button>
-      {canEndTurn ? (
-        <button
-          type="button"
+      {isPlaying ? (
+        <ActionButton
+          whyNot={whyNotText(view.own.actionChecks.endTurn)}
           className={styles["endTurn"]}
           onClick={() => {
             choices.send({ type: "end_turn" });
           }}
         >
           End turn
-        </button>
+        </ActionButton>
       ) : null}
     </section>
   );

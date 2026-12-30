@@ -1,0 +1,19 @@
+.whyNot {
+  position: fixed;
+  z-index: 3;
+  box-sizing: border-box;
+  width: max-content;
+  padding: var(--space-tiny) var(--space-small);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-control);
+  background: var(--colour-chip);
+  box-shadow: var(--shadow-board);
+  color: var(--colour-text);
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  line-height: 1.3;
+  text-align: center;
+  white-space: normal;
+  pointer-events: none;
+  transform: translateX(-50%);
+}

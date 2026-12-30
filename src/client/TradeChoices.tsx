@@ -3,12 +3,15 @@ import type { GameIntent } from "../shared/GameIntent";
 import type { PlayerView } from "../shared/PlayerView";
 import type { Resource } from "../shared/Resource";
 import { TRADE_GAINS } from "../shared/TRADE_GAINS";
+import { ActionButton } from "./ActionButton";
 import buttons from "./Buttons.module.css";
 import styles from "./GameScreen.module.css";
 import { StatText } from "./icons/StatText";
 import { playerName } from "./playerName";
+import type { ReasonTexts } from "./ReasonTexts";
 import { tradeIntent } from "./tradeIntent";
 import { TradeRewardPicks } from "./TradeRewardPicks";
+import { whyNotText } from "./whyNotText";
 
 type Props = {
   readonly view: PlayerView;
@@ -17,10 +20,14 @@ type Props = {
   readonly onSend: (intent: GameIntent) => void;
 };
 
+const TRADE_REASONS: ReasonTexts = {
+  limit_reached: "Your tribe has already traded with them or drawn a card this turn.",
+};
+
 export function TradeChoices({ view, players, makeRoom, onSend }: Props): ReactElement | null {
   const [chosenRewards, setChosenRewards] = useState<ReadonlyArray<Resource>>([]);
-  const others = view.tribes.filter((tribe) => tribe.seat !== view.seat);
-  if (others.length === 0) {
+  const { trades } = view.own.actionChecks;
+  if (trades.length === 0) {
     return null;
   }
   const offered = view.tribes.find((tribe) => tribe.seat === view.seat)?.tradeResources ?? [];
@@ -30,20 +37,20 @@ export function TradeChoices({ view, players, makeRoom, onSend }: Props): ReactE
       <h3 className={styles["panelHeading"]}>Trade</h3>
       <TradeRewardPicks offered={offered} taken={taken} onChange={setChosenRewards} />
       <ul className={styles["choices"]} aria-label="Trade">
-        {others.flatMap((tribe) =>
+        {trades.flatMap(({ with: partner, check }) =>
           TRADE_GAINS.map((gain) => (
-            <li key={`${String(tribe.seat)}-${gain}`}>
-              <button
-                type="button"
+            <li key={`${String(partner)}-${gain}`}>
+              <ActionButton
+                whyNot={whyNotText(check, TRADE_REASONS)}
                 className={styles["choice"]}
                 onClick={() => {
-                  onSend(tradeIntent(tribe.seat, gain, taken, makeRoom));
+                  onSend(tradeIntent(partner, gain, taken, makeRoom));
                 }}
               >
                 Trade with{" "}
-                <span className={buttons["figures"]}>{playerName(players, tribe.seat)}</span> for{" "}
+                <span className={buttons["figures"]}>{playerName(players, partner)}</span> for{" "}
                 <StatText text={gain} tone="own-light" />
-              </button>
+              </ActionButton>
             </li>
           )),
         )}

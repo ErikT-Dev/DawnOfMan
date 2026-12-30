@@ -1,5 +1,5 @@
 import { expect, type Page, type TestInfo } from "@playwright/test";
-import { REASON_TEXTS } from "../src/client/REASON_TEXTS";
+import { SHORT_REASON_TEXTS } from "../src/client/SHORT_REASON_TEXTS";
 import { readBudgetLimits } from "../tools/harness/readBudgetLimits.ts";
 import { areFaceUp } from "./areFaceUp";
 import { checkScreen } from "./checkScreen";
@@ -44,14 +44,13 @@ function playerOn(page: Page, name: string): Player {
   return { page, traffic: new WorkerTraffic(page), username: newUsername(name) };
 }
 
-async function seeNoMoveLeftAndATrainingRejected(page: Page, unit: ListedUnit): Promise<void> {
+async function seeNoMoveLeftAndTrainingGreyedOut(page: Page, unit: ListedUnit): Promise<void> {
   await ownUnitOn(page, unit).click();
-  await expect(page.getByRole("button", { name: "Train the unit" })).toBeVisible();
+  const train = page.getByRole("button", { name: "Train the unit" });
+  await expect(train).toHaveAttribute("aria-disabled", "true");
   await expect(tilesToChoose(page)).toHaveCount(0);
-  await page.getByRole("button", { name: "Train the unit" }).click();
-  await expect(page.getByRole("alert")).toHaveText(REASON_TEXTS.not_unlocked);
-  await page.getByRole("button", { name: "Dismiss" }).click();
-  await expect(page.getByRole("alert")).toHaveCount(0);
+  await train.hover();
+  await expect(page.getByRole("tooltip")).toHaveText(SHORT_REASON_TEXTS.not_unlocked);
   await expect(ownUnitOn(page, unit)).toBeVisible();
 }
 
@@ -123,7 +122,7 @@ test("two players play the first path through refresh and room restart", async (
   const movedTo =
     await test.step("the first player scouts, moves onto a turned-up hex, has no move left and sees a training rejected", async () => {
       const scouted = await scoutAndMove(firstToPlay.page, match);
-      await seeNoMoveLeftAndATrainingRejected(firstToPlay.page, scouted.movedTo);
+      await seeNoMoveLeftAndTrainingGreyedOut(firstToPlay.page, scouted.movedTo);
       await expect.poll(() => areFaceUp(secondToPlay.traffic, scouted.turnedUp)).toBe(true);
       await screenshot(secondToPlay.page, testInfo, "game-other-player");
       return scouted.movedTo;

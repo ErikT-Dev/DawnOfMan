@@ -1,7 +1,7 @@
 import ts from "typescript";
 import type { ClientSources } from "./ClientSources.ts";
 
-const PAINTED_ELEMENTS = /^(?:h[1-6]|legend|button|a)$/u;
+const PAINTED_ELEMENTS = /^(?:h[1-6]|legend|button|ActionButton|a)$/u;
 const UNSEEN_ATTRIBUTES =
   /^(?:className|type|href|id|role|key|ref|title|tone|size|src|srcSet|style|aria-.*|on[A-Z].*)$/u;
 const SHOWS_ITS_TEXT_AS_IT_IS = ["StatText", "GameIcon"];
