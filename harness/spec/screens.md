@@ -67,8 +67,8 @@ disagree, this file wins.
     open window: who called it, how many of the players asked said yes, the seconds left, and yes
     and no for a player who still has to answer (SV1.5). A player who left sees a card there that
     says so, with "Back to lobby", and the chat opens beside it (SV4.6). A tribe that has left has a
-    dashed, dimmed card marked "Left" in the tribes panel (UI2.4). The end-of-match card says when
-    the winner is the last player left, or when nobody is left (Q149.23).
+    dimmed card with a broken, worn line, marked "Left" in the tribes panel (UI2.4). The end-of-match
+    card says when the winner is the last player left, or when nobody is left (Q149.23).
   - In the tribes panel a click on a player's name opens their match history (HI2.3). A small button
     "Board" on each tribe's card shows that tribe in the stats panel (UI2.6, Q150.26).
   - In the Traditions window, Choose home terrain closes the window and has the player choose the
