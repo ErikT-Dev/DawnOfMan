@@ -8,7 +8,7 @@ describe("the rules page during maintenance", () => {
     const page = withMaintenanceMessage(PAGE);
     expect(page.match(/fetch\(/gu)).toHaveLength(1);
     expect(page).toContain('fetch("/api/site-status"');
-    expect(page).toContain('<body>\n<main class="maintenance-message">');
+    expect(page).toContain('<body>\n<main class="maintenance-message"><div>');
     expect(page).toContain("<h1>Dawn of Man is closed for maintenance.</h1>");
     expect(page).toContain(">Try again</button>");
     expect(page).toContain("<main>Rules</main>");

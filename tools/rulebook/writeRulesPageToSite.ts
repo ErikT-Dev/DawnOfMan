@@ -4,14 +4,14 @@ import { RULEBOOK_PATHS } from "./RULEBOOK_PATHS.ts";
 import { withLargerScreenMessage } from "./withLargerScreenMessage.ts";
 import { withMaintenanceMessage } from "./withMaintenanceMessage.ts";
 import { withRuleReferenceTargets } from "./withRuleReferenceTargets.ts";
-import { withSiteTechPictures } from "./withSiteTechPictures.ts";
+import { withSitePictures } from "./withSitePictures.ts";
 
 export function writeRulesPageToSite(): void {
   const folder = RULEBOOK_PATHS.siteFolder;
   mkdirSync(folder, { recursive: true });
   writeFileSync(
     `${folder}/index.html`,
-    withSiteTechPictures(
+    withSitePictures(
       withRuleReferenceTargets(
         withMaintenanceMessage(withLargerScreenMessage(buildRulebookPage())),
       ),

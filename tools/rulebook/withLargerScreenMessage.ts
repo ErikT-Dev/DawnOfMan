@@ -1,4 +1,5 @@
 import { MIN_SCREEN_WIDTH } from "../../src/client/MIN_SCREEN_WIDTH.ts";
+import { siteMessageStyle } from "./siteMessageStyle.ts";
 
 const MESSAGE_CLASS = "larger-screen-message";
 
@@ -7,18 +8,19 @@ const MESSAGE_STYLE = [
   `.${MESSAGE_CLASS}{display:none}`,
   `@media (max-width:${String(MIN_SCREEN_WIDTH - 0.02)}px){`,
   `body>:not(.${MESSAGE_CLASS}){display:none!important}`,
-  `.${MESSAGE_CLASS}{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:100vh;padding:24px;text-align:center}`,
-  `.${MESSAGE_CLASS} h1{margin:0;font-family:var(--font-heading)}`,
-  `.${MESSAGE_CLASS} p{margin:0;color:var(--soft)}`,
+  siteMessageStyle(MESSAGE_CLASS),
+  `.${MESSAGE_CLASS} div{align-items:center;text-align:center}`,
+  `.${MESSAGE_CLASS} img{width:75px;height:70px;filter:var(--shadow-around-title)}`,
   "}",
   "</style>",
 ].join("\n");
 
 const MESSAGE = [
-  `<section class="${MESSAGE_CLASS}">`,
+  `<section class="${MESSAGE_CLASS}"><div>`,
+  '<img src="/painted-tent.svg" alt="">',
   "<h1>Dawn of Man needs a larger screen.</h1>",
   `<p>Please use a browser window at least ${String(MIN_SCREEN_WIDTH)} pixels wide.</p>`,
-  "</section>",
+  "</div></section>",
 ].join("\n");
 
 export function withLargerScreenMessage(page: string): string {

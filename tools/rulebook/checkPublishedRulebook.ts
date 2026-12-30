@@ -1,8 +1,9 @@
 import type { HarnessProblem } from "../../kit/tools/harness-check/HarnessProblem.ts";
 import type { PublishedRulebook } from "./PublishedRulebook.ts";
+import { PAGE_PICTURES } from "./PAGE_PICTURES.ts";
 import { RULEBOOK_PATHS } from "./RULEBOOK_PATHS.ts";
 
-const REPUBLISH = `run \`npm run rulebook\`, publish ${RULEBOOK_PATHS.output} with the tech pictures of ${RULEBOOK_PATHS.techPictureFolder} (as tech-pictures/small/) and the design pictures of ${RULEBOOK_PATHS.designFolder} (as design/), and record the new version and hashes here`;
+const REPUBLISH = `run \`npm run rulebook\`, publish ${RULEBOOK_PATHS.output} with the tech pictures of ${RULEBOOK_PATHS.techPictureFolder} (as tech-pictures/small/), the design pictures of ${RULEBOOK_PATHS.designFolder} (as design/) and from ${RULEBOOK_PATHS.pagePictureFolder}, as named here, ${PAGE_PICTURES.join(", ")}, and record the new version and hashes here`;
 
 function problemFor(
   path: string,
