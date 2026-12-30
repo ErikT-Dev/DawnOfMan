@@ -7083,3 +7083,10 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   2. **While a tribe chooses the unit it loses at the end of its turn,** the stripes show what the steps still to come would take, with one unit fewer. Which unit it will be is not known yet, so one that does not stand on an Inhospitable tile is taken as lost, if there is one. UI2.6 says what
      the stripes show then. Option: no stripes until the unit is chosen.
 - **Where:** `src/rules/endOfTurnLossOf.ts`, `src/shared/EndOfTurnLoss.ts`; `harness/spec/screens.md` UI2.6; `tools/simulator/findForecastProblems.ts`.
+
+## Q226. The events that matter to a unit after the match (phase 19, item 7)
+
+- **From:** the builder of item 7 (2026-12-31).
+- **Question and solution.** Easy to undo. UI2.2 shows the red mark on every Inhospitable tile with units of the player and does not say what happens when the match is over. The mark says what the player loses when they end their turn, which is no longer true then, so after the match
+  no mark, "Move (free)" or "+1" is shown, as the stripes of upkeep go too (Q213.16). In another player's turn the marks stay. UI2.2 now says so, with a scenario. Option: keep the red mark on the finished map.
+- **Where:** `src/rules/eventHintsOf.ts`; `harness/spec/screens.md` UI2.2; `harness/scenarios/event-hints.yaml`.

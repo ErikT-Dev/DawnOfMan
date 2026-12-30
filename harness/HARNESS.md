@@ -273,7 +273,7 @@ of a tribe in `view`):
 | `can_scout` | Per unit of the player, by its hex, every hex it can start a scouting on now (UI2.2). |
 | `free_moves` | Every move that Easy going makes free now, each with `from` and `to` (UI2.2, E1.5). |
 | `plenty_adds` | For each unit of the player on a Plenty hex, `at` and how much more that unit gets there by `forage` and by `hunt` because of the event; 0 for what it cannot do there or gets no more from (UI2.2, E1.6). |
-| `on_inhospitable` | The hexes of the player's units that stand on an Inhospitable hex (UI2.2, E1.4). |
+| `on_inhospitable` | The hexes of the player's units that stand on an Inhospitable hex (UI2.2, E1.4). Like `plenty_adds`, also in another player's turn, and empty after the match. |
 | `would_lose` | What the tribe would lose if its turn ended now (UI2.6): `food`, `health`, and whether it would lose a `unit`. `none` after the match and for a tribe that has left. |
 | `upkeep` | The Upkeep button and window (UI2.6): `level`; `for_units`, `for_level` and `total`, each as Food, Culture and Opportunity; `parts`, one for each line of TB7.1 with how much the tribe `has` and what it `adds`; and `parts_add_up_to`, their sum before the bounds of TB7.2. |
 

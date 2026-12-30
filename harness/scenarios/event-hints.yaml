@@ -241,6 +241,33 @@
       "2":
         on_inhospitable: ["2,0"]
 
+- name: After the match no event is marked for a unit
+  covers: [UI2.2, T6.1]
+  given:
+    round: 30
+    turn: 2
+    deck_in_play: 6
+    card_row: [117, 121, 124]
+    decks: { "6": [113] }
+    hexes: *map
+    events: [Meadows, Empty, Forest]
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "0,0" }
+      "2": *other
+  when:
+    - { action: take_card, by: 2, card: 117 }
+    - { action: end_turn, by: 2 }
+  then:
+    game_over: true
+    view:
+      "1":
+        free_moves: []
+        plenty_adds: []
+        on_inhospitable: []
+
 - name: A unit can scout every undiscovered hex next to it
   covers: [UI2.2, U6.2]
   given:

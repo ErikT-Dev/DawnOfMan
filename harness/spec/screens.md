@@ -193,7 +193,8 @@ disagree, this file wins.
     use up the unit's move. Once that free move is used, the labels are gold again for the rest of
     the turn. On a Plenty tile the unit's map buttons read "Forage +1" and "Hunt +1", in the event's
     colour, where the event gives more (E1.6), and say what the extra is. Each explanation shows on
-    pointing at the mark, label or button, or reaching it with the keyboard.
+    pointing at the mark, label or button, or reaching it with the keyboard. After the match none
+    of this is shown.
   - Every hex with a settlement is outlined in its tribe's colour.
   - Every hex with a domestication shows the tribe's pen of animals or field of grain in its
     colour (ST6.1). Its board counts as holding the tribe's piece, with no badge for the

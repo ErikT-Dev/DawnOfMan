@@ -59,6 +59,9 @@ function plainViewValues(view: PlayerView): Readonly<Record<string, unknown>> {
     can_scout: Object.fromEntries(
       view.own.tileChoices.units.map(({ unit, scout }) => [unit, scout]),
     ),
+    free_moves: view.own.eventHints.freeMoves,
+    plenty_adds: view.own.eventHints.plentyExtras,
+    on_inhospitable: view.own.eventHints.onInhospitable,
     board_actions: {
       boxes: view.own.boardActions.boxes,
       clear_marks: view.own.boardActions.clearMarks,
