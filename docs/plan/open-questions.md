@@ -6789,3 +6789,13 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Question:** the approved picture of the tab icon has a soft dark rim and slightly brighter colours than the tent beside the title, and UI3.2 asks for the same tent.
 - **Solution:** the icon is exactly the drawing beside the title, in a square frame, without the rim and with the same colours. At 16 and 32 px it stands out on a light and on a dark tab. A browser test compares the two drawings. Option: the rim and brighter colours, so a second drawing. Easy to undo.
 - **Where:** `art/tent/`, `public/favicon.svg`, `public/favicon.png`, `e2e/firstPage.spec.ts`.
+
+## Q203. The end of a match (phase 18, item 15)
+
+- **From:** the builder of item 15 (2026-12-30).
+- **Questions and solutions:**
+  1. **A shared win,** which no approved picture shows: each winner has a squarer picture, with the Leader and Warriors in front of the city instead of beside it, so that people and city stay large enough with 2 to 4 side by side. Option: the wide picture made smaller, only 27 px high with 4 winners. Easy to undo.
+  2. **The pictures are put together from the map's own paintings,** so the city, the Leader and the Warriors look as they do on the map. They are in `public/map/` and count in the budget `game-assets`. A match loads only the winners' pictures, when it ends. The land around the city differs a little from the approved picture, which has a piece of coast. Option: painted by themselves. Easy to undo.
+  3. **On screens narrower than 1600 px the card is tighter:** a smaller title on one line and less space around things. Without it, "Leave room" was out of sight at 1280x720 when a rematch was refused. Option: the same spaces as on a large screen. Easy to undo.
+  4. **The card "You left the match" has the same worn golden edge,** because it is the same box. Option: a dark edge. Easy to undo.
+- **Where:** `src/client/WinnerPictures.tsx`, `src/client/EndOfMatch.module.css`, `art/winner-pictures/`, `public/map/winner-*.webp`, `e2e/endOfMatch.spec.ts`.
