@@ -1,11 +1,11 @@
-# The 152 discovery cards (spec D1). Each card has an age, 3 techs listed top to bottom as printed,
-# with the locked parts each tech unlocks when it is discovered (spec AG1.2), and the related techs
-# printed at the bottom (no effect in play, spec D1.3).
+# The 152 discovery cards (spec D1). Each card has an age, 3 discoveries listed top to bottom as
+# printed, with the locked parts each discovery unlocks when it is learned (spec AG1.2), and the
+# related discoveries printed at the bottom (no effect in play, spec D1.3).
 
 cards:
   - card: 1
     age: 0
-    techs:
+    discoveries:
       - name: Learning
         effect: "Ability: -1 Influence +1 Food (limit 1)"
       - name: Scanning Nature
@@ -15,7 +15,7 @@ cards:
     related: []
   - card: 2
     age: 0
-    techs:
+    discoveries:
       - name: Throwing
         effect: When attacked the attacker receives -1 Health
       - name: Picking Up Items
@@ -25,7 +25,7 @@ cards:
     related: []
   - card: 3
     age: 0
-    techs:
+    discoveries:
       - name: Greens Eating
         effect: Leafy Greens +1 Food
       - name: Migration
@@ -36,7 +36,7 @@ cards:
       - Hand Using
   - card: 4
     age: 0
-    techs:
+    discoveries:
       - name: Animal Matter
         effect: Opportunity +1 Opportunity
       - name: Carrion Eating
@@ -47,7 +47,7 @@ cards:
       - Scanning Nature
   - card: 5
     age: 0
-    techs:
+    discoveries:
       - name: Rain Cover
         effect: Health +1 Health
       - name: Making Nests
@@ -58,7 +58,7 @@ cards:
       - Hand Using
   - card: 6
     age: 0
-    techs:
+    discoveries:
       - name: Tracking
         effect: Hunting +1 Food
       - name: Learning Animals
@@ -70,7 +70,7 @@ cards:
       - Learning
   - card: 7
     age: 0
-    techs:
+    discoveries:
       - name: Different Sounds
         effect: Culture +1 Culture
       - name: Body Language
@@ -80,7 +80,7 @@ cards:
     related: []
   - card: 8
     age: 0
-    techs:
+    discoveries:
       - name: Group
         effect: When 2 of your [Human] were connected +1 Food
       - name: Sociality
@@ -90,7 +90,7 @@ cards:
     related: []
   - card: 9
     age: 0
-    techs:
+    discoveries:
       - name: Digging
         effect: Skill +1 Skill
       - name: Tubers Eating
@@ -101,7 +101,7 @@ cards:
       - Hand Using
   - card: 10
     age: 0
-    techs:
+    discoveries:
       - name: Storing Food
         effect: Increase Food limit by 3
       - name: Using Tools
@@ -112,7 +112,7 @@ cards:
       - Throwing
   - card: 11
     age: 0
-    techs:
+    discoveries:
       - name: Eating Legumes
         effect: Legumes +1 Food
       - name: Nomadic Life
@@ -123,7 +123,7 @@ cards:
       - Migration
   - card: 12
     age: 2
-    techs:
+    discoveries:
       - name: Prey Respect
         effect: Culture +1 Culture
       - name: Persistence Hunt
@@ -134,7 +134,7 @@ cards:
       - Melee Assault
   - card: 13
     age: 2
-    techs:
+    discoveries:
       - name: Wood Hut
         effect: "Master: Settlement +1 Food"
         unlocks:
@@ -150,7 +150,7 @@ cards:
       - Using Tools
   - card: 14
     age: 0
-    techs:
+    discoveries:
       - name: The Unknown
         effect: Can hold 1 discovery card more
       - name: Nature Worship
@@ -161,7 +161,7 @@ cards:
       - Scanning Nature
   - card: 15
     age: 0
-    techs:
+    discoveries:
       - name: Social Image
         effect: Morale +1 Morale
       - name: Sharing Food
@@ -172,7 +172,7 @@ cards:
       - Group
   - card: 16
     age: 1
-    techs:
+    discoveries:
       - name: Gathering
         effect: Choose a food type bonus another player has for you too
       - name: Container
@@ -183,7 +183,7 @@ cards:
       - Using Tools
   - card: 17
     age: 1
-    techs:
+    discoveries:
       - name: Planning
         effect: While escaping you can choose direction
       - name: Reasoning
@@ -197,7 +197,7 @@ cards:
       - Learning
   - card: 18
     age: 1
-    techs:
+    discoveries:
       - name: Oral Lore
         effect: Influence +1 Culture
       - name: Myths
@@ -209,7 +209,7 @@ cards:
       - The Unknown
   - card: 19
     age: 1
-    techs:
+    discoveries:
       - name: Elder Consult
         effect: "Ability: -1 Influence +1 Food (limit 1)"
       - name: Egalitarianism
@@ -221,7 +221,7 @@ cards:
       - Band
   - card: 20
     age: 0
-    techs:
+    discoveries:
       - name: Spear
         effect: Skill +1 Food
       - name: Sharpening
@@ -232,7 +232,7 @@ cards:
       - Using Tools
   - card: 21
     age: 0
-    techs:
+    discoveries:
       - name: Harpoon
         effect: "Master: Skill +1 Skill"
       - name: Spearfishing
@@ -244,7 +244,7 @@ cards:
       - Water Sense
   - card: 22
     age: 0
-    techs:
+    discoveries:
       - name: Herbal Remedy
         effect: Health +1 Health
       - name: Learning Plants
@@ -255,7 +255,7 @@ cards:
       - Learning
   - card: 23
     age: 1
-    techs:
+    discoveries:
       - name: Blowpipe
         effect: "Master: +1 Strength"
       - name: Poison Tips
@@ -267,7 +267,7 @@ cards:
       - Using Tools
   - card: 24
     age: 0
-    techs:
+    discoveries:
       - name: Handaxe
         effect: "Master: Production +1 Skill (+1 Food)"
       - name: Knapping
@@ -278,7 +278,7 @@ cards:
       - Making Tools
   - card: 25
     age: 1
-    techs:
+    discoveries:
       - name: Fire Control
         effect: "Master: Skill +1 Skill"
       - name: Fire Cult
@@ -290,7 +290,7 @@ cards:
       - Learning
   - card: 26
     age: 1
-    techs:
+    discoveries:
       - name: Spirit World
         effect: Morale connected to your home terrain +1 Morale
       - name: Afterlife
@@ -302,7 +302,7 @@ cards:
       - The Unknown
   - card: 27
     age: 2
-    techs:
+    discoveries:
       - name: Solar Calendar
         effect: "Master: increase Influence count by 1"
       - name: Lunar Calendar
@@ -313,7 +313,7 @@ cards:
       - Mysticism
   - card: 28
     age: 1
-    techs:
+    discoveries:
       - name: Mythology
         effect: "Master: Culture +1 Culture"
       - name: Symbols
@@ -324,7 +324,7 @@ cards:
       - Myths
   - card: 29
     age: 2
-    techs:
+    discoveries:
       - name: Medicine Man
         effect: When [Leader] was connected to your unit +1 Health
         unlocks:
@@ -338,7 +338,7 @@ cards:
       - Herbal Remedy
   - card: 30
     age: 2
-    techs:
+    discoveries:
       - name: Passage Rites
         effect: Earn 1 extra experience when connected to your home terrain
       - name: Culture Identity
@@ -350,7 +350,7 @@ cards:
       - Art
   - card: 31
     age: 2
-    techs:
+    discoveries:
       - name: Stone Circle
         effect: "Master: Culture +1 Culture (can be mastered twice)"
       - name: Tomb
@@ -361,7 +361,7 @@ cards:
       - Afterlife
   - card: 32
     age: 1
-    techs:
+    discoveries:
       - name: Warriors
         effect: Increase Influence count by 1 once you have [Warrior]
         unlocks:
@@ -374,7 +374,7 @@ cards:
       - Using Tools
   - card: 33
     age: 1
-    techs:
+    discoveries:
       - name: Drying Food
         effect: "Master: increase Action count by 1"
       - name: Preservative
@@ -386,7 +386,7 @@ cards:
       - Storing Food
   - card: 34
     age: 2
-    techs:
+    discoveries:
       - name: War Paintings
         effect: Attack +1 Morale
       - name: Cave Paintings
@@ -398,7 +398,7 @@ cards:
       - Ochre
   - card: 35
     age: 2
-    techs:
+    discoveries:
       - name: Stonehead
         effect: "Master: +1 Strength"
       - name: Hafting
@@ -410,7 +410,7 @@ cards:
       - Making Tools
   - card: 36
     age: 0
-    techs:
+    discoveries:
       - name: Honey
         effect: Skill +1 Food
       - name: Wound Closure
@@ -421,7 +421,7 @@ cards:
       - Using Tools
   - card: 37
     age: 0
-    techs:
+    discoveries:
       - name: Adornment
         effect: "Master: Culture +1 Culture"
       - name: Shiny Things
@@ -431,7 +431,7 @@ cards:
     related: []
   - card: 38
     age: 1
-    techs:
+    discoveries:
       - name: Music
         effect: "Ability: -1 Action +1 Culture (limit 1)"
       - name: Flute
@@ -443,7 +443,7 @@ cards:
       - Animal Matter
   - card: 39
     age: 2
-    techs:
+    discoveries:
       - name: Body Modification
         effect: "Ability: -1 Action +2 Food (limit 1)"
       - name: Talisman
@@ -454,7 +454,7 @@ cards:
       - Adornment
   - card: 40
     age: 3
-    techs:
+    discoveries:
       - name: Earthenware
         effect: "Master: Skill +1 Skill. Master again: Skill +1 Food"
       - name: Bone Clay Cast
@@ -465,7 +465,7 @@ cards:
       - Digging
   - card: 41
     age: 2
-    techs:
+    discoveries:
       - name: Weaving
         effect: "Ability: -1 Morale +1 Skill (limit 1)"
       - name: Comb
@@ -477,7 +477,7 @@ cards:
       - Sharpening
   - card: 42
     age: 1
-    techs:
+    discoveries:
       - name: Fire Hardening
         effect: "Master: Skill +1 Skill"
       - name: Roasting
@@ -488,7 +488,7 @@ cards:
       - Fire Control
   - card: 43
     age: 1
-    techs:
+    discoveries:
       - name: Sewing
         effect: "Ability: -1 Action +1 Skill (limit 1)"
       - name: Awl
@@ -500,7 +500,7 @@ cards:
       - Making Tools
   - card: 44
     age: 3
-    techs:
+    discoveries:
       - name: Glazing
         effect: "Ability: -1 Skill +1 Culture (limit 1)"
       - name: Pot Decorations
@@ -512,7 +512,7 @@ cards:
       - Art
   - card: 45
     age: 3
-    techs:
+    discoveries:
       - name: Fish Settlement
         effect: Settlement connected to Waterbody +1 Food
         unlocks:
@@ -526,7 +526,7 @@ cards:
       - Bone Tools
   - card: 46
     age: 3
-    techs:
+    discoveries:
       - name: Spearthrower
         effect: "Master: +1 Strength"
       - name: Adze
@@ -538,7 +538,7 @@ cards:
       - Hafting
   - card: 47
     age: 3
-    techs:
+    discoveries:
       - name: Tomahawk
         effect: "Master: +1 Strength"
       - name: Axe
@@ -551,7 +551,7 @@ cards:
       - Handaxe
   - card: 48
     age: 1
-    techs:
+    discoveries:
       - name: Flint Mine
         effect: Production connected to Mountain +1 Morale (+1 Food)
       - name: Mining
@@ -562,7 +562,7 @@ cards:
       - Handaxe
   - card: 49
     age: 2
-    techs:
+    discoveries:
       - name: Clothing
         effect: "Master: Morale +1 Morale"
       - name: Wearing Furs
@@ -574,7 +574,7 @@ cards:
       - Sewing
   - card: 50
     age: 2
-    techs:
+    discoveries:
       - name: Sling
         effect: "Master: +1 Strength"
       - name: Stone Knife
@@ -586,7 +586,7 @@ cards:
       - Hafting
   - card: 51
     age: 0
-    techs:
+    discoveries:
       - name: Food Chopping
         effect: Skill +1 Food
       - name: Chopping Tool
@@ -597,7 +597,7 @@ cards:
       - Knapping
   - card: 52
     age: 2
-    techs:
+    discoveries:
       - name: Colour in Rites
         effect: Culture +1 Culture
       - name: Ochre
@@ -611,7 +611,7 @@ cards:
       - Mining
   - card: 53
     age: 1
-    techs:
+    discoveries:
       - name: Melee Assault
         effect: "Choose one: Hunting +1 Food or +1 Strength"
       - name: Ambush
@@ -627,7 +627,7 @@ cards:
       - Using Tools
   - card: 54
     age: 3
-    techs:
+    discoveries:
       - name: Organizing
         effect: +1 Strength
       - name: Group Hunting
@@ -640,7 +640,7 @@ cards:
       - Spear
   - card: 55
     age: 3
-    techs:
+    discoveries:
       - name: Ivory
         effect: "Master: Trade +1 Morale"
         unlocks:
@@ -653,7 +653,7 @@ cards:
       - Organizing
   - card: 56
     age: 1
-    techs:
+    discoveries:
       - name: Shaman Drum
         effect: Health +1 Health
       - name: Percussions
@@ -664,7 +664,7 @@ cards:
       - Using Tools
   - card: 57
     age: 2
-    techs:
+    discoveries:
       - name: Tannery
         effect: "Master: Production +1 Skill (+1 Food)"
       - name: Oak Bark Tanning
@@ -675,7 +675,7 @@ cards:
       - Scraping Skins
   - card: 58
     age: 3
-    techs:
+    discoveries:
       - name: Chiefdom
         effect: Increase Influence count by 1 once you have [Leader]
         unlocks:
@@ -692,7 +692,7 @@ cards:
       - Organizing
   - card: 59
     age: 2
-    techs:
+    discoveries:
       - name: Trance
         effect: When [Leader] was connected to your unit +1 Health
         unlocks:
@@ -706,7 +706,7 @@ cards:
       - Rhythm
   - card: 60
     age: 3
-    techs:
+    discoveries:
       - name: Tribal Identity
         effect: "Pay: -4 Culture, increase Influence count by 1"
       - name: Hierarchy
@@ -720,7 +720,7 @@ cards:
       - Band
   - card: 61
     age: 3
-    techs:
+    discoveries:
       - name: Footwear
         effect: One [Human] can move second time for -2 Action
       - name: Buckskin Clothing
@@ -733,7 +733,7 @@ cards:
       - Oak Bark Tanning
   - card: 62
     age: 2
-    techs:
+    discoveries:
       - name: Smoking Leather
         effect: "Ability: -1 Action +1 Skill (limit 1)"
       - name: Greasing Leather
@@ -744,7 +744,7 @@ cards:
       - Skinning
   - card: 63
     age: 1
-    techs:
+    discoveries:
       - name: Trading
         effect: When no trade occurs you can draw a discovery card
         unlocks:
@@ -762,7 +762,7 @@ cards:
       - Counting
   - card: 64
     age: 3
-    techs:
+    discoveries:
       - name: Water Rituals
         effect: "Choose one: Culture +1 Culture or Morale +1 Morale"
       - name: Oar
@@ -774,7 +774,7 @@ cards:
       - Water Crossing
   - card: 65
     age: 4
-    techs:
+    discoveries:
       - name: Fishing Net
         effect: "Master: Waterbody +1 Food"
       - name: Net
@@ -786,7 +786,7 @@ cards:
       - Hunting
   - card: 66
     age: 2
-    techs:
+    discoveries:
       - name: Hiding Scent
         effect: Hunting connected to Waterbody +1 Food
       - name: Washing
@@ -797,7 +797,7 @@ cards:
       - Water Crossing
   - card: 67
     age: 1
-    techs:
+    discoveries:
       - name: Portable Water
         effect: One [Human] can move second time for -2 Action
       - name: Gourd Container
@@ -809,7 +809,7 @@ cards:
       - Container
   - card: 68
     age: 1
-    techs:
+    discoveries:
       - name: Raft
         effect: Waterbody is no longer impassable (Waterbody +1 Food)
       - name: Log Bridge
@@ -821,7 +821,7 @@ cards:
       - Migration
   - card: 69
     age: 1
-    techs:
+    discoveries:
       - name: Cave Settling
         effect: Settlement connected to Mountain +1 Food
         unlocks:
@@ -837,7 +837,7 @@ cards:
       - Walking Upright
   - card: 70
     age: 2
-    techs:
+    discoveries:
       - name: Child Toys
         effect: Birth +1 Food
       - name: Totem
@@ -848,7 +848,7 @@ cards:
       - Animism
   - card: 71
     age: 3
-    techs:
+    discoveries:
       - name: Hunting Rituals
         effect: When hunted +1 Culture
       - name: Animism
@@ -860,7 +860,7 @@ cards:
       - Blessing Rituals
   - card: 72
     age: 4
-    techs:
+    discoveries:
       - name: Scaffolding
         effect: "Choose one: Opportunity +1 Opportunity or Skill +1 Skill"
       - name: Support Column
@@ -872,7 +872,7 @@ cards:
       - Stone Pickaxe
   - card: 73
     age: 0
-    techs:
+    discoveries:
       - name: Amusement
         effect: Morale +1 Morale
       - name: Sense of Humor
@@ -883,7 +883,7 @@ cards:
       - Sociality
   - card: 74
     age: 3
-    techs:
+    discoveries:
       - name: Fish Trap
         effect: "Master: settlement connected to Waterbody +1 Food"
         unlocks:
@@ -899,7 +899,7 @@ cards:
       - Container
   - card: 75
     age: 2
-    techs:
+    discoveries:
       - name: Blessing Rituals
         effect: "Ability: -1 Culture +1 Food (limit 2)"
       - name: Animal Sacrifice
@@ -910,7 +910,7 @@ cards:
       - The Unknown
   - card: 76
     age: 2
-    techs:
+    discoveries:
       - name: Stone Pickaxe
         effect: "Master: Skill connected to Mountain +1 Skill"
       - name: Antler Pickaxe
@@ -921,7 +921,7 @@ cards:
       - Mining
   - card: 77
     age: 3
-    techs:
+    discoveries:
       - name: Hunting Dog
         effect: Hunting +1 Food
       - name: Dog
@@ -932,7 +932,7 @@ cards:
       - Hunting
   - card: 78
     age: 4
-    techs:
+    discoveries:
       - name: Silver Mine
         effect: "Choose one: Skill +1 Skill or Morale +1 Morale"
       - name: Gold Mine
@@ -945,7 +945,7 @@ cards:
       - Gold Ornaments
   - card: 79
     age: 3
-    techs:
+    discoveries:
       - name: Gold Ornaments
         effect: "Master: Trade +1 Morale"
         unlocks:
@@ -959,7 +959,7 @@ cards:
       - Shiny Things
   - card: 80
     age: 4
-    techs:
+    discoveries:
       - name: Copper Jewelry
         effect: "Master: choose one: Culture +1 Culture or Trade +1 Culture"
         unlocks:
@@ -973,7 +973,7 @@ cards:
       - Metal Working
   - card: 81
     age: 4
-    techs:
+    discoveries:
       - name: Domestic Grain
         effect: Domestication range +1 and domestication costs 1 Production less
         unlocks:
@@ -989,7 +989,7 @@ cards:
       - Gathering
   - card: 82
     age: 3
-    techs:
+    discoveries:
       - name: Mobile Home
         effect: When 2 [Human] moved +1 Health
       - name: Hide Tent
@@ -1001,7 +1001,7 @@ cards:
       - Skinning
   - card: 83
     age: 4
-    techs:
+    discoveries:
       - name: Home Decoration
         effect: Culture +1 Culture
       - name: Hearth
@@ -1016,7 +1016,7 @@ cards:
       - Container
   - card: 84
     age: 4
-    techs:
+    discoveries:
       - name: Home Culture
         effect: Exhausting connected to settlement costs 1 Opportunity more
         unlocks:
@@ -1031,7 +1031,7 @@ cards:
       - Clay
   - card: 85
     age: 3
-    techs:
+    discoveries:
       - name: Shield
         effect: "Master: +1 Strength"
       - name: Mask
@@ -1043,7 +1043,7 @@ cards:
       - War Paintings
   - card: 86
     age: 4
-    techs:
+    discoveries:
       - name: Shared Ceremony
         effect: Trade +1 Culture
         unlocks:
@@ -1060,7 +1060,7 @@ cards:
       - Tribal Identity
   - card: 87
     age: 5
-    techs:
+    discoveries:
       - name: Masonry
         effect: "Ability: -1 Action +1 Skill (limit 1)"
       - name: Mortar
@@ -1072,7 +1072,7 @@ cards:
       - Clay
   - card: 88
     age: 3
-    techs:
+    discoveries:
       - name: Collective Raising
         effect: "Choose one: Birth +1 Food or master: increase Action count by 1"
       - name: Different Skills
@@ -1087,7 +1087,7 @@ cards:
       - Band
   - card: 89
     age: 5
-    techs:
+    discoveries:
       - name: Sulfur Pesticide
         effect: "Choose one: hex recovery costs 0 Culture or Grains +1 Food"
         unlocks:
@@ -1100,7 +1100,7 @@ cards:
       - Farming
   - card: 90
     age: 4
-    techs:
+    discoveries:
       - name: Farming
         effect: "Ability: -1 Action -1 Health +3 Food (limit 1)"
       - name: Domestic Wheat
@@ -1111,7 +1111,7 @@ cards:
       - Domestic Grain
   - card: 91
     age: 5
-    techs:
+    discoveries:
       - name: Linen Cloth
         effect: "Ability: -1 Skill +1 Morale (limit 1)"
       - name: Linen Making
@@ -1122,7 +1122,7 @@ cards:
       - Weaving
   - card: 92
     age: 4
-    techs:
+    discoveries:
       - name: Woolen Clothing
         effect: "Master: choose one: Skill +1 Skill or Morale +1 Morale"
       - name: Wool
@@ -1136,7 +1136,7 @@ cards:
       - Weaving
   - card: 93
     age: 5
-    techs:
+    discoveries:
       - name: Poultry
         effect: "Ability: -1 Action +1 Food (limit 1)"
       - name: Pig
@@ -1149,7 +1149,7 @@ cards:
       - Animal Husbandry
   - card: 94
     age: 4
-    techs:
+    discoveries:
       - name: Horse
         effect: 1 free move
       - name: Pastoralism
@@ -1160,7 +1160,7 @@ cards:
       - Taming
   - card: 95
     age: 4
-    techs:
+    discoveries:
       - name: Animal Milk
         effect: "Ability: -1 Action +1 Food (limit 1)"
       - name: Cattle
@@ -1173,7 +1173,7 @@ cards:
       - Animal Husbandry
   - card: 96
     age: 5
-    techs:
+    discoveries:
       - name: Beer
         effect: "Master: Morale +1 Morale"
       - name: Malting Grain
@@ -1184,7 +1184,7 @@ cards:
       - Plant Breeding
   - card: 97
     age: 3
-    techs:
+    discoveries:
       - name: Animal Skins
         effect: +1 Strength
       - name: Cannibalism
@@ -1196,7 +1196,7 @@ cards:
       - War Chanting
   - card: 98
     age: 4
-    techs:
+    discoveries:
       - name: Leather Armor
         effect: "Master: +1 Strength"
       - name: Leather Clothes
@@ -1208,7 +1208,7 @@ cards:
       - Clothing
   - card: 99
     age: 4
-    techs:
+    discoveries:
       - name: Hoe
         effect: "Master: Skill +1 Skill"
       - name: Sickle
@@ -1221,7 +1221,7 @@ cards:
       - Farming
   - card: 100
     age: 5
-    techs:
+    discoveries:
       - name: Fertility Rites
         effect: Culture +1 Culture
       - name: Animal Labor
@@ -1232,7 +1232,7 @@ cards:
       - Hoe
   - card: 101
     age: 3
-    techs:
+    discoveries:
       - name: Archery
         effect: "Master: +1 Strength"
       - name: Feather Ends
@@ -1244,7 +1244,7 @@ cards:
       - Hafting
   - card: 102
     age: 5
-    techs:
+    discoveries:
       - name: Dry Walling
         effect: "Ability: -1 Skill +1 Opportunity (limit 1)"
       - name: Quarry
@@ -1256,7 +1256,7 @@ cards:
       - Building
   - card: 103
     age: 4
-    techs:
+    discoveries:
       - name: Cart
         effect: "Master: choose one: Trade +1 Food or trade range +1"
         unlocks:
@@ -1269,7 +1269,7 @@ cards:
       - Woodworking
   - card: 104
     age: 1
-    techs:
+    discoveries:
       - name: Band
         effect: Increase Influence count by 1 once you have 3 [Human]
       - name: Language
@@ -1283,7 +1283,7 @@ cards:
       - Different Sounds
   - card: 105
     age: 5
-    techs:
+    discoveries:
       - name: Chariot
         effect: "Master: +1 Strength"
       - name: Spoke
@@ -1296,7 +1296,7 @@ cards:
       - Cart
   - card: 106
     age: 5
-    techs:
+    discoveries:
       - name: Street Paving
         effect: "Master: increase Influence count by 1"
       - name: Shovel
@@ -1310,7 +1310,7 @@ cards:
       - Digging
   - card: 107
     age: 2
-    techs:
+    discoveries:
       - name: Smoke Signals
         effect: When attacked +1 Food +1 Skill
       - name: Pipe
@@ -1321,7 +1321,7 @@ cards:
       - Bonfire
   - card: 108
     age: 5
-    techs:
+    discoveries:
       - name: Pastry
         effect: "Master: Morale +1 Morale"
       - name: Bread
@@ -1334,7 +1334,7 @@ cards:
       - Domestic Grain
   - card: 109
     age: 4
-    techs:
+    discoveries:
       - name: Monuments
         effect: "Master: increase Influence count by 1"
       - name: Altar
@@ -1346,7 +1346,7 @@ cards:
       - Shamanism
   - card: 110
     age: 5
-    techs:
+    discoveries:
       - name: Property
         effect: Trade +1 Food
         unlocks:
@@ -1360,7 +1360,7 @@ cards:
       - Hierarchy
   - card: 111
     age: 3
-    techs:
+    discoveries:
       - name: Cotton Cloth
         effect: "Master: Morale +1 Morale"
       - name: Blanket
@@ -1372,7 +1372,7 @@ cards:
       - Nomadic Life
   - card: 112
     age: 5
-    techs:
+    discoveries:
       - name: Arsenic Bronze
         effect: Opportunity +1 Opportunity
       - name: Metal Fusion
@@ -1384,7 +1384,7 @@ cards:
       - Kiln
   - card: 113
     age: 6
-    techs:
+    discoveries:
       - name: Heavy Shield
         effect: "Master: +1 Strength"
       - name: Iron Weapons
@@ -1395,7 +1395,7 @@ cards:
       - Meteoric Iron
   - card: 114
     age: 5
-    techs:
+    discoveries:
       - name: Meteoric Iron
         effect: When you receive a discovery card +1 Opportunity
       - name: Smithy
@@ -1406,7 +1406,7 @@ cards:
       - Bronze
   - card: 115
     age: 5
-    techs:
+    discoveries:
       - name: Bronze Armor
         effect: "Master: +1 Strength"
       - name: Bronze Weapons
@@ -1417,7 +1417,7 @@ cards:
       - Arsenic Bronze
   - card: 116
     age: 5
-    techs:
+    discoveries:
       - name: Bronze Tools
         effect: "Master: Skill +1 Skill"
       - name: Bronze
@@ -1430,7 +1430,7 @@ cards:
       - Arsenic Bronze
   - card: 117
     age: 6
-    techs:
+    discoveries:
       - name: Iron Tools
         effect: "Ability: -1 Action +1 Skill (limit 1)"
       - name: Iron
@@ -1442,7 +1442,7 @@ cards:
       - Copper Mine
   - card: 118
     age: 5
-    techs:
+    discoveries:
       - name: Sailboat
         effect: "Master: choose one: +1 Strength or increase Influence count by 1"
       - name: Shipyard
@@ -1455,7 +1455,7 @@ cards:
       - Oar
   - card: 119
     age: 4
-    techs:
+    discoveries:
       - name: Local Pastures
         effect: "Master: Food connected to settlement +1 Food"
         unlocks:
@@ -1469,7 +1469,7 @@ cards:
       - Animal Husbandry
   - card: 120
     age: 5
-    techs:
+    discoveries:
       - name: Irrigation
         effect: "Master: Food connected to settlement +1 Food"
         unlocks:
@@ -1483,7 +1483,7 @@ cards:
       - Water Carrying
   - card: 121
     age: 6
-    techs:
+    discoveries:
       - name: Writing
         effect: Experimenting +1 Skill
       - name: Symbol System
@@ -1496,7 +1496,7 @@ cards:
       - Counting
   - card: 122
     age: 5
-    techs:
+    discoveries:
       - name: Market
         effect: Trade +1 Morale
         unlocks:
@@ -1510,7 +1510,7 @@ cards:
       - Pottery
   - card: 123
     age: 3
-    techs:
+    discoveries:
       - name: Metal Money
         effect: "Master: Trade +1 Culture"
         unlocks:
@@ -1527,7 +1527,7 @@ cards:
       - Trading
   - card: 124
     age: 6
-    techs:
+    discoveries:
       - name: Water System
         effect: "Master: Health +2 Health"
       - name: Cellars
@@ -1539,7 +1539,7 @@ cards:
       - Engineering
   - card: 125
     age: 4
-    techs:
+    discoveries:
       - name: Palisade
         effect: Hexes connected to settlement +1 Strength
         unlocks:
@@ -1555,7 +1555,7 @@ cards:
       - Permanent Home
   - card: 126
     age: 4
-    techs:
+    discoveries:
       - name: Stretcher
         effect: "Master: choose one: Health +1 Health or trade range +1"
         unlocks:
@@ -1568,7 +1568,7 @@ cards:
       - Village
   - card: 127
     age: 5
-    techs:
+    discoveries:
       - name: Treasury
         effect: "Master: Settlement +1 Culture"
         unlocks:
@@ -1584,7 +1584,7 @@ cards:
       - Metal Money
   - card: 128
     age: 6
-    techs:
+    discoveries:
       - name: Trade Routes
         effect: Trade range +2
         unlocks:
@@ -1600,7 +1600,7 @@ cards:
       - Metal Money
   - card: 129
     age: 6
-    techs:
+    discoveries:
       - name: City State
         effect: Increase Influence count by 1 once you have city
         unlocks:
@@ -1619,7 +1619,7 @@ cards:
       - Strategic Point
   - card: 130
     age: 6
-    techs:
+    discoveries:
       - name: Terror Power
         effect: "Master: increase Influence count by 1"
       - name: Warfare
@@ -1632,7 +1632,7 @@ cards:
       - Warrior Culture
   - card: 131
     age: 6
-    techs:
+    discoveries:
       - name: Alphabet
         effect: "Ability: -1 Action +1 Culture (limit 3)"
       - name: Mathematics
@@ -1643,7 +1643,7 @@ cards:
       - Writing
   - card: 132
     age: 5
-    techs:
+    discoveries:
       - name: Strategic Point
         effect: "Master: increase Influence count by 1"
       - name: Stone Wall
@@ -1657,7 +1657,7 @@ cards:
       - Palisade
   - card: 133
     age: 4
-    techs:
+    discoveries:
       - name: Dentistry
         effect: "Master: ability: -1 Action +1 Morale or +1 Health (limit 1)"
       - name: Trauma Healing
@@ -1668,7 +1668,7 @@ cards:
       - Medicine Man
   - card: 134
     age: 6
-    techs:
+    discoveries:
       - name: Priesthood
         effect: "Ability: -1 Influence +1 Culture (limit 1)"
       - name: Incense
@@ -1679,7 +1679,7 @@ cards:
       - Altar
   - card: 135
     age: 6
-    techs:
+    discoveries:
       - name: Horse Messenger
         effect: "Ability: -1 Action +1 Morale or +1 Opportunity (limit 1)"
       - name: Cavalry
@@ -1691,7 +1691,7 @@ cards:
       - Horse
   - card: 136
     age: 6
-    techs:
+    discoveries:
       - name: Craftsmanship
         effect: Skill +1 Skill
       - name: Material Gather
@@ -1702,7 +1702,7 @@ cards:
       - Labor Division
   - card: 137
     age: 5
-    techs:
+    discoveries:
       - name: Bronze Sculpture
         effect: "Master: Culture +1 Culture"
       - name: Metal Casting
@@ -1713,7 +1713,7 @@ cards:
       - Smithy
   - card: 138
     age: 4
-    techs:
+    discoveries:
       - name: Fertilizer
         effect: "Master: Food connected to settlement +1 Food"
         unlocks:
@@ -1728,7 +1728,7 @@ cards:
       - Farming
   - card: 139
     age: 6
-    techs:
+    discoveries:
       - name: Court
         effect: "Ability: -1 Influence +1 Morale (limit 1)"
       - name: Clay Tablet
@@ -1739,7 +1739,7 @@ cards:
       - Administration
   - card: 140
     age: 6
-    techs:
+    discoveries:
       - name: Strategies
         effect: "Master: +1 Strength"
       - name: Mapping
@@ -1753,7 +1753,7 @@ cards:
       - Symbol System
   - card: 141
     age: 6
-    techs:
+    discoveries:
       - name: Entertainment
         effect: "Ability: -1 Action +1 Morale (limit 1)"
       - name: Festivals
@@ -1764,7 +1764,7 @@ cards:
       - Priesthood
   - card: 142
     age: 5
-    techs:
+    discoveries:
       - name: Stoneware
         effect: "Ability: -1 Action +1 Skill (limit 1)"
       - name: Kiln
@@ -1775,7 +1775,7 @@ cards:
       - Pottery
   - card: 143
     age: 6
-    techs:
+    discoveries:
       - name: Slave Market
         effect: Trade +1 Morale
         unlocks:
@@ -1788,7 +1788,7 @@ cards:
       - Warfare
   - card: 144
     age: 6
-    techs:
+    discoveries:
       - name: Culinary Art
         effect: "Master: Morale +1 Morale"
       - name: Luxury
@@ -1802,7 +1802,7 @@ cards:
       - Pastry
   - card: 145
     age: 6
-    techs:
+    discoveries:
       - name: Heroism
         effect: +1 Strength
       - name: Literature
@@ -1813,7 +1813,7 @@ cards:
       - Code of Laws
   - card: 146
     age: 6
-    techs:
+    discoveries:
       - name: Cheese
         effect: "Ability: -2 Food +1 Morale (limit 1)"
       - name: Yogurt
@@ -1824,7 +1824,7 @@ cards:
       - Animal Milk
   - card: 147
     age: 6
-    techs:
+    discoveries:
       - name: Religious Leader
         effect: When [Leader] was connected to settlement +1 Culture
         unlocks:
@@ -1839,7 +1839,7 @@ cards:
       - Slavery
   - card: 148
     age: 4
-    techs:
+    discoveries:
       - name: Salting Leather
         effect: "Ability: -1 Action +1 Food (limit 1)"
       - name: Salting Food
@@ -1850,7 +1850,7 @@ cards:
       - Mining
   - card: 149
     age: 2
-    techs:
+    discoveries:
       - name: Torch
         effect: "Master: increase Action count by 1"
       - name: Bow Drill
@@ -1861,7 +1861,7 @@ cards:
       - Fire Control
   - card: 150
     age: 6
-    techs:
+    discoveries:
       - name: Lighthouse
         effect: 2 trades do not cost Influence
         unlocks:
@@ -1879,7 +1879,7 @@ cards:
       - Trade Routes
   - card: 151
     age: 6
-    techs:
+    discoveries:
       - name: Temple
         effect: "Master: Culture +2 Culture"
       - name: Engineering
@@ -1890,7 +1890,7 @@ cards:
       - Altar
   - card: 152
     age: 1
-    techs:
+    discoveries:
       - name: Water Birth
         effect: Birth +1 Health
       - name: Infection Remedy

@@ -53,7 +53,7 @@ test("every text of the rules page can be read on its ground", async ({ page }) 
 
 test("the rules page shows the cards of an age that a search finds", async ({ page }, testInfo) => {
   await page.goto("/rules/");
-  await page.getByRole("searchbox", { name: "Search tech names and effects" }).fill("fire");
+  await page.getByRole("searchbox", { name: "Search discovery names and effects" }).fill("fire");
   await page.getByRole("button", { name: "Age 1", exact: true }).click();
   await expect(page.getByText("2 cards", { exact: true })).toBeVisible();
   await page.getByRole("article").last().scrollIntoViewIfNeeded();
