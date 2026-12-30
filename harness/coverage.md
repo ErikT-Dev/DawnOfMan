@@ -230,10 +230,10 @@ it by hand.
 | D3.3 | discovery (1) | Covered |
 | D4.1 | actions (1), board-help (2), discovery (6), unavailable-actions (1) | Covered |
 | D5.1 | discovery (1), scoring (1), turns (5) | Covered |
-| D5.2 | actions (1), discovery (13), unavailable-actions (2) | Covered |
-| D5.3 | discovery (2) | Covered |
+| D5.2 | actions (1), discovery (10), unavailable-actions (2) | Covered |
+| D5.3 | discovery (1) | Covered |
 | D5.5 | discovery (3) | Covered |
-| D6.1 | ages (1), discovery (7) | Covered |
+| D6.1 | ages (1), discovery (6) | Covered |
 | D6.2 | ages (1), discovery (2) | Covered |
 | D6.3 | discovery (5) | Covered |
 | D7.1 | board-help (1), discovery (2), event-hints (1), scouting-steps (1), techs (5) | Covered |
@@ -276,7 +276,7 @@ it by hand.
 | A1.1 | turns (1) | Covered |
 | A1.2 | turns (1) | Covered |
 | A1.3 | turns (2) | Covered |
-| A1.4 | actions (14), combat (1), discovery (4), foraging (1), settlements (6), trade (1), traditions (2), units (1) | Covered |
+| A1.4 | actions (14), combat (1), discovery (3), foraging (1), settlements (6), trade (1), traditions (2), units (1) | Covered |
 | A1.5 | ages (1), combat (2), discovery (4), event-hints (1), foraging (2), moving (1), settlement-techs (1), settlements (2), trade (1), traditions (3), tribe (1), turns (1), unavailable-actions (3), units (1) | Covered |
 | A1.6 | payments (10), unavailable-actions (1) | Covered |
 | A1.7 | payments (22), unavailable-actions (2) | Covered |
@@ -523,7 +523,7 @@ it by hand.
 ## Summary
 
 - Rules: 400
-- Scenarios: 997
+- Scenarios: 994
 - Gaps: 0
 - Checked another way or also checked another way: S2.1, S2.2, S2.3, S2.4, S2.5, S4.3, M1.1, M1.2, M1.3, M1.4, D1.1, AC1.8, AC4.1, RM1.5, RM1.13, RM5.7, SV1.5, SV3.2, HI2.2, UI1.1, UI1.2, UI1.3, UI1.4, UI2.1, UI2.2, UI2.3, UI2.4, UI2.5, UI2.6, UI2.7, UI2.8, UI2.9, UI2.10, UI3.2
 - Exceptions waiting for the owner's approval: none
