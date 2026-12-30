@@ -575,7 +575,7 @@
 .hexShape {
   fill: none;
   stroke: var(--colour-selection);
-  stroke-width: 3;
+  stroke-width: 4;
   stroke-linejoin: round;
 }
 

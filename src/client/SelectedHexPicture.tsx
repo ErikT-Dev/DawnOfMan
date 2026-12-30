@@ -1,4 +1,4 @@
-import type { ReactElement, Ref } from "react";
+import { useId, type ReactElement, type Ref } from "react";
 import type { FaceUpHexView } from "../shared/FaceUpHexView";
 import type { PlayerView } from "../shared/PlayerView";
 import { domesticationOnHex } from "./domesticationOnHex";
@@ -58,6 +58,7 @@ function boardClassOf(view: PlayerView, { at, occupant }: HexBoard): string {
 }
 
 export function SelectedHexPicture({ view, hex, drawingRef }: Props): ReactElement {
+  const roughEdgeId = useId();
   const board = hexBoardsOf(view, null).find((candidate) => candidate.at === hex.at);
   return (
     <div className={styles["hexPicture"]}>
@@ -72,7 +73,16 @@ export function SelectedHexPicture({ view, hex, drawingRef }: Props): ReactEleme
         viewBox={`0 0 ${String(width)} ${String(height)}`}
         aria-hidden="true"
       >
-        <polygon points={OUTLINE} />
+        <filter id={roughEdgeId} colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" seed="4" />
+          <feDisplacementMap
+            in="SourceGraphic"
+            scale="7"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+        <polygon points={OUTLINE} filter={`url(#${roughEdgeId})`} />
       </svg>
       {board === undefined ? null : (
         <img
