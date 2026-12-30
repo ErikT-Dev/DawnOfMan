@@ -37,8 +37,8 @@ export function buildRulebookPage(): string {
     ),
     "U1.3": designFigure(
       "units.jpg",
-      "The units in the four tribe colours: a Human with a basket, a Warrior pair with club and axe, and a Leader with two companions, standing and tapped",
-      "How the units look: a Human carries a basket, a Warrior is two men with a club and an axe, a Leader stands in front of two companions. A tapped unit sits on stones.",
+      "A Human in red with a spear, a Warrior in blue as a pair with stone clubs, and a Leader in purple with two companions, each standing and tapped",
+      "How the units look: a Human carries a spear, a Warrior is a pair in wolf skins with stone clubs, a Leader with a feathered headdress stands in front of two companions. Each tribe has its own colour. A tapped unit sits on the ground, and its badge is dark with a dashed ring.",
     ),
     "ST2.1": designFigure(
       "settlements.jpg",
