@@ -792,6 +792,7 @@ Findings of the phase review (2026-12-30): ready after fixes; no rule, view, mes
 | Builder 17.2, with two corrections to 17.1 | 30 | 323,496 | 78 | done |
 | Finisher | 108 | 268,349 | 215 | done; 3 findings |
 | Phase reviewer | 7 | 340,433 | 53 | done; 8 findings |
+| Fixer F1 to F3, R7, R8 | 71 | 247,923 | 82 | done |
 
 ## Report
 
