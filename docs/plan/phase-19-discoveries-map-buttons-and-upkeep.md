@@ -584,7 +584,8 @@ Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 
     `UPKEEP_COSTS.ts` and `UPKEEP_LEVEL_BOUNDS.ts` moved to `src/shared/` too. A test compares every line of the tables and the trail with TB7.1 and TB7.4 in the spec, so a change to those rules fails it until the texts are looked at again. Differs from the picture: Q243.
   - **Measured:** `upkeep.spec.ts` passes at all three sizes, at the start, at level 15, at -2, at 16 with 21 added up, and for another tribe, with no scrolling and the sum on one line. `eventSpots`, `traditions` and `statsPanel` pass at 1280x720 only. `game-screen-code` 449 of 600 KB, `initial-download` 174 of 200 KB.
   - **For later items:** `GameDialog` puts the icon before a stat in a window's title. The trail's "Opportunity" is a few px wider than its column, which is why the test does not look for wide parts there.
-- [ ] **17 The rulebook page once more** (small). Compare it with the spec; publish again only if it changed, with the owner's go-ahead for the phase.
+- [x] **17 The rulebook page once more** (small). Compare it with the spec; publish again only if it changed, with the owner's go-ahead for the phase.
+  - **Done (2027-01-01).** Unchanged since version `1798654630-97c9`: `npm run rulebook` says the published page matches (`index.html` 21738d7e...), and `harness:check` has 0 problems. Nothing was published.
 
 **For the deployer:** follow "Deploying" in `docs/plan/README.md`.
 
