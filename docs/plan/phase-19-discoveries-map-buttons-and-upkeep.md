@@ -203,6 +203,9 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - **The number of a tapped unit is a little brighter than in the approved picture**, because it was too faint to read well. Option: as faint as in the picture. (Q234.1)
 - **With very many settlements, the entries of "Your tribe" show icons, and a village and a city have the icon of a settlement**; pointing at one says which it is. Option: two new icons. (Q234.2)
 - **A new unit keeps the word "new" in "Your tribe"**, and pointing at an entry shows its full text only when the entry shows less than that. Option: no "new"; always the full text. (Q234.3, Q234.4)
+- **With the keyboard, Shift and the left or right arrow key move an entry of "Your tribe"** one place at a time; the new order is saved when Shift is let go. The entry says so when the keyboard reaches it. Option: other keys, or picking the entry up and putting it down with Space. (Q235.1)
+- **A changed order that still waits for the server has a dashed line around the moved entry.** Option: no mark, only the message "Changing the order." as for every action. (Q235.2)
+- **Escape during a drag puts the entry back.** Option: a drag can only be let go. (Q235.4)
 
 **Events on the map**
 
@@ -478,7 +481,11 @@ Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 
     - The full text shows while an entry is pointed at or has the focus: hide it during a drag. `cursor: grab` is not there yet.
   - **For 11.1:** a unit and a settlement on the same tile both look selected, as before, because the selection is a tile.
   - **For later items, tests:** in the browser use `ownUnits.ts`, `ownSettlements.ts`, `ownUnitNames.ts` and `tribeList.ts`; an entry's visible text can be shorter than its name. In component tests `pressInList("Your tribe", "Human in Forest")` needs no number, and `deliverView` fills `own.pieces` from the tribe when a view has none.
-- [ ] **10.2 Dragging and the keyboard** (large). Point 6. No library (FE-09). The order shows at once, marked as waiting, and goes back when it is refused (FE-04). A drag never selects, a click never drags; reordering by keyboard is announced; nothing moves with `prefers-reduced-motion`.
+- [x] **10.2 Dragging and the keyboard** (large). Point 6. No library (FE-09). The order shows at once, marked as waiting, and goes back when it is refused (FE-04). A drag never selects, a click never drags; reordering by keyboard is announced; nothing moves with `prefers-reduced-motion`.
+  - **Done (2026-12-31).** The whole entry can be dragged. It is lifted out of the list, a dashed place shows where it lands, and the others move aside with their new numbers. `useTribeReordering.ts` puts it together: `useHeldEntry.ts` (the mouse), `useMovedEntry.ts` (the order until it is sent) and `useMovedAside.ts` (the sliding, off with `prefers-reduced-motion`).
+    One change is sent for each drag, or when Shift is let go, and none when nothing changed. The new `tribeOrder.spec.ts` drags and uses the keyboard in a real match, opens the page again, and takes pictures with 4 units and with 24 settlements. `check-time` 3.95 of 5 minutes, `game-screen-code` 441 of 600 KB, `initial-download` 169 of 200 KB.
+  - **For 11.1:** changing the order goes straight to the store (`tribeOrderOf.ts`) and not through `send` of `useGameChoices.ts`, which clears the selection. Keep it so. While a change waits, `own.pieces` still has the old order: the next unit in line comes from the view.
+  - **For later items:** `stubLayout.ts` now gives component tests `matchMedia` (nothing matches) and `Element.animate` (does nothing).
 - [ ] **11.1 The selection stays and goes on** (large). Point 6; Q213.11 and Q214.4. `useSelectedHex.ts` keeps a tile and `useGameChoices.ts` clears it in `send`: it must follow the unit instead, by what item 5.2 gives it, also over moves, a scouting's last step and an attack. Then the next in line.
   A refused action leaves the selection where it was.
 - [ ] **11.2 The turn begins with a unit** (large). Q213.12, Q214.2 and 3. The map moves as from the list (`useListedTile.ts`, `show`). An open chat stays (`usePlaceUnderTribes.ts`), the focus stays in a text field or window. A choice of the morning comes first (TB1.2). Browser test: a whole turn with the

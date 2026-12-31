@@ -7172,3 +7172,14 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   3. **", new" stays** behind the name of a new unit, as today, until the step with icons. The note and UI2.7 say only what happens to ", tapped". Option: leave it out with the tile.
   4. **The full text on pointing** comes only when the entry shows less than that: when it is tapped or the list has gone a step further. Otherwise it would repeat the same words. It also comes when the keyboard reaches the entry. Option: always.
 - **Where:** `src/client/TribeList.tsx`, `TribeEntryButton.tsx`, `TribeList.module.css`, `useShownInEntries.ts`.
+
+## Q235. Changing the order of "Your tribe" (phase 19, item 10.2)
+
+- **From:** the builder of item 10.2 (2026-12-31).
+- **Questions and solutions.** All easy to undo.
+  1. **The keys.** UI2.7 says "with the keyboard" and names no keys. Shift with the left or right arrow key moves the entry that has the focus one place; the arrow keys alone move the map, and Alt with them goes back a page in the browser. The order is sent once, when Shift is let go or the focus leaves the entry, so a long way costs one action and one row, not one per step. The entry's tooltip names the keys when the keyboard reaches it, and screen readers hear each new place ("Human is now 2 of 7."). Option: Space to pick up and put down, which would take the place of selecting with Space.
+  2. **The mark while the server has not answered** (FE-04) is a dashed line around the moved entry, beside the usual message "Changing the order.". The new order stays until the view that holds it arrives, because the server's answer comes just before that view and the list would jump back for a moment. Option: only the message.
+  3. **A second change made before the answer** waits and is sent after it; sent at once, the server would refuse it as `stale_state`. Option: no change is possible while one waits.
+  4. **Escape during a drag** puts the entry back, and nothing is sent. Option: a drag can only be let go.
+  5. **The others slide aside** in 0.14 seconds; with `prefers-reduced-motion` they are in their new places at once, and the dragged entry still follows the mouse. Option: no sliding for anyone.
+- **Where:** `src/client/useTribeReordering.ts`, `useHeldEntry.ts`, `useMovedEntry.ts`, `useMovedAside.ts`, `reorderingHandlersOf.ts`, `GameStore.ts` (`acceptedOrder`).
