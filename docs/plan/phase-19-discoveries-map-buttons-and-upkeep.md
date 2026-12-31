@@ -226,6 +226,7 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - **When more than 10 % of the outside shows by itself, the map leaves the middle only as far as needed to see the outermost tiles whole.** Option: always in the middle, with some tiles under a panel. Shows up when zoomed far out. (Q229.2)
 - **When a drag goes beyond the edge and comes back, the map moves again once the pointer is back at the place it holds.** Option: at once. (Q229.3)
 - **When the game brings a tile at the edge into view, the limit goes first.** The card with the scouting steps can then cover a tile at the top edge, about half of it at the opening zoom; the player can move the map sideways or zoom in. Option: let the map go further down while that card is there. (Q230.1)
+- **A drag straight against a slanting part of the edge stops there; only a drag at an angle moves the map along the edge**, as far as the drag goes that way. Option: the map slides along the edge with every drag, up to about 100 px. (Q231)
 
 **The Discoveries window**
 
@@ -434,6 +435,8 @@ Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 
   - **Done (2026-12-31).** `useMapCamera` limits the camera it returns, which covers the opening view and a change of the window's size. `cameraShowing.ts` brings a tile into view: the nearest allowed place, or, when that does not show the tile, the step it needs from the middle. Every tile is shown whole
     from every start tested (`cameraShowing.test.tsx`). `useTilesInView.ts` leaves out neighbours that are not on the map, and tiles are measured by their real size (`TILE_HALF_SIZE.ts`), so a tile brought into view can stand right at a panel. The new browser test at the edge passes at all three sizes. `game-screen-code` 436 of 600 KB, `check-time` 4.47 of 5 minutes.
   - **Seen, not changed (from 9.1):** a drag straight against a slanting part of the edge also moves the map a little along it, towards the middle of that side (at most about 100 px a drag at 1920x1080), because it goes to the nearest allowed place.
+    **Settled (2026-12-31, Q231):** the spec stands. `limit/panToTheEdge.ts` moves the map only the way the drag or the arrow key goes, so it stops there; a drag at an angle still follows the edge.
+    An arrow key can therefore do nothing where the map already stands at a slanting part of its edge, which it can after one key press from the opening view. The browser test of the arrow keys in `mapView.spec.ts` relied on the sliding; it now starts from the middle of the map.
   - **For 12.2:** the card with the steps can cover a tile at the top edge (Q230.1); look at it again when Scout is on the map.
   - **For later items, browser tests:** the map's paintings can load after `steadyMapPicture` finds it still. Wait for `networkidle` before a picture that is compared with a later one.
 - [ ] **16 The player's colour beside "Your board"** (small). Point 10; UI2.6. `TribeBoard.tsx`, the `swatch` of `TribeCardHeader.tsx`, at 17 px.

@@ -26,8 +26,9 @@ const MIDDLE_OF_THE_FOG = "0,0";
 const ISLAND_SEED = 11;
 const PIXELS_OF_A_MOVED_MAP = 10_000;
 const PIXELS_OF_A_STILL_MAP = 20;
-const DRAGS_TO_THE_LEFT_CORNER = 10;
+const DRAGS_TO_THE_EDGE = 10;
 const SHARE_OF_THE_WIDTH_DRAGGED = 0.2;
+const STEPS_TO_ZOOM_IN = 4;
 const LARGER_WINDOW_BY = { width: 400, height: 250 } as const;
 
 async function expectNewPicture(page: Page, cause: string, before: Buffer): Promise<Buffer> {
@@ -48,6 +49,13 @@ async function pictureAfterKeysInTheMenu(page: Page, keys: ReadonlyArray<string>
   return steadyMapPicture(page);
 }
 
+async function showMiddleOfTheMap(page: Page): Promise<void> {
+  await showWholeFog(page);
+  for (let step = 0; step < STEPS_TO_ZOOM_IN; step += 1) {
+    await mapViewButtons(page).getByRole("button", { name: "Zoom in" }).click();
+  }
+}
+
 async function expectButtonsAndArrowKeysMoveTheMap(page: Page): Promise<void> {
   const buttons = mapViewButtons(page).getByRole("button");
   await expect(buttons).toHaveText(["+", "−"]);
@@ -55,7 +63,9 @@ async function expectButtonsAndArrowKeysMoveTheMap(page: Page): Promise<void> {
   await buttons.first().click();
   picture = await expectNewPicture(page, "+", picture);
   await buttons.last().click();
-  picture = await expectNewPicture(page, "−", picture);
+  await expectNewPicture(page, "−", picture);
+  await showMiddleOfTheMap(page);
+  picture = await steadyMapPicture(page);
   for (const key of ARROW_KEYS) {
     await page.keyboard.press(key);
     picture = await expectNewPicture(page, key, picture);
@@ -180,7 +190,7 @@ test("the map stops at its edge, also after the window has changed its size", as
 }, testInfo) => {
   test.setTimeout(120_000);
   await startMatchOfTwo(browser, page, baseURL);
-  await dragMapRight(page, DRAGS_TO_THE_LEFT_CORNER);
+  await dragMapRight(page, DRAGS_TO_THE_EDGE);
   await page.waitForLoadState("networkidle");
   await steadyMapPicture(page);
   await checkScreen(page, testInfo, "edge-of-the-map");
@@ -200,7 +210,7 @@ test("the map stops at its edge, also after the window has changed its size", as
     width: size.width + LARGER_WINDOW_BY.width,
     height: size.height + LARGER_WINDOW_BY.height,
   });
-  await dragMapRight(page, DRAGS_TO_THE_LEFT_CORNER);
+  await dragMapRight(page, DRAGS_TO_THE_EDGE);
   await page.setViewportSize(size);
   const inTheSmallerWindow = await steadyMapPicture(page);
   await page.keyboard.press("ArrowLeft");

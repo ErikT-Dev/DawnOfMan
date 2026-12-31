@@ -1,20 +1,14 @@
 import { hexCentre } from "../../hexCentre";
 import { CAMERA_TILT } from "../CAMERA_TILT";
 import type { ScreenOffset } from "../ScreenOffset";
-import type { ScreenSize } from "../ScreenSize";
 import { TILE_HALF_SIZE } from "../TILE_HALF_SIZE";
 import { CORNER_TILES } from "./CORNER_TILES";
 import { hullOf } from "./hullOf";
 import { MOST_OUTSIDE_SHARE } from "./MOST_OUTSIDE_SHARE";
 import { outsideShareOf } from "./outsideShareOf";
+import type { ShownMap } from "./ShownMap";
 
 type Places = ReadonlyArray<ScreenOffset>;
-
-type ShownMap = {
-  readonly outline: Places;
-  readonly scale: number;
-  readonly room: ScreenSize;
-};
 
 const MIDDLE: ScreenOffset = { x: 0, y: 0 };
 const DIRECTIONS_IN_A_QUARTER = 24;
