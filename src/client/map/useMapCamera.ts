@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState, type RefObject, type WheelEvent } from "react";
+import { DRAG_DISTANCE } from "../DRAG_DISTANCE";
 import { cameraShowing } from "./cameraShowing";
 import { keepMapInView } from "./limit/keepMapInView";
 import { panToTheEdge } from "./limit/panToTheEdge";
@@ -26,7 +27,6 @@ type Gesture = {
 };
 
 const ZOOM_STEP = 1.25;
-const DRAG_DISTANCE = 4;
 const CENTRE: ScreenOffset = { x: 0, y: 0 };
 const PRIMARY_BUTTON = 0;
 const PAN_STEP = 120;

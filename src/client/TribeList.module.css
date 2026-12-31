@@ -77,6 +77,25 @@
   padding: 1px 8px 1px 7px;
   font-size: var(--font-size-small);
   white-space: nowrap;
+  cursor: grab;
+}
+
+:is(.piece, .tappedPiece)[data-waiting="true"] {
+  outline: 2px dashed var(--colour-text-muted);
+  outline-offset: 2px;
+}
+
+:is(.piece, .tappedPiece)[data-place="true"] {
+  border-image: none;
+  outline: 2px dashed var(--colour-heading);
+  outline-offset: -2px;
+  background: none;
+  box-shadow: none;
+  filter: none;
+}
+
+[data-place="true"] > * {
+  visibility: hidden;
 }
 
 .tappedPiece {
@@ -113,14 +132,43 @@
   stroke-linejoin: round;
 }
 
-.entries:not([data-shown="everything"]) .tile,
-.entries:is([data-shown="no_grip"], [data-shown="icon"]) .grip,
-.entries[data-shown="icon"] .words {
+[data-shown="no_tile"] .tile,
+[data-shown="no_grip"] :is(.tile, .grip),
+[data-shown="icon"] :is(.grip, .words) {
   display: none;
 }
 
-.entries[data-shown="icon"] .icon {
+[data-shown="icon"] .icon {
   display: inline-flex;
+}
+
+.hand {
+  position: fixed;
+  z-index: 4;
+  inset: 0;
+  cursor: grabbing;
+  user-select: none;
+}
+
+.lifted {
+  position: absolute;
+  box-sizing: border-box;
+  cursor: grabbing;
+  filter: var(--shadow-lifted) brightness(1.18);
+  rotate: -3deg;
+}
+
+.liftedSelected {
+  composes: chosen from "./Buttons.module.css";
+}
+
+.announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 @media (width < 1920px) {

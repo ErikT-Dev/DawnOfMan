@@ -24,6 +24,19 @@ function tribeEntryOf(view: PlayerView, piece: OwnPiece, index: number): TribeEn
   };
 }
 
-export function tribeEntriesOf(view: PlayerView): ReadonlyArray<TribeEntry> {
-  return view.own.pieces.map((piece, index) => tribeEntryOf(view, piece, index));
+function piecesIn(
+  order: ReadonlyArray<number>,
+  pieces: ReadonlyArray<OwnPiece>,
+): ReadonlyArray<OwnPiece> {
+  return [
+    ...order.flatMap((id) => pieces.filter((piece) => piece.id === id)),
+    ...pieces.filter(({ id }) => !order.includes(id)),
+  ];
+}
+
+export function tribeEntriesOf(
+  view: PlayerView,
+  order: ReadonlyArray<number>,
+): ReadonlyArray<TribeEntry> {
+  return piecesIn(order, view.own.pieces).map((piece, index) => tribeEntryOf(view, piece, index));
 }

@@ -3,8 +3,11 @@ import type { PlayerView } from "../shared/PlayerView";
 import { ActionButton } from "./ActionButton";
 import type { GameChoices } from "./GameChoices";
 import styles from "./GameScreen.module.css";
+import type { GameStore } from "./GameStore";
+import type { GameStoreState } from "./GameStoreState";
 import type { GameWindow } from "./GameWindow";
 import { isStillPlaying } from "./isStillPlaying";
+import { tribeOrderOf } from "./tribeOrderOf";
 import { TurnControls } from "./TurnControls";
 import { whyNotText } from "./whyNotText";
 
@@ -12,6 +15,8 @@ type Props = {
   readonly view: PlayerView;
   readonly players: ReadonlyArray<string>;
   readonly choices: GameChoices;
+  readonly store: GameStore;
+  readonly state: GameStoreState;
   readonly clockOffsetMs: number;
   readonly openWindow: GameWindow | null;
   readonly onToggleWindow: (window: GameWindow) => void;
@@ -33,6 +38,7 @@ export function BottomBar(props: Props): ReactElement {
             view={view}
             players={players}
             choices={choices}
+            tribeOrder={tribeOrderOf(props.store, props.state)}
             clockOffsetMs={clockOffsetMs}
           />
         ) : null}

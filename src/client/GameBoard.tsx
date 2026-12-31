@@ -97,7 +97,7 @@ export function GameBoard(props: Props): ReactElement {
           {...acts}
           onOpenWindow={toggleWindow}
         />
-        <BottomBar {...shared} {...windows} choices={choices} />
+        <BottomBar {...shared} {...windows} choices={choices} store={store} state={state} />
         <OpenGameWindow
           {...props}
           window={openWindow}

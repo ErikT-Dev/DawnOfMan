@@ -11,3 +11,9 @@ Reflect.defineProperty(globalThis, "ResizeObserver", {
     }
   },
 });
+Reflect.defineProperty(Element.prototype, "animate", { value: () => undefined });
+Reflect.defineProperty(window, "matchMedia", {
+  configurable: true,
+  writable: true,
+  value: () => ({ matches: false }),
+});

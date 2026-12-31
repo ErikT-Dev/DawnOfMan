@@ -1,22 +1,31 @@
-import type { ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 import { ButtonTooltip } from "./ButtonTooltip";
-import { GameIcon } from "./icons/GameIcon";
+import type { EntryReordering } from "./EntryReordering";
 import type { ShownInEntries } from "./ShownInEntries";
 import type { TileList } from "./TileList";
 import type { TribeEntry } from "./TribeEntry";
+import { TribeEntryContent } from "./TribeEntryContent";
 import styles from "./TribeList.module.css";
+import { reorderingHandlersOf } from "./reorderingHandlersOf";
 import { useBesideWhilePointed } from "./useBesideWhilePointed";
 
 type Props = {
   readonly entry: TribeEntry;
   readonly shown: ShownInEntries;
   readonly tileList: TileList;
+  readonly reordering: EntryReordering;
+  readonly helpId: string;
 };
 
-export function TribeEntryButton({ entry, shown, tileList }: Props): ReactElement {
-  const { number, at, icon, name, tile, isTapped, isNew, fullText } = entry;
+const HOW_TO_MOVE = "Hold Shift and press the left or right arrow key to move it.";
+
+export function TribeEntryButton(props: Props): ReactElement {
+  const { entry, shown, tileList, reordering, helpId } = props;
+  const { id, number, at, isTapped, fullText } = entry;
   const { selected, onPoint, onSelect } = tileList;
   const { button, beside, show, hide } = useBesideWhilePointed();
+  const [isReachedByKey, setIsReachedByKey] = useState(false);
+  const isLifted = reordering.liftedId === id;
   const isShortened = isTapped || shown !== "everything";
   function pointAt(): void {
     show();
@@ -34,30 +43,36 @@ export function TribeEntryButton({ entry, shown, tileList }: Props): ReactElemen
         className={isTapped ? styles["tappedPiece"] : styles["piece"]}
         aria-label={`${String(number)}, ${fullText}`}
         aria-pressed={at === selected}
+        aria-describedby={helpId}
+        aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight"
+        data-place={isLifted}
+        data-waiting={reordering.waitingId === id}
         onMouseEnter={pointAt}
         onMouseLeave={pointAway}
-        onFocus={pointAt}
-        onBlur={pointAway}
-        onClick={() => {
-          onSelect(at);
+        onFocus={(event) => {
+          setIsReachedByKey(event.currentTarget.matches(":focus-visible"));
+          pointAt();
+        }}
+        onBlur={() => {
+          setIsReachedByKey(false);
+          pointAway();
+          reordering.finish();
+        }}
+        {...reorderingHandlersOf(id, reordering, hide)}
+        onClick={({ detail }) => {
+          if (detail === 0 || !reordering.wasDragged()) {
+            onSelect(at);
+          }
         }}
       >
-        <span className={styles["grip"]} />
-        <span className={styles["icon"]}>
-          <GameIcon name={icon} label={null} tone="current" />
-        </span>
-        <span className={styles["words"]}>
-          {name}
-          <span className={styles["tile"]}>{tile}</span>
-          {isNew ? ", new" : null}
-        </span>
-        {isTapped ? (
-          <svg className={styles["tick"]} viewBox="0 0 12 12" aria-hidden="true">
-            <path d="M1.5 6.5l3 3.5 6-8" />
-          </svg>
-        ) : null}
+        <TribeEntryContent entry={entry} />
       </button>
-      {isShortened && beside !== null ? <ButtonTooltip text={fullText} beside={beside} /> : null}
+      {(isShortened || isReachedByKey) && !isLifted && beside !== null ? (
+        <ButtonTooltip
+          text={isReachedByKey ? `${fullText}. ${HOW_TO_MOVE}` : fullText}
+          beside={beside}
+        />
+      ) : null}
     </>
   );
 }

@@ -4,6 +4,7 @@ import type { GameHostEvent } from "../shared/GameHostEvent";
 import type { GameIntent } from "../shared/GameIntent";
 import { isNewMatch } from "../shared/isNewMatch";
 import type { RematchIntent } from "../shared/RematchIntent";
+import { acceptedOrderIn } from "./acceptedOrderIn";
 import type { ArrivedView } from "./ArrivedView";
 import { ChatStore } from "./ChatStore";
 import type { GameStoreState } from "./GameStoreState";
@@ -16,6 +17,7 @@ const INITIAL_STATE: GameStoreState = {
   view: null,
   connection: "connecting",
   pending: [],
+  acceptedOrder: null,
   rejection: null,
   rematch: NO_REMATCH,
   clockOffsetMs: 0,
@@ -47,6 +49,7 @@ function withEvent(state: GameStoreState, event: StoreEvent): GameStoreState {
       return {
         ...state,
         pending: state.pending.filter(({ actionId }) => actionId !== event.actionId),
+        acceptedOrder: acceptedOrderIn(state, event.actionId),
         rematch: withAnswer(state.rematch, event.actionId),
       };
     case "rejected": {
@@ -140,7 +143,7 @@ export class GameStore {
       this.rematchWithoutSeats = arrived;
       return;
     }
-    this.update({ ...this.state, ...arrived });
+    this.update({ ...this.state, ...arrived, acceptedOrder: null });
   }
 
   private update(state: GameStoreState): void {

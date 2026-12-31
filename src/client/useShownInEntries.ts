@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useLayoutEffect, useState, type RefObject } from "react";
 import { SHOWN_IN_ENTRIES } from "./SHOWN_IN_ENTRIES";
 import type { ShownInEntries } from "./ShownInEntries";
 
@@ -19,13 +19,10 @@ function showMostThatFits(list: HTMLElement): ShownInEntries {
   return "icon";
 }
 
-type MeasuredEntries = {
-  readonly listRef: RefObject<HTMLUListElement | null>;
-  readonly shown: ShownInEntries;
-};
-
-export function useShownInEntries(texts: string): MeasuredEntries {
-  const listRef = useRef<HTMLUListElement>(null);
+export function useShownInEntries(
+  listRef: RefObject<HTMLUListElement | null>,
+  texts: string,
+): ShownInEntries {
   const [shown, setShown] = useState<ShownInEntries>("everything");
   useLayoutEffect(() => {
     const list = listRef.current;
@@ -46,6 +43,6 @@ export function useShownInEntries(texts: string): MeasuredEntries {
       observer.disconnect();
       document.fonts.removeEventListener("loadingdone", update);
     };
-  }, [texts]);
-  return { listRef, shown };
+  }, [listRef, texts]);
+  return shown;
 }
