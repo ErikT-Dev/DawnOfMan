@@ -1,5 +1,4 @@
 import { expect, type Page } from "@playwright/test";
-import { EVENT_SPOT_TEXTS } from "../src/client/EVENT_SPOT_TEXTS";
 import { viewFor } from "../src/rules/viewFor";
 import type { PlayerView } from "../src/shared/PlayerView";
 import { checkScreen } from "./checkScreen";
@@ -21,7 +20,7 @@ import { test } from "./test";
 const FORAGING_GIVES = /Foraging gives(?<effect>.*?)(?:Exhaustion|Settlement|Event|$)/u;
 const COST = /-\d+ (?<resource>\w+)/gu;
 const COSTS_A_NEW_TRIBE_CAN_PAY = ["Food", "Health"];
-const INHOSPITABLE = EVENT_SPOT_TEXTS.Inhospitable;
+const INHOSPITABLE = "Inhospitable: ";
 
 type Forager = {
   readonly player: Player;

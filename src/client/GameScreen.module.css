@@ -182,6 +182,11 @@
   list-style: none;
 }
 
+.eventPlace {
+  display: flex;
+  min-width: 0;
+}
+
 .eventSpot {
   composes: box from "./Boxes.module.css";
 
@@ -194,6 +199,19 @@
   min-width: 0;
   height: 56px;
   padding: 0 12px 4px var(--space-small);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.eventSpot:hover {
+  background-color: var(--colour-soot-under-mouse);
+}
+
+.eventSpot:focus-visible {
+  outline: 2px solid var(--colour-heading);
+  outline-offset: 2px;
 }
 
 .eventSpot::after {

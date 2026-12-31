@@ -161,7 +161,9 @@ describe("GameScreen settlements, domestication and events", () => {
     );
     openWithView(view);
     selectUnit(FOREST_UNIT);
-    expect(hexBoardText()).toContain(`SettlementBob's cityEvent${EVENT_SPOT_TEXTS.Inhospitable}`);
+    expect(hexBoardText()).toContain(
+      `SettlementBob's cityEventInhospitable: ${EVENT_SPOT_TEXTS.Inhospitable.join(" ")}`,
+    );
   });
 
   it("uses Permanent Home on a settlement hex the player chooses", () => {

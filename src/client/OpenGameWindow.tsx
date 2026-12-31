@@ -3,6 +3,7 @@ import type { GameIntent } from "../shared/GameIntent";
 import type { PlayerView } from "../shared/PlayerView";
 import type { RoomView } from "../shared/RoomView";
 import { DiscoveriesWindow } from "./DiscoveriesWindow";
+import { EventsWindow } from "./EventsWindow";
 import { GameMenu } from "./GameMenu";
 import type { GameRoomSteps } from "./GameRoomSteps";
 import type { GameWindow } from "./GameWindow";
@@ -65,6 +66,10 @@ export function OpenGameWindow(props: Props): ReactElement | null {
           {children}
         </GameMenu>
       );
+    case "Inhospitable":
+    case "Easy going":
+    case "Plenty":
+      return <EventsWindow {...props} opened={window} />;
     case "leave_match":
       return (
         <LeaveMatchQuestion

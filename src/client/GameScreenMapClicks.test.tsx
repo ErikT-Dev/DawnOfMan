@@ -36,7 +36,7 @@ describe("clicking tiles on the map", () => {
     clickMapHex("2,0");
     const other = screen.getByRole("region", { name: "Human in Taiga" });
     expect(within(other).getByLabelText("Hex board").textContent).toContain(
-      "EventPlenty: foraging gives 1 more of its forage type",
+      "EventPlenty: Foraging one of these tiles gives 1 more of what it gives.",
     );
     expect(within(other).getByText("Bob's Human, untapped")).toBeDefined();
     expect(within(other).queryByRole("list", { name: "Unit actions" })).toBeNull();

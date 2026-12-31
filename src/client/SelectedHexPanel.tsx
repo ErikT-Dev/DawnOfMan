@@ -1,4 +1,5 @@
 import { useId, type ReactElement, type Ref } from "react";
+import type { EventSpot } from "../shared/EventSpot";
 import type { FaceUpHexView } from "../shared/FaceUpHexView";
 import type { GameIntent } from "../shared/GameIntent";
 import type { HexEffect } from "../shared/HexEffect";
@@ -38,6 +39,10 @@ function gainsValue(effect: HexEffect): ReactElement | null {
   return hasGains ? statValue(hexEffectText(effect)) : null;
 }
 
+function eventText(spot: EventSpot): string {
+  return `${spot}: ${EVENT_SPOT_TEXTS[spot].join(" ")}`;
+}
+
 function exhaustionText(hex: FaceUpHexView, players: ReadonlyArray<string>): string | null {
   if (hex.exhaustedBy !== null) {
     return `${playerName(players, hex.exhaustedBy)}'s counter`;
@@ -72,7 +77,7 @@ export function SelectedHexPanel(props: Props): ReactElement | null {
     ["Foraging gives", gainsValue(ownEffect)],
     ["Exhaustion", exhaustionText(hex, players)],
     ...settlementRows(view, at, players),
-    ["Event", hex.eventSpot === null ? null : statValue(EVENT_SPOT_TEXTS[hex.eventSpot])],
+    ["Event", hex.eventSpot === null ? null : statValue(eventText(hex.eventSpot))],
   ];
   return (
     <aside role="region" className={styles["hexPanel"]} aria-labelledby={headingId} tabIndex={0}>

@@ -81,7 +81,7 @@ async function expectCountsInside(card: Locator): Promise<void> {
 
 async function expectEventSpotsBesideTheClock(page: Page): Promise<void> {
   const clock = await page.getByText("Turn ends in").boundingBox();
-  const spots = page.getByRole("list", { name: "Event spots" }).getByRole("listitem");
+  const spots = page.getByRole("list", { name: "Event spots" }).getByRole("button");
   await expect(spots).toHaveText(WIDEST_EVENT_CARDS.map((card) => new RegExp(`${card}$`, "u")));
   let end = 0;
   for (const spot of await spots.all()) {

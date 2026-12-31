@@ -96,9 +96,13 @@
   --colour-land-tundra: #b9c3c6;
   --colour-land-wetlands: #5c8c7c;
   --colour-hex-face-down: #6b5a44;
+  --colour-event-column-edge: rgba(255, 255, 255, 0.08);
   --colour-event-inhospitable: #8f6fd0;
+  --colour-event-inhospitable-text: #c9b3ff;
   --colour-event-easy-going: #e2eaee;
+  --colour-event-easy-going-text: #e2eaee;
   --colour-event-plenty: #8fc24a;
+  --colour-event-plenty-text: #b9e08a;
   --colour-resource-food: #f0b54a;
   --colour-resource-food-dark: #a56a0c;
   --colour-resource-health: #ff8540;
@@ -151,6 +155,7 @@
   --font-size-title: 20px;
   --font-size-message: 20px;
   --font-size-amount: 22px;
+  --font-size-title-event: 25px;
   --font-size-title-large: 26px;
   --font-size-heading: 48px;
   --font-size-site-title: 60px;
