@@ -7116,3 +7116,13 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   6. **The view's `boardActions` goes,** because `actionChecks` says the same with the reason. Two scenarios of `board-help.yaml` now check `why_not` in place of `board_actions`, with the same meaning, and the field leaves `HARNESS.md`. The message's shape changes under `PROTOCOL_VERSION` 17, which this phase raised already. Option: keep both.
   7. **Buttons that answer a question stay as they are:** the answers to a close vote and leaving the match are switched off only while the server's answer is awaited.
 - **Where:** `src/rules/tradeChecksOf.ts`; `src/client/ActionButton.tsx` and the buttons that use it, `ABILITY_REASON_TEXTS.ts`, `SHORT_REASON_TEXTS.ts`; `harness/spec/screens.md` UI2.5 and UI2.8; `harness/scenarios/unavailable-actions.yaml` and `board-help.yaml`.
+
+## Q229. How the limit of the map is worked out (phase 19, item 9.1)
+
+- **From:** the builder of item 9.1 (2026-12-31).
+- **Questions and solutions.** All easy to undo.
+  1. **What counts as outside.** The map's jagged edge is taken as the 6 straight sides of a hexagon with the same area as all its tiles. Counted tile by tile, 9 to 11 % of the map area is outside at the sides and at the 4 corners at the top and bottom, and 12 to 15 % at the left and
+     right corners. Option: count every tile's own edge, which allows no smooth line to slide along.
+  2. **When more than 10 % shows by itself,** the map moves from the middle only as far as is needed to see the outermost tiles whole. When all of them are seen, it stays in the middle. Option: hold it in the middle always, with some tiles under a panel.
+  3. **A drag that goes beyond the edge and comes back.** The map moves again when the pointer is back at the place it holds the map by, so that place stays under the pointer. The next drag starts at the edge. Option: the map turns back at once, and the pointer then holds another place.
+- **Where:** `src/client/map/limit/`, `src/client/map/useMapCamera.ts`.

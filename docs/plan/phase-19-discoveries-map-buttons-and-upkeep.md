@@ -222,6 +222,8 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 
 - **The limit also holds when a match opens and when the window changes size.** Option: only for what the note names. (Q213.18)
 - **Towards the 6 corners of the map up to about 15 % of the outside can show**, because with 10 % the outermost tile stays partly under a panel. Option: a strict 10 %. (Q214.8)
+- **When more than 10 % of the outside shows by itself, the map leaves the middle only as far as needed to see the outermost tiles whole.** Option: always in the middle, with some tiles under a panel. Shows up when zoomed far out. (Q229.2)
+- **When a drag goes beyond the edge and comes back, the map moves again once the pointer is back at the place it holds.** Option: at once. (Q229.3)
 
 **The Discoveries window**
 
@@ -417,9 +419,15 @@ Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 
     `server-cpu-per-action` 5.06 of 10 ms, `check-time` 4.56 of 5 minutes (also 4.56 on the commit before, in the same hour; three earlier runs of the day failed only on time: two time-outs in tests this item does not touch, and 5.34 minutes).
   - **For later items, browser tests:** the reasons of grey buttons are in the page also while they are hidden, so `getByText("Your turn")` also finds "It is not your turn."; give `exact: true`. A made-up view whose server refuses must say `possible` in `actionChecks` (`viewWithTraditions.ts`).
   - **For later items, component tests:** `sampleView` now offers every action; `withPossibleActions` fills the checks again after a change of the view, and `withActionsRefused` refuses them all.
-- [ ] **9.1 The limit of the map** (large). Point 9; UI2.2, Q213.18, Q214.8. One pure function from camera and room to the allowed camera, used for dragging, arrow keys and zooming (`useMapCamera.ts`, `zoomCamera.ts`). The camera's room is the part between the panels (`useMapRoom.ts`), the map is
+- [x] **9.1 The limit of the map** (large). Point 9; UI2.2, Q213.18, Q214.8. One pure function from camera and room to the allowed camera, used for dragging, arrow keys and zooming (`useMapCamera.ts`, `zoomCamera.ts`). The camera's room is the part between the panels (`useMapRoom.ts`), the map is
   `FOG_HEXES`, seen under `CAMERA_TILT`. The places where at most a given share is outside form a convex shape, so the nearest allowed place is always one place and the map slides along its edge. Drag from the start's camera, so that nothing is saved up beyond the edge.
   Tests: every tile of `FOG_HEXES` can be brought whole into the room, at every zoom and in rooms from 1280x720 to 2560x1440.
+  - **Done (2026-12-31).** `limit/keepMapInView.ts` takes a camera and the room and gives the nearest allowed camera; `useMapCamera` now takes the room and uses it for dragging, the arrow keys, the wheel and the buttons. Every tile can be seen whole at every zoom tested, in rooms from 560x480 to 1700x1150
+    (`keepMapInView.test.tsx`, which counts the outside tile by tile; Q229). In the browser the map stops at its edge at all three sizes, and `mapView`, `chooseOnMap`, `scoutOnMap`, `actOnMap`, `island`, `eventSpots` and `undiscoveredMap` pass there; `tileNames` passes at 1280x720 after two changes:
+    it moves a unit out of view at the closest zoom, since the map no longer goes away, and it clicks only buttons that are not grey, which it had failed on since item 8.1. `game-screen-code` 436 of 600 KB, `check-time` 4.48 of 5 minutes.
+  - **For 9.2:** `openingCamera` and `bringIntoView` do not use the limit yet, and neither does a change of the room: a camera outside it jumps back at the next key or drag. Limiting the camera the hook returns (`keepMapInView(movedCamera ?? openingCamera, room)`) covers all three; a drag must
+    then start from that camera. `bringIntoView` can then end short of the tile at a low zoom, because the nearest allowed place need not show it. When it does, take the move from the middle instead: a pan of 0 and only the step the tile needs is always allowed, and shows it whole. Its reach across must be
+    half a tile's width (0.87 radii), not 1 or 1.1. The browser test at the edge is still to be written.
 - [ ] **9.2 The limit everywhere else** (small). `openingCameraOf.ts`, a change of the window's size, `bringIntoView`, `useTilesInView.ts`. Browser tests in `mapView.spec.ts` at the 3 sizes; `scoutOnMap.spec.ts` and `chooseOnMap.spec.ts` still pass.
 - [ ] **16 The player's colour beside "Your board"** (small). Point 10; UI2.6. `TribeBoard.tsx`, the `swatch` of `TribeCardHeader.tsx`, at 17 px.
 - [ ] **14.1 Larger event pictures** (small). Point 5. `art/event-icons/event_icons.mjs` makes the present 264 px ones; 190 px on the screen needs about 760 px at 2560x1440 on a sharp screen. Loaded only when the window opens, and not counted in `match-pictures` (`tools/harness/MATCH_PICTURES.ts`).
