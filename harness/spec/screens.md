@@ -104,10 +104,11 @@ disagree, this file wins.
     needs to be seen whole. The map is the whole fog with the discovered tiles in it, and the map
     area is the part of the screen between the panels. The limit comes only from the outer shape of
     the fog, which is the same in every match, so it tells nothing about the island. Dragging
-    further does nothing. The limit holds for dragging, the arrow keys, zooming, the opening view, a
-    change of the window's size and every time the game moves the map. Zoomed out so far that more
-    of the outside shows by itself, the map stays as near the middle as it needs to, and fully
-    zoomed out it is in the middle.
+    further does nothing. Dragged at an angle to the edge, the map still moves along it, but never
+    another way than the drag goes. The limit holds for dragging, the arrow keys, zooming, the
+    opening view, a change of the window's size and every time the game moves the map. Zoomed out so
+    far that more of the outside shows by itself, the map stays as near the middle as it needs to,
+    and fully zoomed out it is in the middle.
   - **What is undiscovered** is dark, swirling fog with faint tile lines, over land and sea alike
     (M3.3). The fog has the same shape and size in every match and is a still picture. It covers
     small, uneven parts of the edges of the discovered tiles, so the border of the discovered land is

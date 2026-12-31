@@ -7134,3 +7134,11 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   1. **The limit and the card with the scouting steps.** The card lies over the top of the map area. A tile at the top edge can be brought to about 10 % of the height below the top, and the card covers about 17 %. The spec says that the limit holds every time the game moves the map, so the limit goes first:
      at the opening zoom the card can cover about half of such a tile. The player can move the map sideways or zoom in. Option: let the map go further down by the height of the card while it is there; it would then slide back when the card goes.
 - **Where:** `src/client/map/cameraShowing.ts`, `src/client/map/useMapCamera.ts`.
+
+## Q231. A drag against a slanting part of the map's edge (phase 19, before item 16)
+
+- **From:** the builders of items 9.1 and 9.2, settled 2026-12-31.
+- **Question.** UI2.2 says that dragging further does nothing. A drag straight to the side against a slanting part of the edge still moved the map up or down along it, up to about 100 px a drag, because the map went to the nearest allowed place.
+- **Solution.** The spec stands and the code changes. A drag or an arrow key moves the map only the way it goes: straight to the side, it stops at the edge. A drag at an angle still moves the map along the edge, or it would get stuck there; UI2.2 now says so.
+  Options: let the map slide on, and say so in the spec; or stop every drag dead at the edge. Easy to undo.
+- **Where:** `src/client/map/limit/panToTheEdge.ts`, `src/client/map/useMapCamera.ts`; `harness/spec/screens.md` UI2.2.
