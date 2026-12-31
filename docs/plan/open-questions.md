@@ -7224,3 +7224,13 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   2. **Names for screen readers** give the direction from the unit: "Scout, north-east of Human in Meadows". The undiscovered tiles have no name of their own that tells them apart. Option: none.
   3. **While the scouting waits for its answer,** the "Move" labels are gone too, and not only the three buttons, since a scouting that has begun is finished before anything else. They come back when it is refused. Option: they stay, and a click on one is refused.
 - **Where:** `src/client/unitMapButtonsOf.ts`, `UnitMapButtons.tsx`, `unitButtonStyle.ts`, `useUnitMapActions.ts`, `useGameChoices.ts`.
+
+## Q240. The red mark on Inhospitable tiles (phase 19, item 13.1)
+
+- **From:** the builder of item 13.1 (2026-12-31).
+- **Questions and solutions.** All easy to undo.
+  1. **Small zooms.** The mark is 27 px at the approved zoom and grows and shrinks with the map, but never below 24 px, so it can always be pointed at. It shows at every zoom, since UI2.2 names no exception for it. Option: hide it where labels have no words.
+  2. **Where the explanation opens.** At the right of the mark as in the picture, and at the left when the mark is in the right half of the map; downwards in the upper half and upwards in the lower half. So it stays in view and moves along with the map. Option: always at the right.
+  3. **A click on the mark** only shows the explanation. The rest of the tile is clicked as before. Option: it selects the unit too.
+  4. **The last step of a scouting** from such a tile: at small zooms the label "Stay" lies over the left edge of the mark. Option: move the mark off its corner.
+- **Where:** `src/client/InhospitableMarks.tsx`, `InhospitableMark.tsx`, `EventExplanation.tsx`, `warningMarkStyle.ts`, `explanationSideOf.ts`; `public/map/warning.svg`.

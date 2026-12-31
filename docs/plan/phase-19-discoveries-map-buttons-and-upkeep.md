@@ -226,6 +226,9 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - **Only an event colours the Move label.** A move that a discovery makes free stays yellow, and so does the last step of a scouting, which costs nothing anyway. Option: say "free" there too. (Q213.14)
 - **"+1" shows whenever Plenty adds something**, also when your Food is already at its limit, as the numbers on the boards do. Option: hide it then. (Q213.15)
 - **After the match the red mark is gone**, because nobody ends a turn any more. Option: keep it on the finished map. (Q226)
+- **The red mark shows at every zoom and is never smaller than 24 px**, so far out it covers more of its tile. Option: hide it far out, as the words on labels are. (Q240.1)
+- **Its explanation opens to the right or left, wherever there is room**, and a click on the mark only shows it. Option: always at the right; the click selects the unit too. (Q240.2, Q240.3)
+- **In the last step of a scouting from an Inhospitable tile, "Stay" lies over the edge of the mark when the map is small.** Option: move the mark. (Q240.4)
 
 **Upkeep**
 
@@ -538,7 +541,11 @@ Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 
   - **`firstPath.spec.ts` is reliable now.** Zoomed out to the whole fog, the card with the steps lay over a tile to click for 27 of 60 units on 30 random maps. The test now zooms in again before it scouts, and scouts with the unit and the tiles lowest on the map (`scoutAndMove.ts`): on 60 random maps no tile was covered. It then passed twice at each size.
     For players nothing changed: far zoomed out, the card can still cover a tile (Q230.1).
   - **For tests:** the bottom bar's Scout button is `/^Scout(?!,)/u`; the ones on the map have a comma after "Scout" (`unitButtonsOnMap.ts`).
-- [ ] **13.1 The red mark** (small). Point 7. On every Inhospitable tile with own units, reachable by keyboard, with its explanation; at any zoom where the board can be read.
+- [x] **13.1 The red mark** (small). Point 7. On every Inhospitable tile with own units, reachable by keyboard, with its explanation; at any zoom where the board can be read.
+  - **Done (2026-12-31).** Every tile of `own.eventHints.onInhospitable` has the red mark, in other players' turns and with nothing selected too, and says what happens there when it is pointed at or reached by keyboard (`GameScreenEventHints.test.tsx`, Q240). The new `eventHints.spec.ts` measures at every zoom that the mark covers
+    no Move label and is at least 24 px; it passes at all three sizes. `mapActions`, `eventSpots`, `tileNames` and `clickTargets` pass at 1280x720.
+    `check-time` 3.94 of 5 minutes, `game-screen-code` 444 of 600 KB, `initial-download` 171 of 200 KB.
+  - **For 13.2:** `EventExplanation.tsx` is the explanation box, with its heading in the colour of the event it is given; `explanationSideOf.ts` decides where it opens. Its parent needs a `z-index` while it is shown, or the labels lie over it (`InhospitableMark.module.css`). `coveredLabels.ts` finds labels that cover each other, for `eventHints.spec.ts`.
 - [ ] **13.2 "Move (free)", "Forage +1", "Hunt +1"** (large). Point 7. A painted label for each event colour (`art/`, beside `label-action.webp`), the explanation box, the longer labels at every zoom. `eventSpots.spec.ts`.
 - [ ] **15.1 The upkeep button and the stripes** (large). Point 8; UI2.6. `TrackMeters.tsx`, `trackMetersOf.ts`, `trackBoxesOf.ts` (loses 2 boxes), own and other boards, longest total on the button at the 3 sizes. The stripes also need words for a screen reader. No stripes: Q213.16.
 - [ ] **15.2 The Upkeep window** (large). Point 8. The trail's costs come from `UPKEEP_COSTS.ts`, which is in `src/rules/`: the client cannot import it, so it moves to `src/shared/` like `FOOD_PER_UNIT.ts`. Below 0 and above 16; another tribe's texts.
