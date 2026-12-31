@@ -244,6 +244,9 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - **After the match, and for a tribe that has left, there are no stripes.** Option: keep them. (Q213.16)
 - **Health that comes in before upkeep pays first**, as Food from a city does: with 1 Health from a discovery and 5 to lose, 4 are striped. Option: all 5. (Q225.1)
 - **While you choose the unit you lose at the end of your turn, the stripes show what the steps still to come would take.** Option: no stripes until the unit is chosen. (Q225.2)
+- **At 1280x720 the longest total on the upkeep button stands on 3 lines**, because the board is too narrow for 2 in the approved letter sizes. This happens only from upkeep level 14 on. Option: smaller letters. (Q242.1)
+- **On another tribe's board the warning says "Will lose a unit"**, in place of "You will lose a unit". Option: with the player's name, which does not fit at 1280x720. (Q242.2)
+- **Screen readers hear "4 would be lost if the turn ended now"** in place of "−4". Option: only the number. (Q242.3)
 
 **The map's edge**
 
@@ -563,6 +566,12 @@ Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 
   - **Tests changed:** `chooseOnMap.spec.ts` expected "Move" on a tile that its own Easy going card makes free, and now expects "Move (free)". `clickTargets.spec.ts` failed on some random maps since 13.1, when a red mark was there too; it now looks for the event spot only.
   - **For later items:** `MapLabel.tsx` is the one part for labels on the map, with an optional explanation (`EventHint.ts`); `useExplanation.ts` shows and hides an explanation. In tests a red mark's name begins "Inhospitable:", the event spot's "Inhospitable" without the colon.
 - [ ] **15.1 The upkeep button and the stripes** (large). Point 8; UI2.6. `TrackMeters.tsx`, `trackMetersOf.ts`, `trackBoxesOf.ts` (loses 2 boxes), own and other boards, longest total on the button at the 3 sizes. The stripes also need words for a screen reader. No stripes: Q213.16.
+  - **Built and committed (2027-01-01), not ticked off: built; full check waits for port 2049** (under Waiting for the owner), the only test that fails. When it passes, run `npm run check` and tick this off.
+    In that check every step before the tests passed, and 858 of 859 engine tests. Run by themselves after it: all 1366 other tests and `npm run size` pass. The coverage threshold was not reached by a run; `src/rules/` is unchanged.
+  - **What it does:** "Upkeep (level X)" with the total stands under the Health bar in place of the 2 boxes, on every tribe's board, and the bars have the stripes, the loss and the warning (`GameScreenUpkeep.test.tsx`, Q242). The new `upkeep.spec.ts` measures bars and button with the longest total;
+    it passes at all three sizes, as do `statsPanel` and `tribeBoards`. `clickTargets`, `endOfMatch`, `closeVoteAndLeaving`, `fullRoom`, `discoveryCards`, `tileNames`, `unitActions` and `greyedOutButtons` pass at 1280x720 only. `game-screen-code` 446 of 600 KB, `initial-download` 172 of 200 KB. The failed check stopped after 2.85 minutes, so there is no new `check-time`.
+  - **Test changed:** `tribeBoards.spec.ts` lists every button on another tribe's board, which now begins with the upkeep button.
+  - **For 15.2:** the button already opens `UpkeepWindow.tsx` (the game window "upkeep"), which knows the tribe shown and so far has only the first two sentences, for the own and for another tribe. The sum, the trail, the small line and the tables are still to come; `upkeepTotalText.ts` writes a total.
 - [ ] **15.2 The Upkeep window** (large). Point 8. The trail's costs come from `UPKEEP_COSTS.ts`, which is in `src/rules/`: the client cannot import it, so it moves to `src/shared/` like `FOOD_PER_UNIT.ts`. Below 0 and above 16; another tribe's texts.
 - [ ] **17 The rulebook page once more** (small). Compare it with the spec; publish again only if it changed, with the owner's go-ahead for the phase.
 
