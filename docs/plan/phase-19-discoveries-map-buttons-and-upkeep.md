@@ -229,6 +229,10 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - **The red mark shows at every zoom and is never smaller than 24 px**, so far out it covers more of its tile. Option: hide it far out, as the words on labels are. (Q240.1)
 - **Its explanation opens to the right or left, wherever there is room**, and a click on the mark only shows it. Option: always at the right; the click selects the unit too. (Q240.2, Q240.3)
 - **In the last step of a scouting from an Inhospitable tile, "Stay" lies over the edge of the mark when the map is small.** Option: move the mark. (Q240.4)
+- **"Hunt +1" stands under "Forage +1" when the map is small,** as in the opening view at 1280x720, and at every zoom when the tile at the left has a red mark: side by side they would cover other labels. Option: smaller words, under 10 px. (Q241.1, Q241.2)
+- **"Forage +1" stands a little closer to the unit than in the sketch,** or it would cover "Move (free)" on the tile at the left. Option: as in the sketch whenever that tile has no label. (Q241.3)
+- **The explanation of a label or button opens above or below it,** and says "Foraging here gives 1 Food more" or, where you choose, "also gives 1 Food, Health, Opportunity or Culture, as you choose". Option: beside it; other words. (Q241.4, Q241.5)
+- **Far zoomed out, a free move has a mark in the colour of Easy going** in place of gold. Option: gold. (Q241.6)
 
 **Upkeep**
 
@@ -304,6 +308,11 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
   finish within 400 rounds even when they play better, the choice is the owner's: a higher limit, or something else in the rules. Claude does not raise it.
   - Steps: none now. Item 2 measures it and writes the figure here.
   - Check: the harness report shows the figure under its limit, or the owner has chosen.
+
+- [ ] **Port 2049 on this computer is reserved by Windows** (found 2027-01-01, item 13.2). `npm run check` fails at `npm run test`, in `tools/check/holdBlockedPorts.test.ts` only, because Windows has set aside the ports 1969 to 2068 and refuses
+  2049 to every program. The project's code is not the cause and the test is not changed for it. Items can still be built; the check cannot be green here until the port is free.
+  - Steps: restart the computer. If the port is still reserved, open a terminal as administrator and run `net stop winnat`, then `net start winnat`; this briefly interrupts the network of virtual machines and containers.
+  - Check: `netsh int ipv4 show excludedportrange protocol=tcp` shows no range with 2049 in it, and `npx vitest run --project engine tools/check/holdBlockedPorts` passes.
 
 No secret, key, account or dashboard setting is needed.
 
@@ -547,6 +556,12 @@ Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 
     `check-time` 3.94 of 5 minutes, `game-screen-code` 444 of 600 KB, `initial-download` 171 of 200 KB.
   - **For 13.2:** `EventExplanation.tsx` is the explanation box, with its heading in the colour of the event it is given; `explanationSideOf.ts` decides where it opens. Its parent needs a `z-index` while it is shown, or the labels lie over it (`InhospitableMark.module.css`). `coveredLabels.ts` finds labels that cover each other, for `eventHints.spec.ts`.
 - [ ] **13.2 "Move (free)", "Forage +1", "Hunt +1"** (large). Point 7. A painted label for each event colour (`art/`, beside `label-action.webp`), the explanation box, the longer labels at every zoom. `eventSpots.spec.ts`.
+  - **Built and committed (2027-01-01), not ticked off: the full check is red** on one test that is not about this item (port 2049, under Waiting for the owner). When that test passes, run `npm run check` and tick this off.
+    In that check every step before the tests passed, and 858 of 859 engine tests. Run by themselves after it: all 1358 other tests and `npm run size` pass. The coverage threshold was not reached by a run; `src/rules/` is unchanged.
+  - **What it does:** free moves say "Move (free)", and the unit's buttons on a Plenty tile "Forage +1" and "Hunt +1", each in the event's colour and with its explanation (`GameScreenEventHints.test.tsx`, Q241). A second test in `eventHints.spec.ts` measures at every zoom that they cover neither each other nor a red mark.
+    `eventHints`, `mapActions`, `chooseOnMap`, `scoutOnMap` and `clickTargets` pass at all three sizes; `eventSpots`, `tileNames`, `actOnMap`, `unitActions`, `turnFlow`, `greyedOutButtons` and `firstPath` at 1280x720 only. `game-screen-code` 446 of 600 KB, `initial-download` 171 of 200 KB. The failed check stopped after 2.6 minutes, so there is no new `check-time`.
+  - **Tests changed:** `chooseOnMap.spec.ts` expected "Move" on a tile that its own Easy going card makes free, and now expects "Move (free)". `clickTargets.spec.ts` failed on some random maps since 13.1, when a red mark was there too; it now looks for the event spot only.
+  - **For later items:** `MapLabel.tsx` is the one part for labels on the map, with an optional explanation (`EventHint.ts`); `useExplanation.ts` shows and hides an explanation. In tests a red mark's name begins "Inhospitable:", the event spot's "Inhospitable" without the colon.
 - [ ] **15.1 The upkeep button and the stripes** (large). Point 8; UI2.6. `TrackMeters.tsx`, `trackMetersOf.ts`, `trackBoxesOf.ts` (loses 2 boxes), own and other boards, longest total on the button at the 3 sizes. The stripes also need words for a screen reader. No stripes: Q213.16.
 - [ ] **15.2 The Upkeep window** (large). Point 8. The trail's costs come from `UPKEEP_COSTS.ts`, which is in `src/rules/`: the client cannot import it, so it moves to `src/shared/` like `FOOD_PER_UNIT.ts`. Below 0 and above 16; another tribe's texts.
 - [ ] **17 The rulebook page once more** (small). Compare it with the spec; publish again only if it changed, with the owner's go-ahead for the phase.

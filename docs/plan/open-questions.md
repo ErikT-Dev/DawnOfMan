@@ -7234,3 +7234,15 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   3. **A click on the mark** only shows the explanation. The rest of the tile is clicked as before. Option: it selects the unit too.
   4. **The last step of a scouting** from such a tile: at small zooms the label "Stay" lies over the left edge of the mark. Option: move the mark off its corner.
 - **Where:** `src/client/InhospitableMarks.tsx`, `InhospitableMark.tsx`, `EventExplanation.tsx`, `warningMarkStyle.ts`, `explanationSideOf.ts`; `public/map/warning.svg`.
+
+## Q241. "Move (free)", "Forage +1" and "Hunt +1" on the map (phase 19, item 13.2)
+
+- **From:** the builder of item 13.2 (2026-12-31).
+- **Questions and solutions.** All easy to undo.
+  1. **No room for the longer words.** Under a hex radius of 74 px, as in the opening view at 1280x720, "Forage +1" and "Hunt +1" do not fit side by side between the "Move (free)" labels. There "Hunt +1" stands under "Forage +1", over the unit's picture. Option: smaller words side by side, which would be under 10 px.
+  2. **A red mark at the left.** When the tile at the left has the red mark, the two buttons stand under each other at every zoom, or "Forage +1" would cover the mark. Option: cover a part of it.
+  3. **"Forage +1" stands 40 px left of the tile's middle** at the approved zoom, not 55 px as in the sketch, since it would cover "Move (free)" on the tile at the left, which the sketch did not have. "Hunt +1" is where the sketch has it. Option: 55 px whenever that tile has no label.
+  4. **Where the explanation opens.** Above or below its label, to the side where there is room, so that the label stays readable. Option: beside it, as at the red mark.
+  5. **What "+1" says.** "Foraging here gives 1 Food more", with the tile's own forage type; where the player chooses, "Foraging here also gives 1 Food, Health, Opportunity or Culture, as you choose"; and "Hunting here gives 1 Food more". The sketch names no words. Option: none.
+  6. **Far zoomed out,** where labels have no words, a free move has a mark in the event's colour. Its name and its explanation still say that it is free. Option: the gold mark.
+- **Where:** `src/client/MapLabel.tsx`, `moveChoiceOf.ts`, `plentyHintOf.ts`, `unitButtonLayoutOf.ts`, `unitButtonStyle.ts`, `TileButtons.module.css`; `art/map/pieces/label.mjs`.
