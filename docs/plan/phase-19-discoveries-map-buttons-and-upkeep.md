@@ -200,6 +200,9 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - **A turn begins with the first untapped unit that can do something**, also when you open the page again during your turn. Option: always the first untapped one, and nothing after opening the page again. (Q214.2, Q214.3)
 - **What is selected stays selected after every action**, also after learning or taking a card, and ending the turn clears it. Option: only after the unit's own actions. (Q214.4)
 - **You can change the order also after your own time has run out**, because it uses no time and decides nothing. Option: only again from your next turn. Shows up in "Your tribe". (Q224.1)
+- **The number of a tapped unit is a little brighter than in the approved picture**, because it was too faint to read well. Option: as faint as in the picture. (Q234.1)
+- **With very many settlements, the entries of "Your tribe" show icons, and a village and a city have the icon of a settlement**; pointing at one says which it is. Option: two new icons. (Q234.2)
+- **A new unit keeps the word "new" in "Your tribe"**, and pointing at an entry shows its full text only when the entry shows less than that. Option: no "new"; always the full text. (Q234.3, Q234.4)
 
 **Events on the map**
 
@@ -460,8 +463,19 @@ Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 
     so any change to those rules fails it until the texts are looked at again. `EVENT_NOTES.ts` is checked against E1.3 and E1.7. Differs from the picture: every stat has its icon, as UI2.9 says (Q233).
     The browser tests of `eventSpots`, `statsPanel`, `clickTargets` and `unitActions` pass at all three sizes, with 0, 1 and 3 empty cards and no scrolling. `check-time` 4.03 of 5 minutes, `game-screen-code` 438 of 600 KB, `initial-download` 165 of 200 KB.
   - **For later items:** a test that looks for the top bar's events finds buttons inside the list "Event spots".
-- [ ] **10.1 "Your tribe", the list** (large). Point 6; UI1.3, UI2.7. `UnitControls.tsx`, `PieceRow.tsx` and `PieceButton.tsx` (`TribePieces.tsx` uses `PieceList.tsx` too and gets no numbers, Q213.13). Numbers, the tapped look, the 4 steps, measured, never more than 2 lines; the full text on pointing.
+- [x] **10.1 "Your tribe", the list** (large). Point 6; UI1.3, UI2.7. `UnitControls.tsx`, `PieceRow.tsx` and `PieceButton.tsx` (`TribePieces.tsx` uses `PieceList.tsx` too and gets no numbers, Q213.13). Numbers, the tapped look, the 4 steps, measured, never more than 2 lines; the full text on pointing.
   18 test files name "Your units" or "Your settlements". Screenshots with 2, 4 and 6 units and with many settlements, with and without Scout.
+  - **Done (2026-12-31).** `TribeList.tsx` and `TribeEntryButton.tsx` show `own.pieces` in its order. `useShownInEntries.ts` measures before anything is drawn and takes the first of the 4 steps with at most 2 lines, again when the room, the texts or the fonts change; the list scrolls by itself after the last step.
+    The accessible name is always whole ("3, Human in Meadows, tapped"). The new `yourTribe.spec.ts` passes at all three sizes with 2, 4 and 6 units and with 24 settlements, without and with Scout.
+    `statsPanel`, `island`, `greyedOutButtons` and `clickTargets` pass there too; the 11 other spec files that use the list pass at 1280x720 and 1920x1080. `check-time` 4.30 of 5 minutes, `game-screen-code` 439 of 600 KB, `initial-download` 166 of 200 KB.
+    The first full check failed on `EndOfMatch.test.tsx` ("opens the match record in a window..."), the test noted under "For every builder"; it passed 3 times alone and in the next full check, on the same code.
+  - **For 10.2:**
+    - Send the `id` of the entries (`TribeEntry.ts`) in the new order. To show an order that still waits for the server, give `tribeEntriesOf.ts` the pieces in that order; the numbers come from the place in the list, and the `li` keeps the `id` as its key.
+    - The measuring counts the different tops of the `li`s. Tilt, lift or move the button, not the `li`, or measure without it.
+    - From the third step on there are no grip dots, so the whole entry must be what is dragged. The list cuts off what stands outside it (`overflow-y`), so a lifted entry needs `position: fixed` or a place outside the list. With very many settlements the list scrolls.
+    - The full text shows while an entry is pointed at or has the focus: hide it during a drag. `cursor: grab` is not there yet.
+  - **For 11.1:** a unit and a settlement on the same tile both look selected, as before, because the selection is a tile.
+  - **For later items, tests:** in the browser use `ownUnits.ts`, `ownSettlements.ts`, `ownUnitNames.ts` and `tribeList.ts`; an entry's visible text can be shorter than its name. In component tests `pressInList("Your tribe", "Human in Forest")` needs no number, and `deliverView` fills `own.pieces` from the tribe when a view has none.
 - [ ] **10.2 Dragging and the keyboard** (large). Point 6. No library (FE-09). The order shows at once, marked as waiting, and goes back when it is refused (FE-04). A drag never selects, a click never drags; reordering by keyboard is announced; nothing moves with `prefers-reduced-motion`.
 - [ ] **11.1 The selection stays and goes on** (large). Point 6; Q213.11 and Q214.4. `useSelectedHex.ts` keeps a tile and `useGameChoices.ts` clears it in `send`: it must follow the unit instead, by what item 5.2 gives it, also over moves, a scouting's last step and an attack. Then the next in line.
   A refused action leaves the selection where it was.

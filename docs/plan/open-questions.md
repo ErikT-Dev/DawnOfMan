@@ -7162,3 +7162,13 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   1. **One source for the texts.** The tile's panel (UI2.5) now says what its event does in the words of the Events window, after the event's name. They are longer than the ones it had. Option: the short texts stay in the panel, as a second source.
   2. **Icons.** The approved picture has icons only for Food, Health, Opportunity and Culture. UI2.9 wants one before every stat the game screen names, so Birth, Experimenting, Production, Influence, Strength, Action and Waterbody have theirs too: the spec wins. Option: an exception in UI2.9.
 - **Where:** `src/client/EVENT_SPOT_TEXTS.ts`, `EventColumn.tsx`, `EventsWindow.tsx`, `SelectedHexPanel.tsx`.
+
+## Q234. What the entries of "Your tribe" show (phase 19, item 10.1)
+
+- **From:** the builder of item 10.1 (2026-12-31).
+- **Questions and solutions.** All easy to undo.
+  1. **The number of a tapped unit** is at 80 % and not at 60 % as in the approved sketch: at 60 % its contrast is 3.2, below the 4.5 every text on the screen must have. Option: 60 %, with an exception for this text.
+  2. **One icon for all settlement levels.** The game has no icon of its own for a village or a city, so in the step with icons all three show the settlement's icon. The full text on pointing, and the name for screen readers, tell them apart. That step comes only with very many settlements. Option: two new icons.
+  3. **", new" stays** behind the name of a new unit, as today, until the step with icons. The note and UI2.7 say only what happens to ", tapped". Option: leave it out with the tile.
+  4. **The full text on pointing** comes only when the entry shows less than that: when it is tapped or the list has gone a step further. Otherwise it would repeat the same words. It also comes when the keyboard reaches the entry. Option: always.
+- **Where:** `src/client/TribeList.tsx`, `TribeEntryButton.tsx`, `TribeList.module.css`, `useShownInEntries.ts`.
