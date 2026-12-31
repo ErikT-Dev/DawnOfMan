@@ -107,7 +107,9 @@ test("no part of the game screen names a tile by its number or coordinate", asyn
   });
   await test.step("each action that has its tile chosen on the map", async () => {
     await unit.click();
-    const actions = page.getByRole("list", { name: "Choose a tile for" }).getByRole("button");
+    const actions = page
+      .getByRole("list", { name: "Choose a tile for" })
+      .getByRole("button", { disabled: false });
     const names = await actions.allInnerTexts();
     expect(names.length).toBeGreaterThan(0);
     for (const name of names) {
