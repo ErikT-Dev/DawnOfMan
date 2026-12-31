@@ -59,6 +59,7 @@ function plainViewValues(view: PlayerView): Readonly<Record<string, unknown>> {
     can_scout: Object.fromEntries(
       view.own.tileChoices.units.map(({ unit, scout }) => [unit, scout]),
     ),
+    forage_overflows: view.own.overflowingForages,
     free_moves: view.own.eventHints.freeMoves,
     plenty_adds: view.own.eventHints.plentyExtras,
     on_inhospitable: view.own.eventHints.onInhospitable,

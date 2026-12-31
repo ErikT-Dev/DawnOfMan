@@ -435,6 +435,8 @@ scenarios:
       - "Plenty adds nothing on a hex where another event happens"
       - "Only the player's own units on an Inhospitable hex are marked"
       - "After the match no event is marked for a unit"
+      - "Foraging asks first only where the resources gained do not all fit"
+      - "Foraging asks nothing about resources while there is room for them"
       - "A unit can scout every undiscovered hex next to it"
       - "Without Influence a unit can scout no hex"
   events:

@@ -271,6 +271,7 @@ of a tribe in `view`):
 | `why_not` | Why each action cannot be taken now (UI2.12): a list, of which only the entries written are checked. Each has `action`, what it is about (`unit`, `card`, `discovery`, `tradition`, `number`, `box`, `with`, and for a trade that takes resources `taking`, how many), `reason` and, when the price is the reason, `needs`. |
 | `can_act` | The player's untapped units that can still do something this turn, by their hex, in the player's order (UI2.7). Empty in another player's turn. |
 | `can_scout` | Per unit of the player, by its hex, every hex it can start a scouting on now (UI2.2). |
+| `forage_overflows` | The hexes where a unit of the player can forage now and could get more resources than fit, whatever is chosen on a Plenty hex, so that "Forage" on the map asks first (UI2.2, TB1.2). |
 | `free_moves` | Every move that Easy going makes free now, each with `from` and `to` (UI2.2, E1.5). |
 | `plenty_adds` | For each unit of the player on a Plenty hex, `at` and how much more that unit gets there by `forage` and by `hunt` because of the event; 0 for what it cannot do there or gets no more from (UI2.2, E1.6). |
 | `on_inhospitable` | The hexes of the player's units that stand on an Inhospitable hex (UI2.2, E1.4). Like `plenty_adds`, also in another player's turn, and empty after the match. |
