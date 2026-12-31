@@ -247,6 +247,10 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - **At 1280x720 the longest total on the upkeep button stands on 3 lines**, because the board is too narrow for 2 in the approved letter sizes. This happens only from upkeep level 14 on. Option: smaller letters. (Q242.1)
 - **On another tribe's board the warning says "Will lose a unit"**, in place of "You will lose a unit". Option: with the player's name, which does not fit at 1280x720. (Q242.2)
 - **Screen readers hear "4 would be lost if the turn ended now"** in place of "−4". Option: only the number. (Q242.3)
+- **When the upkeep level has reached its limit, the Upkeep window says what everything adds up to**: "Everything below adds up to 21, but the level stays between -5 and 16." Option: say nothing, and the tables do not match the level. (Q243.1)
+- **Every stat in the Upkeep window has its icon**, the title too, where the approved picture has them only in the sum and the trail, because UI2.9 asks for it everywhere. Option: icons only where the picture has them. (Q243.2)
+- **About another tribe the window says "It pays now:", "Bob's tribe" and, above the column, "Tribe".** Option: the player's name everywhere, which can be too long. (Q243.3)
+- **At 1280x720 the parts of the window stand a little closer together**, so that nothing has to be scrolled. Option: the approved distances. (Q243.4)
 
 **The map's edge**
 
@@ -300,6 +304,7 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - `tools/simulator/` (`isSameData.ts` new, the 5 files that compare with it, `findStepProblems.ts`, `findShorelineLeaks.ts`, `simulateInParallel.ts`): the same checks after every step with less computing, and the longest matches first. (Q232.2, Q232.4)
 - `harness/required.yaml`: 2 new scenarios of `event-hints.yaml`, about resources that do not all fit, with phase 19. (item 12.1)
 - `tools/harness/viewsForThen.ts` and `tools/simulator/findViewProblems.ts`: they read where foraging gives more than fits. (item 12.1)
+- `tools/simulator/` (`findForecastProblems.ts`, `findTribeProblems.ts`): only the place they read the limits of the upkeep level from, which the window now uses too. (item 15.2)
 
 ## Waiting for the owner
 

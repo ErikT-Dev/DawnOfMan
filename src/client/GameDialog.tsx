@@ -1,5 +1,6 @@
 import { useId, useRef, type ReactElement, type ReactNode } from "react";
 import styles from "./GameDialog.module.css";
+import { StatText } from "./icons/StatText";
 import type { PanelSurface } from "./PanelSurface";
 import { useDialogFocus } from "./useDialogFocus";
 
@@ -34,7 +35,7 @@ export function GameDialog({
       >
         <div className={styles["header"]}>
           <h2 id={headingId} className={styles["title"]}>
-            {title}
+            <StatText text={title} tone="own-light" />
           </h2>
           <button type="button" className={styles["button"]} onClick={onClose}>
             {closeLabel}

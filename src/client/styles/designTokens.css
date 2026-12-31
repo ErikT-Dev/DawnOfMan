@@ -87,6 +87,10 @@
   --colour-meter-lost: #b0604f;
   --colour-meter-lost-dark: #98503f;
   --colour-meter-gap: #2a1b10;
+  --colour-trail: #5b4d3b;
+  --colour-trail-dot: #2c2620;
+  --colour-trail-dot-edge: #7f6d54;
+  --colour-trail-dot-reached-edge: #4a3413;
   --colour-player-blue: #4f86c6;
   --colour-player-red: #d0533f;
   --colour-player-purple: #9a6bc9;

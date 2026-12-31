@@ -1,11 +1,16 @@
 import type { ReactElement, ReactNode } from "react";
-import { FOOD_PER_UNIT } from "../shared/FOOD_PER_UNIT";
 import type { PlayerView } from "../shared/PlayerView";
 import type { Seat } from "../shared/Seat";
 import { GameDialog } from "./GameDialog";
 import dialog from "./GameDialog.module.css";
 import { StatText } from "./icons/StatText";
 import { playerName } from "./playerName";
+import { UpkeepSumLine } from "./UpkeepSumLine";
+import { UpkeepTable } from "./UpkeepTable";
+import { UpkeepTrail } from "./UpkeepTrail";
+import styles from "./UpkeepWindow.module.css";
+import { upkeepRowsOf } from "./upkeepRowsOf";
+import { upkeepTextsFor } from "./upkeepTextsFor";
 
 type Props = {
   readonly view: PlayerView;
@@ -15,21 +20,41 @@ type Props = {
   readonly children: ReactNode;
 };
 
-function explanationFor(otherTribe: string | null): string {
-  const food = `${String(FOOD_PER_UNIT)} Food each`;
-  return otherTribe === null
-    ? `At the end of every turn your units eat ${food}, and your tribe pays for its upkeep level. For each Food, Culture or Opportunity you cannot pay, you lose 1 Health.`
-    : `At the end of every turn ${otherTribe}'s units eat ${food}, and the tribe pays for its upkeep level. For each Food, Culture or Opportunity it cannot pay, it loses 1 Health.`;
-}
-
-export function UpkeepWindow(props: Props): ReactElement {
+export function UpkeepWindow(props: Props): ReactElement | null {
   const { view, players, shownSeat, onClose, children } = props;
-  const otherTribe = shownSeat === view.seat ? null : playerName(players, shownSeat);
+  const tribe = view.tribes.find(({ seat }) => seat === shownSeat);
+  if (tribe === undefined) {
+    return null;
+  }
+  const texts = upkeepTextsFor(
+    tribe,
+    shownSeat === view.seat ? null : playerName(players, shownSeat),
+  );
+  const rows = upkeepRowsOf(tribe);
   return (
     <GameDialog title="Upkeep" size="medium" onClose={onClose}>
-      <p>
-        <StatText text={explanationFor(otherTribe)} tone="own-light" />
-      </p>
+      <div className={styles["upkeep"]}>
+        <p>
+          <StatText text={texts.explanation} tone="own-light" />
+        </p>
+        <UpkeepSumLine tribe={tribe} heading={texts.sumHeading} />
+        <UpkeepTrail level={tribe.upkeepLevel} seat={shownSeat} tribeName={texts.tribeName} />
+        <p className={styles["note"]}>
+          <StatText text={texts.trailNote} tone="own-light" />
+        </p>
+        <div className={styles["tables"]}>
+          <UpkeepTable
+            title="Raises the level"
+            tribeHeading={texts.tribeHeading}
+            rows={rows.filter(({ each }) => each > 0)}
+          />
+          <UpkeepTable
+            title="Lowers the level"
+            tribeHeading={texts.tribeHeading}
+            rows={rows.filter(({ each }) => each < 0)}
+          />
+        </div>
+      </div>
       <div className={dialog["messages"]}>{children}</div>
     </GameDialog>
   );
