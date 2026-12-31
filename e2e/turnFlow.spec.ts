@@ -17,6 +17,7 @@ import { tabTo } from "./tabTo";
 import { test } from "./test";
 import { tilesToChoose } from "./tilesToChoose";
 import { tribeList } from "./tribeList";
+import { unitButtonsOnMap } from "./unitButtonsOnMap";
 import { unitToLoseOn } from "./unitToLoseOn";
 import type { WatchedPlayer } from "./WatchedPlayer";
 import { WorkerTraffic } from "./WorkerTraffic";
@@ -83,15 +84,22 @@ async function expectTurnToBeginWithAUnit(player: WatchedPlayer): Promise<void> 
 }
 
 async function scoutByKeyboard({ page, traffic }: WatchedPlayer): Promise<void> {
-  await tabTo(page, page.getByRole("button", { name: /^Scout\b/u }));
-  await page.keyboard.press("Enter");
-  const tiles = tilesToChoose(page);
-  do {
+  async function pressEnterAndWait(): Promise<void> {
     const { stateVersion } = latestViewIn(traffic);
-    await expect(tiles.first()).toBeFocused();
     await page.keyboard.press("Enter");
     await expect.poll(() => latestViewIn(traffic).stateVersion).toBeGreaterThan(stateVersion);
-  } while (latestViewIn(traffic).own.scouting !== null);
+  }
+  await tabTo(
+    page,
+    unitButtonsOnMap(page)
+      .filter({ hasText: /^Scout/u })
+      .first(),
+  );
+  await pressEnterAndWait();
+  while (latestViewIn(traffic).own.scouting !== null) {
+    await expect(tilesToChoose(page).first()).toBeFocused();
+    await pressEnterAndWait();
+  }
 }
 
 async function selectPiece({ page, traffic }: WatchedPlayer, { id }: OwnPiece): Promise<void> {

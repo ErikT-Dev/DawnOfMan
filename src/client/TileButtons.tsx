@@ -32,7 +32,6 @@ export function TileButtons({
   return (
     <>
       <UnitMapButtons
-        view={view}
         buttons={mapActions.buttons}
         placeOf={placeOf}
         onFocusTile={onFocusTile}

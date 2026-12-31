@@ -8,7 +8,12 @@ import type { UnitMapActions } from "./UnitMapActions";
 import { unitMapButtonsOf } from "./unitMapButtonsOf";
 import { useRepeatedClick } from "./useRepeatedClick";
 
-const UNIT_INTENTS: ReadonlyArray<GameIntent["type"]> = ["move", "forage", "hunt"];
+const UNIT_INTENTS: ReadonlyArray<GameIntent["type"]> = [
+  "move",
+  "forage",
+  "hunt",
+  "start_scouting",
+];
 
 export function useUnitMapActions(
   view: PlayerView,
@@ -35,8 +40,10 @@ export function useUnitMapActions(
   }
   return {
     buttons,
-    take: ({ action, at }) => {
-      if (action === "forage" && hasQuestion(at)) {
+    take: ({ action, unit: actor, at }) => {
+      if (action === "scout") {
+        sendOnce({ type: "start_scouting", unit: actor, at });
+      } else if (action === "forage" && hasQuestion(at)) {
         setAsked(at);
       } else {
         sendOnce({ type: action, at });

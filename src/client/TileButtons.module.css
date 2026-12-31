@@ -91,6 +91,13 @@
   transform: none;
 }
 
+.priceToTheLeft {
+  composes: price;
+
+  right: 0;
+  left: auto;
+}
+
 .mark {
   --plain-mark: radial-gradient(circle, var(--label-colour) 30%, transparent 31%);
 

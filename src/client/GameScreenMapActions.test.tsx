@@ -13,6 +13,7 @@ import { withTileChoices } from "./testing/withTileChoices";
 const MAP_ACTIONS = "Unit actions on the map";
 const FORAGE = "Forage: Human in Forest";
 const HUNT = "Hunt: Human in Forest";
+const SCOUT_SOUTH_EAST = "Scout, south-east of Human in Forest";
 
 function openWithUnitSelected(view: PlayerView): FakeGameRooms {
   const rooms = new FakeGameRooms();
@@ -33,6 +34,10 @@ function mapActionNames(): ReadonlyArray<string | null> {
 
 function withOverflowAt(view: PlayerView, at: HexKey): PlayerView {
   return { ...view, own: { ...view.own, overflowingForages: [at] } };
+}
+
+function withFog(scout: ReadonlyArray<HexKey>, move: ReadonlyArray<HexKey> = []): PlayerView {
+  return withTileChoices(viewWithMoves([]), { units: { "0,0": { move, scout } } });
 }
 
 function withForagingRefused(view: PlayerView): PlayerView {
@@ -109,11 +114,45 @@ describe("the selected unit's buttons on the map", () => {
     openWithUnitSelected(
       withTileChoices(viewWithMoves([]), { units: { "0,0": { move: ["1,0"], scout: ["0,1"] } } }),
     );
-    expect(mapActionNames()).toEqual([FORAGE, HUNT]);
+    expect(mapActionNames()).toEqual([FORAGE, HUNT, SCOUT_SOUTH_EAST]);
     pressButton("Scout");
     expect(mapActionNames()).toEqual([]);
     pressButton("Cancel");
-    expect(mapActionNames()).toEqual([FORAGE, HUNT]);
+    expect(mapActionNames()).toEqual([FORAGE, HUNT, SCOUT_SOUTH_EAST]);
+  });
+
+  it("scouts with one click, which uncovers the tile the button is on", () => {
+    const rooms = openWithUnitSelected(withFog(["0,1", "-1,0"], ["1,0"]));
+    expect(mapActionNames()).toEqual([
+      FORAGE,
+      HUNT,
+      "Scout, west of Human in Forest",
+      SCOUT_SOUTH_EAST,
+    ]);
+    pressButton(SCOUT_SOUTH_EAST);
+    expect(rooms.room.sentMessages()).toEqual([
+      expect.objectContaining({ type: "start_scouting", unit: "0,0", at: "0,1" }),
+    ]);
+    expect(mapActionNames()).toEqual([]);
+    expect(screen.queryByRole("list", { name: "Tiles to choose" })).toBeNull();
+  });
+
+  it("does not scout with a click elsewhere on the tile or the second click of a double click", () => {
+    const rooms = openWithUnitSelected(withFog(["0,1"]));
+    fireEvent.click(screen.getByRole("button", { name: SCOUT_SOUTH_EAST }), { detail: 2 });
+    pressButton("Map hex 0,1");
+    expect(rooms.room.sentMessages()).toEqual([]);
+  });
+
+  it("says on each Scout button what scouting costs in Health when Food is missing", () => {
+    const view = withFog(["0,1"]);
+    const foodPrices = [{ action: { type: "scout" }, food: 0, health: 1, missingFood: 1 }] as const;
+    openWithUnitSelected({ ...view, own: { ...view.own, foodPrices } });
+    expect(mapActionNames()).toEqual([
+      FORAGE,
+      HUNT,
+      "Scout, -1 Health, south-east of Human in Forest",
+    ]);
   });
 
   it("asks what to choose on a Plenty tile before it forages", () => {

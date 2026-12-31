@@ -26,8 +26,10 @@ function moveUnlessMoving(
   pending: ReadonlyArray<PendingAction>,
   unit: HexKey | null,
 ): TileChoice | null {
-  const isMoving = pending.some(({ intent }) => intent.type === "move");
-  return isMoving ? null : moveChoiceOf(view, unit);
+  const isLeaving = pending.some(
+    ({ intent }) => intent.type === "move" || intent.type === "start_scouting",
+  );
+  return isLeaving ? null : moveChoiceOf(view, unit);
 }
 
 type Steps = Pick<GameChoices, "send"> & {
