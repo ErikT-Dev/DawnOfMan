@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { sampleView } from "../hosts/testing/sampleView";
 import type { ActionCheck } from "../shared/ActionCheck";
@@ -55,6 +55,17 @@ describe("greyed out buttons on the game screen", () => {
     expect(screen.queryByRole("tooltip")).toBeNull();
     fireEvent.focus(screen.getByRole("button", { name: "Hunt on this hex" }));
     expect(screen.getByRole("tooltip").textContent).toBe("This unit is tapped.");
+  });
+
+  it("keeps the reason hidden when the panel still scrolls as the mouse leaves the button", () => {
+    openWithView(withUnitActions([{ action: "forage", check: TAPPED }]));
+    const forage = screen.getByRole("button", { name: "Forage the land" });
+    fireEvent.mouseEnter(forage);
+    act(() => {
+      forage.dispatchEvent(new MouseEvent("mouseout", { bubbles: true }));
+      window.dispatchEvent(new Event("scroll"));
+    });
+    expect(screen.queryByRole("tooltip")).toBeNull();
   });
 
   it("shows no reason on a button that can be used", () => {

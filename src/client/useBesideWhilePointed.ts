@@ -20,7 +20,9 @@ export function useBesideWhilePointed(): BesideWhilePointed {
       return undefined;
     }
     function follow(): void {
-      setBeside(button.current?.getBoundingClientRect() ?? null);
+      setBeside((current) =>
+        current === null ? null : (button.current?.getBoundingClientRect() ?? null),
+      );
     }
     window.addEventListener("scroll", follow, true);
     window.addEventListener("resize", follow);
