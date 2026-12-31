@@ -563,21 +563,24 @@ Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 
     no Move label and is at least 24 px; it passes at all three sizes. `mapActions`, `eventSpots`, `tileNames` and `clickTargets` pass at 1280x720.
     `check-time` 3.94 of 5 minutes, `game-screen-code` 444 of 600 KB, `initial-download` 171 of 200 KB.
   - **For 13.2:** `EventExplanation.tsx` is the explanation box, with its heading in the colour of the event it is given; `explanationSideOf.ts` decides where it opens. Its parent needs a `z-index` while it is shown, or the labels lie over it (`InhospitableMark.module.css`). `coveredLabels.ts` finds labels that cover each other, for `eventHints.spec.ts`.
-- [ ] **13.2 "Move (free)", "Forage +1", "Hunt +1"** (large). Point 7. A painted label for each event colour (`art/`, beside `label-action.webp`), the explanation box, the longer labels at every zoom. `eventSpots.spec.ts`.
+- [x] **13.2 "Move (free)", "Forage +1", "Hunt +1"** (large). Point 7. A painted label for each event colour (`art/`, beside `label-action.webp`), the explanation box, the longer labels at every zoom. `eventSpots.spec.ts`.
+  - **Ticked (2027-01-01):** the `npm run check` job is green on GitHub (run 53052360428). See F1 and F2 under Finish for the browser tests.
   - **Built and committed (2027-01-01), not ticked off: the full check is red** on one test that is not about this item (port 2049, under Waiting for the owner). When that test passes, run `npm run check` and tick this off.
     In that check every step before the tests passed, and 858 of 859 engine tests. Run by themselves after it: all 1358 other tests and `npm run size` pass. The coverage threshold was not reached by a run; `src/rules/` is unchanged.
   - **What it does:** free moves say "Move (free)", and the unit's buttons on a Plenty tile "Forage +1" and "Hunt +1", each in the event's colour and with its explanation (`GameScreenEventHints.test.tsx`, Q241). A second test in `eventHints.spec.ts` measures at every zoom that they cover neither each other nor a red mark.
     `eventHints`, `mapActions`, `chooseOnMap`, `scoutOnMap` and `clickTargets` pass at all three sizes; `eventSpots`, `tileNames`, `actOnMap`, `unitActions`, `turnFlow`, `greyedOutButtons` and `firstPath` at 1280x720 only. `game-screen-code` 446 of 600 KB, `initial-download` 171 of 200 KB. The failed check stopped after 2.6 minutes, so there is no new `check-time`.
   - **Tests changed:** `chooseOnMap.spec.ts` expected "Move" on a tile that its own Easy going card makes free, and now expects "Move (free)". `clickTargets.spec.ts` failed on some random maps since 13.1, when a red mark was there too; it now looks for the event spot only.
   - **For later items:** `MapLabel.tsx` is the one part for labels on the map, with an optional explanation (`EventHint.ts`); `useExplanation.ts` shows and hides an explanation. In tests a red mark's name begins "Inhospitable:", the event spot's "Inhospitable" without the colon.
-- [ ] **15.1 The upkeep button and the stripes** (large). Point 8; UI2.6. `TrackMeters.tsx`, `trackMetersOf.ts`, `trackBoxesOf.ts` (loses 2 boxes), own and other boards, longest total on the button at the 3 sizes. The stripes also need words for a screen reader. No stripes: Q213.16.
+- [x] **15.1 The upkeep button and the stripes** (large). Point 8; UI2.6. `TrackMeters.tsx`, `trackMetersOf.ts`, `trackBoxesOf.ts` (loses 2 boxes), own and other boards, longest total on the button at the 3 sizes. The stripes also need words for a screen reader. No stripes: Q213.16.
+  - **Ticked (2027-01-01):** the `npm run check` job is green on GitHub (run 53052360428). See F1 and F2 under Finish for the browser tests.
   - **Built and committed (2027-01-01), not ticked off: built; full check waits for port 2049** (under Waiting for the owner), the only test that fails. When it passes, run `npm run check` and tick this off.
     In that check every step before the tests passed, and 858 of 859 engine tests. Run by themselves after it: all 1366 other tests and `npm run size` pass. The coverage threshold was not reached by a run; `src/rules/` is unchanged.
   - **What it does:** "Upkeep (level X)" with the total stands under the Health bar in place of the 2 boxes, on every tribe's board, and the bars have the stripes, the loss and the warning (`GameScreenUpkeep.test.tsx`, Q242). The new `upkeep.spec.ts` measures bars and button with the longest total;
     it passes at all three sizes, as do `statsPanel` and `tribeBoards`. `clickTargets`, `endOfMatch`, `closeVoteAndLeaving`, `fullRoom`, `discoveryCards`, `tileNames`, `unitActions` and `greyedOutButtons` pass at 1280x720 only. `game-screen-code` 446 of 600 KB, `initial-download` 172 of 200 KB. The failed check stopped after 2.85 minutes, so there is no new `check-time`.
   - **Test changed:** `tribeBoards.spec.ts` lists every button on another tribe's board, which now begins with the upkeep button.
   - **For 15.2:** the button already opens `UpkeepWindow.tsx` (the game window "upkeep"), which knows the tribe shown and so far has only the first two sentences, for the own and for another tribe. The sum, the trail, the small line and the tables are still to come; `upkeepTotalText.ts` writes a total.
-- [ ] **15.2 The Upkeep window** (large). Point 8. The trail's costs come from `UPKEEP_COSTS.ts`, which is in `src/rules/`: the client cannot import it, so it moves to `src/shared/` like `FOOD_PER_UNIT.ts`. Below 0 and above 16; another tribe's texts.
+- [x] **15.2 The Upkeep window** (large). Point 8. The trail's costs come from `UPKEEP_COSTS.ts`, which is in `src/rules/`: the client cannot import it, so it moves to `src/shared/` like `FOOD_PER_UNIT.ts`. Below 0 and above 16; another tribe's texts.
+  - **Ticked (2027-01-01):** the `npm run check` job is green on GitHub (run 53052360428). See F1 and F2 under Finish for the browser tests.
   - **Built and committed (2027-01-01), not ticked off: built; full check waits for port 2049** (under Waiting for the owner), the only test that fails. When it passes, run `npm run check` and tick this off, with 13.2 and 15.1.
     In that check every step before the tests passed, and 858 of 859 engine tests. Run by themselves after it: all 1377 other tests and `npm run size` pass, and the coverage threshold is met (93.38% branches, without the tests in `tools/check`).
   - **What it does:** `UpkeepWindow.tsx` with the sum (`UpkeepSumLine.tsx`), the trail (`UpkeepTrail.tsx`), the small line and the 2 tables (`UpkeepTable.tsx`), for the own tribe and for another. How much each part counts for is now one list, `src/shared/UPKEEP_PER_PART.ts`, which the rules and the window both use;
@@ -594,6 +597,28 @@ Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 
 Weekly usage at the start: 53 % (shown in a 2x week)
 
 For the finisher, besides `phase-helpers.md`: tick off the 10 points of the note here, put every sketched part beside its approved picture, and play one match saved by the live version (9) on the branch's code.
+
+**Stopped (2027-01-01), at the owner's word, in the finisher's run.**
+
+Done so far:
+- Item 17: nothing to publish.
+- Locally: every step of `npm run check` before the tests, 858 engine tests (all but the port test) with the coverage threshold met (93.38% branches), 1377 other tests, `npm run size` (initial download 174 of 200 KB, game screen code 449 of 600 KB) and `npm run harness:phase-end` pass.
+- GitHub run 53052360428 (on the commit of item 17): `check` green, both 2560x1440 browser jobs green, the other 4 browser jobs red (F1, F2).
+- Screenshots: all of 1280x720 made again (98 browser tests pass) and committed. 1920x1080 only in part and 2560x1440 not at all; those are not committed.
+- Sketches beside the screenshots at 1280x720: points 5, 6, 7, 8 and 10 match their approved pictures, apart from what Q233.2, Q241, Q242 and Q243 record. At that size "Hunt +1" stands under "Forage +1", over the unit (Q241.1).
+- No spec file or scenario says "tech". The only movement added in the client's styles and scripts (the list's entries sliding aside) is off with `prefers-reduced-motion`.
+
+Next:
+- A fixer for F1 and F2.
+- The 1920x1080 and 2560x1440 screenshots, and point 3's picture beside `3-map-buttons/approved.png` at 1920x1080.
+- One match saved by the live version (9) played on this branch: not run. Plan and draft specs: a worktree of `origin/master` with `node_modules` as a junction (remove the junction first), a match made there, then the branch's `wrangler dev --persist-to` that worktree's `.wrangler/state`.
+- Tick off the note's 10 points, and `docs/enforcement.md` (not looked at).
+- Owed on this computer: the full local `npm run check` and its time (`check-time`, limit 5 minutes), once port 2049 is free.
+
+**Findings**
+
+- **F1** (GitHub only, 1280x720 and 1920x1080): `e2e/mapActions.spec.ts`, both tests (lines 69 and 127): "Forage: Human in Wetlands covers Move: Wetlands with tubers" at some zoom (line 62). Passes on this computer at 1280x720, and both 2560x1440 jobs pass.
+- **F2** (GitHub only, 1280x720 and 1920x1080): `e2e/eventHints.spec.ts` line 129, "nor the red mark of the tile at the left": "Forage +1: Human in Forest covers Inhospitable: Leader in Tundra" (line 122). Passes on this computer at 1280x720.
 
 #### Helper log
 
