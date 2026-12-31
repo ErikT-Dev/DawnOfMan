@@ -6,6 +6,7 @@ import { checkScreen } from "./checkScreen";
 import { endTurn } from "./endTurn";
 import { inTurnOrder } from "./inTurnOrder";
 import { latestViewIn } from "./latestViewIn";
+import { loseFirstUnit } from "./loseFirstUnit";
 import { playerOn } from "./playerOn";
 import { secondWindow } from "./secondWindow";
 import { selectByKeyboard } from "./selectByKeyboard";
@@ -16,6 +17,7 @@ import { tabTo } from "./tabTo";
 import { test } from "./test";
 import { tilesToChoose } from "./tilesToChoose";
 import { tribeList } from "./tribeList";
+import { unitToLoseOn } from "./unitToLoseOn";
 import type { WatchedPlayer } from "./WatchedPlayer";
 import { WorkerTraffic } from "./WorkerTraffic";
 
@@ -210,6 +212,13 @@ test("a turn begins with a unit, leaves an open chat alone, and can be played wi
   await test.step("the turn ends by keyboard", async () => {
     await tabTo(window, window.getByRole("button", { name: "End turn" }));
     await window.keyboard.press("Enter");
+    const yourTurn = other.page.getByText("Your turn", { exact: true });
+    await expect
+      .poll(async () => (await unitToLoseOn(window).isVisible()) || (await yourTurn.isVisible()))
+      .toBe(true);
+    if (await unitToLoseOn(window).isVisible()) {
+      await loseFirstUnit(window);
+    }
     await expectTurnToBeginWithAUnit(other);
     await expect(tribeList(window).getByRole("button", { pressed: true })).toHaveCount(0);
   });
