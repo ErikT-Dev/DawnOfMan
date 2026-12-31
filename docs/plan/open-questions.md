@@ -7193,3 +7193,13 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   3. **Double clicks and held keys.** The panel used to close after each action. Now it stays or shows the next unit, so a double click on "Forage the land" would have foraged with two units. The second click of a double click takes no action in the panel, and a key held down presses no action button again. On the map the second click no longer selects or takes the selection away, so a double click on a tile to move to leaves the unit selected. Option: only the buttons on the map (Q213.9).
   4. **Choices made in the panel** (what to give up, Plenty's choice, resources of a trade) go back to their start after an accepted action, as they did when the panel closed. After a refused action they stay. Option: they stay until changed.
 - **Where:** `src/client/tileSelectionAfter.ts`, `nextUnitInLine.ts`, `useSelectedHex.ts`, `hexClicksOf.ts`, `UnitActions.tsx`, `ActionButton.tsx`, `useStateUntilNextVersion.ts`.
+
+## Q237. How a turn begins with a unit (phase 19, item 11.2)
+
+- **From:** the builder of item 11.2 (2026-12-31).
+- **Questions and solutions.** All easy to undo.
+  1. **Find.** UI2.10 said that a match opens with Find, and UI2.7 that a turn begins with a selected unit. The unit's panel takes the place of Find, also of a Find opened over a tile, as a click in the list does; only an open chat stays. So the first player of a match sees the panel at once. "Find" brings it back. Option: an open Find stays too.
+  2. **A choice in the morning.** While the game asks for it, nothing is selected; the first unit is selected after it. What the player selects themselves meanwhile stays. Option: the first unit all the same.
+  3. **What was selected before the turn.** A tile the player looked at during another player's turn gives way to the first unit. Option: it stays.
+  4. **The keyboard.** When the game selects a unit, the keyboard focus stays where it is, on a button too. Only when it was on something that is gone, and no window is open, does it go to the first glowing tile. Option: always the first glowing tile, as after a selection by the player.
+- **Where:** `src/client/tileSelectionAfter.ts`, `firstUnitOfTurn.ts`, `useSelectedHex.ts`, `useListedTile.ts`, `usePlaceUnderTribes.ts`, `shouldFocusTiles.ts`; UI2.7 and UI2.10 in `harness/spec/screens.md`.

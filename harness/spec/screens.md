@@ -290,8 +290,8 @@ disagree, this file wins.
     sees it (V2.4).
   - **A turn goes through the units by itself.** When the player's turn begins, the first untapped
     unit in the list that can still do something is selected, or the first untapped one when none
-    can; when all are tapped, nothing is. The same happens when the player opens the page during
-    their turn. A unit can do something while an action of its own, such as moving, foraging,
+    can; when all are tapped, nothing is. A choice the game asks for as the turn begins (TB1.2) is
+    answered first. The same happens when the player opens the page during their turn. A unit can do something while an action of its own, such as moving, foraging,
     trading or exhausting a hex, is possible now.
     - The selection stays after every action that leaves the selected unit able to do something, and
       goes with the unit when it moves. When the unit is tapped, lost or can do nothing more, the
@@ -330,8 +330,9 @@ disagree, this file wins.
   settings, the vote to close the match (SV1) and leaving the match (SV4). The place under the
   tribes panel shows one of three things at a time: "Find on the map", the room chat, or the
   selected hex panel (UI2.5).
-  - A match opens with Find. Clicking a tile shows its panel, and opening the chat shows the chat. A
-    unit the game selects by itself does not take the place of an open chat (UI2.7). Closing the
+  - A match opens with Find, unless the player's turn begins at once (UI2.7). Clicking a tile shows
+    its panel, and opening the chat shows the chat. A unit the game selects by itself takes the
+    place of Find, but not of an open chat (UI2.7). Closing the
     chat brings back what was there; with no tile selected Find comes back, unless the player closed
     it. The browser remembers that, also for later matches. A half-written message is kept.
   - What is not shown has its button there: "Find", which shows when a search is on, and "Chat",
