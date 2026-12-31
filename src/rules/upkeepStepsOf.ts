@@ -1,6 +1,6 @@
 import type { EndOfTurnStep } from "./EndOfTurnStep";
 import type { Tribe } from "./Tribe";
-import { UPKEEP_COSTS } from "./UPKEEP_COSTS";
+import { UPKEEP_COSTS } from "../shared/UPKEEP_COSTS";
 import { upkeepLevelOf } from "./upkeepLevelOf";
 
 export function upkeepStepsOf(tribe: Tribe): ReadonlyArray<EndOfTurnStep> {

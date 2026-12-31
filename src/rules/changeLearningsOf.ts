@@ -4,11 +4,11 @@ import type { LastingLearning } from "../shared/LastingLearning";
 import type { LearningSource } from "../shared/LearningSource";
 import type { Tradition } from "../shared/Tradition";
 import { TRADITIONS } from "../shared/TRADITIONS";
+import { UPKEEP_PER_PART } from "../shared/UPKEEP_PER_PART";
 import type { NamedTechEffect } from "./NamedTechEffect";
 import type { TechEffect } from "./TechEffect";
 import { TRADITION_EFFECTS } from "./TRADITION_EFFECTS";
 import type { Tribe } from "./Tribe";
-import { UPKEEP_PER_DOMESTICATION } from "./UPKEEP_PER_DOMESTICATION";
 
 type ChangingTribe = Pick<
   Tribe,
@@ -65,8 +65,8 @@ function traditionEffectsOf(
 }
 
 function traditionUpkeepOf(tradition: Tradition, times: number): number {
-  const extra = tradition === "Trade range" ? times * TRADITION_EFFECTS.tradeRangeUpkeep : 0;
-  return times * TRADITION_EFFECTS.upkeepPerAdoption + extra;
+  const extra = tradition === "Trade range" ? times * UPKEEP_PER_PART["the tradition Trade range"] : 0;
+  return times * UPKEEP_PER_PART.traditions + extra;
 }
 
 function traditionChangesOf(tribe: ChangingTribe): ReadonlyArray<Change> {
@@ -86,10 +86,10 @@ function upkeepChangesOf(tribe: ChangingTribe): ReadonlyArray<Change> {
   return [
     ...(tribe.age > 0 ? [change("upkeep_level", -tribe.age, { kind: "age", age: tribe.age })] : []),
     ...tribe.domesticated.map(({ kind: domestication }) =>
-      change("upkeep_level", -UPKEEP_PER_DOMESTICATION, { kind: "domestication", domestication }),
+      change("upkeep_level", UPKEEP_PER_PART.domestications, { kind: "domestication", domestication }),
     ),
     ...tribe.spiritGuidance.map((guidance) =>
-      change("upkeep_level", -TRADITION_EFFECTS.upkeepPerSpiritGuidance, {
+      change("upkeep_level", UPKEEP_PER_PART["spirit guidances"], {
         kind: "spirit_guidance",
         guidance,
       }),

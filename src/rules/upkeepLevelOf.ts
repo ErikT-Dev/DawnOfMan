@@ -1,6 +1,6 @@
 import type { TechEffect } from "./TechEffect";
 import { techEffectsOf } from "./techEffectsOf";
-import { UPKEEP_LEVEL_BOUNDS } from "./UPKEEP_LEVEL_BOUNDS";
+import { UPKEEP_LEVEL_BOUNDS } from "../shared/UPKEEP_LEVEL_BOUNDS";
 import { upkeepPartsOf } from "./upkeepPartsOf";
 import { upkeepPartsSumOf } from "./upkeepPartsSumOf";
 

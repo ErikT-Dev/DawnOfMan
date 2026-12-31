@@ -9,7 +9,7 @@ import { isEventSpotHex } from "../../src/rules/isEventSpotHex.ts";
 import { seatTribeOf } from "../../src/rules/seatTribeOf.ts";
 import type { Tribe } from "../../src/rules/Tribe.ts";
 import { tribeViewOf } from "../../src/rules/tribeViewOf.ts";
-import { UPKEEP_LEVEL_BOUNDS } from "../../src/rules/UPKEEP_LEVEL_BOUNDS.ts";
+import { UPKEEP_LEVEL_BOUNDS } from "../../src/shared/UPKEEP_LEVEL_BOUNDS.ts";
 import type { EndOfTurnLoss } from "../../src/shared/EndOfTurnLoss.ts";
 import type { InvariantFinding } from "./InvariantFinding.ts";
 

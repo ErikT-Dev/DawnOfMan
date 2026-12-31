@@ -6,7 +6,7 @@ import { resourceLimitOf } from "../../src/rules/resourceLimitOf.ts";
 import type { GameState } from "../../src/rules/GameState.ts";
 import { resourcesHeldCount } from "../../src/rules/resourcesHeldCount.ts";
 import type { Tribe } from "../../src/rules/Tribe.ts";
-import { UPKEEP_LEVEL_BOUNDS } from "../../src/rules/UPKEEP_LEVEL_BOUNDS.ts";
+import { UPKEEP_LEVEL_BOUNDS } from "../../src/shared/UPKEEP_LEVEL_BOUNDS.ts";
 import { upkeepLevelOf } from "../../src/rules/upkeepLevelOf.ts";
 import type { InvariantFinding } from "./InvariantFinding.ts";
 
