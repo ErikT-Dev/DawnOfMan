@@ -72,6 +72,17 @@ describe("the stats panel", () => {
     expect(within(other).queryByRole("region", { name: "Learnings" })).toBeNull();
   });
 
+  it("names the tribe's colour in the heading of its board", () => {
+    const rooms = new FakeGameRooms();
+    openGameScreen(rooms);
+    deliverView(rooms, sampleView(1));
+    const own = screen.getByRole("region", { name: "Your board" });
+    expect(within(own).getByRole("heading", { name: "Your board, blue" })).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Bob's board" }));
+    const other = screen.getByRole("region", { name: "Bob's board" });
+    expect(within(other).getByRole("heading", { name: "Bob's board, red" })).toBeDefined();
+  });
+
   it("leaves the Learnings out until the tribe has learned something for good", () => {
     const rooms = new FakeGameRooms();
     openGameScreen(rooms);

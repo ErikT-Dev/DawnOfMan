@@ -4,7 +4,7 @@ import type { PlayerView } from "../shared/PlayerView";
 import type { Seat } from "../shared/Seat";
 import { AbilityControls } from "./AbilityControls";
 import { BoardActions } from "./BoardActions";
-import styles from "./GameScreen.module.css";
+import { BoardHeading } from "./BoardHeading";
 import { isStillPlaying } from "./isStillPlaying";
 import { LearningsList } from "./LearningsList";
 import { playerName } from "./playerName";
@@ -45,16 +45,11 @@ export function TribeBoard(props: Props): ReactElement | null {
   const canActOnBoard = isOwnBoard && isStillPlaying(view);
   return (
     <section className={stats["board"]} aria-labelledby={headingId}>
-      <h3 id={headingId} className={styles["panelTitle"]}>
-        {isOwnBoard ? (
-          "Your board"
-        ) : (
-          <>
-            <span className={styles["username"]}>{playerName(players, seat)}</span>
-            {"'s board"}
-          </>
-        )}
-      </h3>
+      <BoardHeading
+        nameId={headingId}
+        seat={seat}
+        username={isOwnBoard ? null : playerName(players, seat)}
+      />
       <TrackBoxes label="Points" boxes={pointBoxesOf(tribe, view.winners !== null)} />
       <TrackMeters meters={trackMetersOf(tribe)} />
       <ResourceRow tribe={tribe} />

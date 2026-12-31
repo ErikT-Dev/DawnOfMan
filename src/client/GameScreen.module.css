@@ -271,6 +271,14 @@
   color: var(--colour-heading);
 }
 
+.boardTitle {
+  composes: panelTitle;
+
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+
 .panel {
   composes: slab from "./Slate.module.css";
 
@@ -420,6 +428,13 @@
   height: 12px;
   border-radius: 4px;
   clip-path: var(--rough-swatch);
+}
+
+.largeSwatch {
+  composes: swatch;
+
+  width: 17px;
+  height: 17px;
 }
 
 .boardStats {
