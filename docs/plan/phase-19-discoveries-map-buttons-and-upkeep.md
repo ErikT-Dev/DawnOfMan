@@ -620,6 +620,8 @@ Next:
 - **F1** (GitHub only, 1280x720 and 1920x1080): `e2e/mapActions.spec.ts`, both tests (lines 69 and 127): "Forage: Human in Wetlands covers Move: Wetlands with tubers" at some zoom (line 62). Passes on this computer at 1280x720, and both 2560x1440 jobs pass.
 - **F2** (GitHub only, 1280x720 and 1920x1080): `e2e/eventHints.spec.ts` line 129, "nor the red mark of the tile at the left": "Forage +1: Human in Forest covers Inhospitable: Leader in Tundra" (line 122). Passes on this computer at 1280x720.
 
+The drafts for the match saved by version 9 (`v9-specs`, never run) and the failure traces of run 53052360428 (`gh-art`) are kept in `node_modules/.cache/phase-19-drafts/`, only on this computer.
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
@@ -656,6 +658,7 @@ Next:
 | Builder 13.2 | 22.0 | 170 k | 39 | blocked: built; the full check waits for port 2049 |
 | Builder 15.1 | 24.0 | 195 k | 39 | built; the full check waits for port 2049 |
 | Builder 15.2 | 25.6 | 220 k | 43 | built; the full check waits for port 2049 |
+| Builder 17 and finisher | not noted | not noted | not noted | stopped by the owner: 17 done; findings F1 and F2; the rest under Finish |
 
 ## Report
 
