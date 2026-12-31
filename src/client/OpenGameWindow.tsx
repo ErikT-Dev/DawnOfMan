@@ -2,6 +2,7 @@ import type { ReactElement, ReactNode } from "react";
 import type { GameIntent } from "../shared/GameIntent";
 import type { PlayerView } from "../shared/PlayerView";
 import type { RoomView } from "../shared/RoomView";
+import type { Seat } from "../shared/Seat";
 import { DiscoveriesWindow } from "./DiscoveriesWindow";
 import { EventsWindow } from "./EventsWindow";
 import { GameMenu } from "./GameMenu";
@@ -13,11 +14,14 @@ import { MatchMenuItems } from "./MatchMenuItems";
 import { MatchRecordWindow } from "./MatchRecordWindow";
 import type { TileAction } from "./TileAction";
 import { TraditionsWindow } from "./TraditionsWindow";
+import { UpkeepWindow } from "./UpkeepWindow";
 import { whyNoCloseVote } from "./whyNoCloseVote";
 
 type Props = {
   readonly view: PlayerView;
   readonly window: GameWindow | null;
+  readonly players: ReadonlyArray<string>;
+  readonly shownSeat: Seat;
   readonly isGuest: boolean;
   readonly room: RoomView;
   readonly steps: GameRoomSteps;
@@ -30,16 +34,12 @@ type Props = {
 };
 
 export function OpenGameWindow(props: Props): ReactElement | null {
-  const { view, window, isGuest, room, steps, onSend, onOpen, onClose, children } = props;
+  const { view, window, isGuest, room, steps, onOpen, onClose, children } = props;
   switch (window) {
     case null:
       return null;
     case "discoveries":
-      return (
-        <DiscoveriesWindow view={view} onSend={onSend} onClose={onClose}>
-          {children}
-        </DiscoveriesWindow>
-      );
+      return <DiscoveriesWindow {...props} />;
     case "traditions":
       return <TraditionsWindow {...props}>{children}</TraditionsWindow>;
     case "menu":
@@ -70,6 +70,8 @@ export function OpenGameWindow(props: Props): ReactElement | null {
     case "Easy going":
     case "Plenty":
       return <EventsWindow {...props} opened={window} />;
+    case "upkeep":
+      return <UpkeepWindow {...props} />;
     case "leave_match":
       return (
         <LeaveMatchQuestion

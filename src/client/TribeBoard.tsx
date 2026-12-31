@@ -23,6 +23,7 @@ import { trackLinesOf } from "./trackLinesOf";
 import { TrackMeters } from "./TrackMeters";
 import { trackMetersOf } from "./trackMetersOf";
 import { TribePieces } from "./TribePieces";
+import { UpkeepButton } from "./UpkeepButton";
 
 type Props = {
   readonly view: PlayerView;
@@ -32,6 +33,7 @@ type Props = {
   readonly tileBonusChoice: TileBonusChoice;
   readonly onSend: (intent: GameIntent) => void;
   readonly onChooseTile: (action: TileAction | null) => void;
+  readonly onOpenUpkeep: () => void;
 };
 
 export function TribeBoard(props: Props): ReactElement | null {
@@ -51,7 +53,8 @@ export function TribeBoard(props: Props): ReactElement | null {
         username={isOwnBoard ? null : playerName(players, seat)}
       />
       <TrackBoxes label="Points" boxes={pointBoxesOf(tribe, view.winners !== null)} />
-      <TrackMeters meters={trackMetersOf(tribe)} />
+      <TrackMeters meters={trackMetersOf(tribe, isOwnBoard)} />
+      <UpkeepButton tribe={tribe} onOpen={props.onOpenUpkeep} />
       <ResourceRow tribe={tribe} />
       <TrackBoxes label="Tracks" boxes={trackBoxesOf(tribe)} />
       <TribePieces view={view} tribe={tribe} tileList={tileList} />

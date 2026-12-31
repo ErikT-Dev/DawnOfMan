@@ -69,7 +69,7 @@ export function GameBoard(props: Props): ReactElement {
     <OpenCloseVote room={room} clockOffsetMs={state.clockOffsetMs} steps={steps} />
   ) : null;
   const shared = { view, players, clockOffsetMs: state.clockOffsetMs };
-  const acts = { onSend: choices.send, onChooseTile: choices.chooseTileFor };
+  const boardSteps = { shownSeat, onSend: choices.send, onChooseTile: choices.chooseTileFor };
   const windows = { openWindow, onToggleWindow: toggleWindow };
   return (
     <section className={styles["screen"]} aria-label="Game">
@@ -89,20 +89,19 @@ export function GameBoard(props: Props): ReactElement {
         />
         <GameSidePanel
           {...props}
-          shownSeat={shownSeat}
           isWindowOpen={openWindow !== null}
           messages={messages}
           vote={vote}
           tileList={choices.tileList}
           tileBonusChoice={tileBonusChoice}
-          {...acts}
+          {...boardSteps}
           onOpenWindow={toggleWindow}
         />
         <BottomBar {...shared} {...windows} choices={choices} store={store} state={state} />
         <OpenGameWindow
           {...props}
           window={openWindow}
-          {...acts}
+          {...boardSteps}
           onOpen={toggleWindow}
           onClose={closeWindow}
         >

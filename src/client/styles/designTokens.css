@@ -61,6 +61,7 @@
   --colour-tile-closed: #4a4038;
   --colour-chosen-line: #6a4d1b;
   --colour-gain: #b9e08a;
+  --colour-loss: #e8ab9c;
   --colour-step-now: #4a3716;
   --colour-paper: #f3e8cf;
   --colour-paper-rule: #c9b48c;
@@ -83,6 +84,9 @@
   --colour-meter-track: #3a2f23;
   --colour-meter-food: #d9a441;
   --colour-meter-health: #e2702f;
+  --colour-meter-lost: #b0604f;
+  --colour-meter-lost-dark: #98503f;
+  --colour-meter-gap: #2a1b10;
   --colour-player-blue: #4f86c6;
   --colour-player-red: #d0533f;
   --colour-player-purple: #9a6bc9;

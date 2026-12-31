@@ -1,0 +1,25 @@
+.button {
+  composes: plain from "./Buttons.module.css";
+
+  --button-edge-width: var(--button-edge-width-small);
+
+  display: flex;
+  gap: var(--space-small);
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 2px;
+  padding: 5px 12px;
+}
+
+.level {
+  font-size: var(--font-size-detail);
+  white-space: nowrap;
+}
+
+.total {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+  text-align: right;
+}

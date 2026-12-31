@@ -77,6 +77,9 @@ export function GameSidePanel(props: Props): ReactElement {
         tileBonusChoice={props.tileBonusChoice}
         onSend={onSend}
         onChooseTile={onChooseTile}
+        onOpenUpkeep={() => {
+          onOpenWindow("upkeep");
+        }}
       />
       {view.winners === null ? messages : null}
     </aside>

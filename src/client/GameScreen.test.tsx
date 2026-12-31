@@ -57,7 +57,7 @@ describe("GameScreen", () => {
     ).toEqual([
       "Victory points0 (+0)Age0",
       "Food4 of 6Health7 of 8",
-      "Action2 of 2Influence1 of 1Strength0Strength in effect0Upkeep level0Experience1Craft2",
+      "Action2 of 2Influence1 of 1Strength0Strength in effect0Experience1Craft2",
       "Exhaustion counters3 in supplyHolding places0 of 3 used",
     ]);
     expect(within(board).getByRole("heading", { name: "Resources 4 of 6" })).toBeDefined();
@@ -84,7 +84,6 @@ describe("GameScreen", () => {
     openGameScreen(rooms);
     const bob = sampleTribe(2, ["1,0"], {
       upkeepLevel: 7,
-      upkeepCost: { Food: 3, Culture: 0, Opportunity: 0 },
       markedBoxes: [1, 5],
       cards: [{ card: 7, discovered: ["Different Sounds"], mastered: [], chosen: {} }],
       unlocked: ["village"],
@@ -98,7 +97,7 @@ describe("GameScreen", () => {
     );
     const board = screen.getByRole("region", { name: "Bob's board" });
     const tracks = within(board).getByLabelText("Tracks").textContent;
-    expect(tracks).toContain("Upkeep level7Upkeep cost3 Food");
+    expect(within(board).getByRole("button", { name: "Upkeep (level 7) 2 Food" })).toBeDefined();
     expect(tracks).not.toContain("Marked boxes");
     expect(within(board).getByLabelText("Supplies and gains").textContent).toContain(
       "Home terrainMeadowsUnlockedvillage",
