@@ -2,6 +2,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { viewFor } from "../src/rules/viewFor";
 import { changeMatchOn } from "./changeMatchOn";
 import { checkAccountScreen } from "./checkAccountScreen";
+import { clearSelection } from "./clearSelection";
 import { differingPixels } from "./differingPixels";
 import { islandWithBonuses } from "./islandWithBonuses";
 import { partsWiderThanTheirPlace } from "./partsWiderThanTheirPlace";
@@ -72,6 +73,7 @@ test("Find, the chat and the selected tile share the place under the tribes", as
   await startMatchOfTwo(browser, page, baseURL);
   const state = islandWithBonuses();
   await showMadeUpView(page, viewFor(state, state.turn, 0));
+  await clearSelection(page);
   const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
   const dark = await steadyMapPicture(page, [leftColumn(page)]);
 
@@ -136,6 +138,7 @@ test("Find, the chat and the selected tile share the place under the tribes", as
   });
   await test.step("four tribes scroll and leave the place its height", async () => {
     await changeMatchOn(page, (view) => withFourTribes(view, []), {});
+    await clearSelection(page);
     await expectWithinTheColumn(page, findPanel(page));
     await checkAccountScreen(page, testInfo, "find-with-four-tribes");
     await page.getByRole("button", { name: "Chat", exact: true }).click();

@@ -12,6 +12,7 @@ import { playerOn } from "./playerOn";
 import { readRoomState } from "./readRoomState";
 import { secondWindow } from "./secondWindow";
 import { selectedTilePanel } from "./selectedTilePanel";
+import { selectInList } from "./selectInList";
 import { showMadeUpView } from "./showMadeUpView";
 import { showWholeFog } from "./showWholeFog";
 import { steadyMapPicture } from "./steadyMapPicture";
@@ -54,7 +55,7 @@ async function expectADrawingOfEachSelectedHex(page: Page): Promise<void> {
   const drawing = selectedTilePanel(page).locator("canvas");
   const drawings: string[] = [];
   for (const button of await tribeList(page).getByRole("button").all()) {
-    await button.click();
+    await selectInList(button);
     await expect.poll(async () => coloursIn(drawing)).toBeGreaterThan(COLOURS_OF_A_DRAWN_TILE);
     drawings.push(await drawing.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL()));
   }

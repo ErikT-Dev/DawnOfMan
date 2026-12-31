@@ -8,7 +8,7 @@ import { deliverView } from "./testing/deliverView";
 import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { openGameScreen } from "./testing/openGameScreen";
 import { pressButton } from "./testing/pressButton";
-import { pressInList } from "./testing/pressInList";
+import { selectInTribe } from "./testing/selectInTribe";
 import { withTileChoices } from "./testing/withTileChoices";
 
 const PAID_IN_HEALTH: ReadonlyArray<FoodPrice> = [
@@ -38,7 +38,7 @@ function openWithPrices(foodPrices: ReadonlyArray<FoodPrice>): void {
   const rooms = new FakeGameRooms();
   openGameScreen(rooms);
   deliverView(rooms, withTileChoices(priced, { units: { "0,0": { scout: ["-1,0"] } } }));
-  pressInList("Your tribe", "Human in Forest");
+  selectInTribe("Human in Forest");
 }
 
 function spiritGuidance4(): string | null {

@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactElement, type RefObject } from "react";
 import type { HexKey } from "../shared/HexKey";
 import type { PlayerView } from "../shared/PlayerView";
+import { shouldFocusTiles } from "./shouldFocusTiles";
 import { StatText } from "./icons/StatText";
 import { ignoreHeldKey } from "./ignoreHeldKey";
 import { isDiscoveredHex } from "./isDiscoveredHex";
@@ -22,7 +23,6 @@ type Props = {
 };
 
 const SMALLEST_RADIUS_WITH_TEXT = 40;
-const KEYBOARD_FOCUS = "button:focus-visible";
 
 function lookOf({ tone }: TileToChoose, isPicked: boolean, isMark: boolean): string {
   const look = isPicked ? "action" : "label";
@@ -33,15 +33,13 @@ function lookOf({ tone }: TileToChoose, isPicked: boolean, isMark: boolean): str
 
 export function TileChoiceButtons(props: Props): ReactElement {
   const { view, choice, choosing, placeOf, isKeyboardInUse, onFocusTile } = props;
-  const { picked, pick, take } = choosing;
+  const { isByGame, picked, pick, take } = choosing;
   const firstTile = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    const focused = document.activeElement;
-    const hasLostFocus = focused === document.body && isKeyboardInUse.current;
-    if (hasLostFocus || focused?.matches(KEYBOARD_FOCUS) === true) {
+    if (shouldFocusTiles({ isByGame, isKeyboardInUse: isKeyboardInUse.current })) {
       firstTile.current?.focus();
     }
-  }, [choice.id, isKeyboardInUse]);
+  }, [choice.id, isByGame, isKeyboardInUse]);
   return (
     <ul className={styles["tiles"]} aria-label="Tiles to choose">
       {choice.tiles.map((tile, index) => {

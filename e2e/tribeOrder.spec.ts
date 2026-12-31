@@ -50,6 +50,7 @@ test("the player orders their tribe by dragging and with the keyboard", async ({
   const last = atFirst.at(-1);
   expect(atFirst.length).toBeGreaterThan(1);
 
+  const lastPressed = await entries.last().getAttribute("aria-pressed");
   await dragWithoutLettingGo(page, entries.last(), entries.first());
   expect(sent()).toEqual([]);
   await page.mouse.up();
@@ -57,7 +58,8 @@ test("the player orders their tribe by dragging and with the keyboard", async ({
   await expect.poll(ids).toEqual(lastFirst);
   expect(sent()).toMatchObject([{ order: lastFirst }]);
   await expect(tribeList(page).locator("[data-waiting=true]")).toHaveCount(0);
-  await expect(tribeList(page).getByRole("button", { pressed: true })).toHaveCount(0);
+  expect(lastPressed).toBe("false");
+  await expect(entries.first()).toHaveAttribute("aria-pressed", "false");
 
   await page.reload();
   await expect(entries.first()).toBeVisible();

@@ -49,7 +49,7 @@ async function forageableUnit(player: Player): Promise<Forager | null> {
   const names = await ownUnitNames(player.page);
   for (const [place, name] of names.entries()) {
     const unit = { place, name };
-    await ownUnitOn(player.page, unit).click();
+    await selectInList(ownUnitOn(player.page, unit));
     await expect(player.page.getByLabel("Hex board")).toBeVisible();
     if (await isForageableByANewTribe(player.page)) {
       return { player, unit };
@@ -131,7 +131,7 @@ test("a player short of Food sees on each button what they would pay in Food and
 
   await test.step("with 1 Food, Health pays the rest", async () => {
     await showMadeUpView(page, viewOfThePlayerWithFood(1));
-    await ownUnits(page).first().click();
+    await selectInList(ownUnits(page).first());
     await expect(page.getByRole("button", { name: "Scout", exact: true })).toBeVisible();
     await forage.scrollIntoViewIfNeeded();
     await ability.scrollIntoViewIfNeeded();
@@ -147,7 +147,7 @@ test("a player short of Food sees on each button what they would pay in Food and
   });
   await test.step("without Food, scouting costs Health", async () => {
     await showMadeUpView(page, viewOfThePlayerWithFood(0));
-    await ownUnits(page).first().click();
+    await selectInList(ownUnits(page).first());
     await expect(page.getByRole("button", { name: "Scout: -1 Health", exact: true })).toBeVisible();
     await checkScreen(page, testInfo, "missing-food-scouting");
   });

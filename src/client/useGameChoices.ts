@@ -8,6 +8,7 @@ import { moveChoiceOf } from "./moveChoiceOf";
 import type { PendingAction } from "./PendingAction";
 import { tilesInViewOf } from "./tilesInViewOf";
 import type { TileAction } from "./TileAction";
+import type { TileChoice } from "./TileChoice";
 import type { TileCover } from "./TileCover";
 import type { TileStep } from "./TileStep";
 import { useEscapeKey } from "./useEscapeKey";
@@ -19,13 +20,22 @@ import { useTileAction } from "./useTileAction";
 import { useTileChoosing } from "./useTileChoosing";
 import { waitingTileChoiceOf } from "./waitingTileChoiceOf";
 
+function moveUnlessMoving(
+  view: PlayerView,
+  pending: ReadonlyArray<PendingAction>,
+  unit: HexKey | null,
+): TileChoice | null {
+  const isMoving = pending.some(({ intent }) => intent.type === "move");
+  return isMoving ? null : moveChoiceOf(view, unit);
+}
+
 export function useGameChoices(
   store: GameStore,
   view: PlayerView,
   pending: ReadonlyArray<PendingAction>,
   cover: TileCover,
 ): GameChoices {
-  const { selected, selectedUnit, openTile } = useSelectedHex(view, cover);
+  const { selected, selectedUnit, gamePick, openTile } = useSelectedHex(view, cover);
   const { scouting, scoutFrom } = useScouting(view, pending);
   const tileAction = useTileAction(view);
   const isChoosingForAction = tileAction.choice !== null;
@@ -44,9 +54,9 @@ export function useGameChoices(
       tileAction.start(step.action);
     }
   }
-  const isMoving = pending.some(({ intent }) => intent.type === "move");
-  const choice = scouting?.choice ?? asked ?? (isMoving ? null : moveChoiceOf(view, selectedUnit));
-  const tileChoosing = useTileChoosing(choice, takeStep);
+  const choice = scouting?.choice ?? asked ?? moveUnlessMoving(view, pending, selectedUnit);
+  const isByGame = gamePick !== null && scouting === null && asked === null;
+  const tileChoosing = useTileChoosing(choice, isByGame, takeStep);
   function chooseTileFor(action: TileAction | null): void {
     tileChoosing.letGo();
     tileAction.start(action);
@@ -56,7 +66,7 @@ export function useGameChoices(
     chooseTileFor(null);
     openTile(at);
   }
-  const listed = useListedTile(view, tilesInViewOf(scouting, asked));
+  const listed = useListedTile(view, tilesInViewOf(scouting, asked), gamePick);
   const isRepeatedClick = useRepeatedClick();
   const clicked = { view, isRepeatedClick, selected, scouting, isChoosingForAction, tileChoosing };
   const { chooseHex, selectListed } = hexClicksOf({ ...clicked, select, show: listed.show });

@@ -138,10 +138,10 @@ describe("the order of the player's tribe", () => {
     dragTo(CITY, 10, 15);
     release(CITY, 10, 15);
     expect(entry(CITY).getAttribute("aria-pressed")).toBe("false");
-    fireEvent.pointerDown(entry("Human in Forest"), { button: 0, clientX: 120, clientY: 15 });
+    fireEvent.pointerDown(entry("Human in Meadows"), { button: 0, clientX: 120, clientY: 15 });
     fireEvent.pointerMove(window, { clientX: 122, clientY: 15 });
-    release("Human in Forest", 122, 15);
-    expect(entry("Human in Forest").getAttribute("aria-pressed")).toBe("true");
+    release("Human in Meadows", 122, 15);
+    expect(entry("Human in Meadows").getAttribute("aria-pressed")).toBe("true");
     expect(sentOrders(rooms)).toHaveLength(1);
   });
 
@@ -155,7 +155,7 @@ describe("the order of the player's tribe", () => {
 
   it("keeps the selection when the order changes", () => {
     openTribe();
-    fireEvent.click(entry("Human in Forest"));
+    expect(entry("Human in Forest").getAttribute("aria-pressed")).toBe("true");
     dragTo(CITY, 10, 15);
     release(CITY, 10, 15);
     expect(entry("Human in Forest").getAttribute("aria-pressed")).toBe("true");

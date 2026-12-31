@@ -6,6 +6,7 @@ import type { PlayerView } from "../shared/PlayerView";
 import { deliverView } from "./testing/deliverView";
 import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { openGameScreen } from "./testing/openGameScreen";
+import { selectOnMap } from "./testing/selectOnMap";
 import { usableButtonNames } from "./testing/usableButtonNames";
 import { viewWithMoves } from "./testing/viewWithMoves";
 import { whyNotOf } from "./testing/whyNotOf";
@@ -49,7 +50,7 @@ describe("clicking tiles on the map", () => {
     const rooms = openWithView(viewWithMoves(["1,0"]));
     clickMapHex("0,1");
     expect(isMapHexSelected("0,1")).toBe(false);
-    clickMapHex("0,0");
+    selectOnMap("0,0");
     clickMapHex("0,1");
     expect(isMapHexSelected("0,0")).toBe(true);
     expect(rooms.room.sentMessages()).toEqual([]);
@@ -57,7 +58,7 @@ describe("clicking tiles on the map", () => {
 
   it("opens the panel of a tile the selected unit cannot move to", () => {
     const rooms = openWithView(viewWithMoves([]));
-    clickMapHex("0,0");
+    selectOnMap("0,0");
     clickMapHex("1,0");
     expect(screen.getByRole("region", { name: "Meadows with grains" })).toBeDefined();
     expect(rooms.room.sentMessages()).toEqual([]);

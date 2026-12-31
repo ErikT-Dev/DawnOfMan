@@ -1,8 +1,10 @@
 import type { PlayerView } from "../shared/PlayerView";
 import { canUnitActOn } from "./canUnitActOn";
+import { firstUnitOfTurn } from "./firstUnitOfTurn";
 import { nextUnitInLine } from "./nextUnitInLine";
 import type { TileSelection } from "./TileSelection";
 import { tileSelectionAt } from "./tileSelectionAt";
+import { tileSelectionPickedAt } from "./tileSelectionPickedAt";
 
 type SelectedUnit = Extract<TileSelection, { readonly kind: "unit" }>;
 
@@ -10,8 +12,30 @@ function isOwnTurn({ turn, seat, winners }: PlayerView): boolean {
   return turn === seat && winners === null;
 }
 
-function hasOwnTurnEnded(before: PlayerView, view: PlayerView): boolean {
-  return isOwnTurn(before) && !(isOwnTurn(view) && view.round === before.round);
+function isSameOwnTurn(before: PlayerView, view: PlayerView): boolean {
+  return isOwnTurn(before) && isOwnTurn(view) && view.round === before.round;
+}
+
+function selectionInTurnOf(
+  selection: TileSelection | null,
+  before: PlayerView | null,
+  view: PlayerView,
+): TileSelection | null {
+  if (before !== null && isSameOwnTurn(before, view)) {
+    return selection;
+  }
+  if (isOwnTurn(view)) {
+    return { kind: "first_unit" };
+  }
+  return before !== null && isOwnTurn(before) ? null : selection;
+}
+
+function firstSelectionOf(view: PlayerView): TileSelection | null {
+  if (view.waitingChoice !== null) {
+    return { kind: "first_unit" };
+  }
+  const first = firstUnitOfTurn(view);
+  return first === null ? null : tileSelectionPickedAt(view, first.at);
 }
 
 function unitSelectionAfter(selection: SelectedUnit, view: PlayerView): TileSelection | null {
@@ -30,26 +54,30 @@ function unitSelectionAfter(selection: SelectedUnit, view: PlayerView): TileSele
   }
   const next = nextUnitInLine(view, followed);
   if (next !== null) {
-    return tileSelectionAt(view, next.at);
+    return tileSelectionPickedAt(view, next.at);
   }
   return unit === undefined ? null : { ...followed, couldAct: false };
 }
 
 export function tileSelectionAfter(
-  selection: TileSelection | null,
-  before: PlayerView,
+  lastSelection: TileSelection | null,
+  before: PlayerView | null,
   view: PlayerView,
 ): TileSelection | null {
-  if (hasOwnTurnEnded(before, view)) {
-    return null;
-  }
+  const selection = selectionInTurnOf(lastSelection, before, view);
   const { scouting } = view.own;
   if (scouting !== null) {
     const scout = tileSelectionAt(view, scouting.unit);
     return scout.kind === "unit" ? { ...scout, couldAct: true } : scout;
   }
-  if (selection?.kind === "unit") {
-    return unitSelectionAfter(selection, view);
+  switch (selection?.kind) {
+    case "first_unit":
+      return firstSelectionOf(view);
+    case "unit":
+      return unitSelectionAfter(selection, view);
+    case "tile":
+      return tileSelectionAt(view, selection.at);
+    case undefined:
+      return null;
   }
-  return selection === null ? null : tileSelectionAt(view, selection.at);
 }

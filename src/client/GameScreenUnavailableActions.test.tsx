@@ -8,7 +8,7 @@ import { deliverView } from "./testing/deliverView";
 import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { openGameScreen } from "./testing/openGameScreen";
 import { pressButton } from "./testing/pressButton";
-import { pressInList } from "./testing/pressInList";
+import { selectInTribe } from "./testing/selectInTribe";
 import { usableButtonNames } from "./testing/usableButtonNames";
 import { whyNotOf } from "./testing/whyNotOf";
 import { withActionsRefused } from "./testing/withActionsRefused";
@@ -23,7 +23,7 @@ function openWithView(view: PlayerView): FakeGameRooms {
   const rooms = new FakeGameRooms();
   openGameScreen(rooms);
   deliverView(rooms, view);
-  pressInList("Your tribe", "Human in Forest");
+  selectInTribe("Human in Forest");
   return rooms;
 }
 

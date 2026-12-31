@@ -15,6 +15,8 @@ import { test } from "./test";
 import { tileBelow } from "./tileBelow";
 import { tilesToChoose } from "./tilesToChoose";
 import { ownUnits } from "./ownUnits";
+import { selectByKeyboard } from "./selectByKeyboard";
+import { selectInList } from "./selectInList";
 
 const DRAG_BY = { x: -40, y: 30 } as const;
 
@@ -53,7 +55,7 @@ test("a player chooses where a unit moves on the map, by mouse and by keyboard",
 
   await test.step("the tiles glow, and dragging the map from one moves no unit", async () => {
     await showMadeUpView(page, view);
-    await firstUnit(page).click();
+    await selectInList(firstUnit(page));
     await expect(tiles).toHaveCount(moves.length);
     await expect(sentence).toHaveText("Click a glowing tile to move your Human there.");
     await steadyMapPicture(page);
@@ -76,8 +78,7 @@ test("a player chooses where a unit moves on the map, by mouse and by keyboard",
   });
   await test.step("the tiles are stepped through by keyboard, and Enter on one moves the unit", async () => {
     await page.reload();
-    await firstUnit(page).focus();
-    await page.keyboard.press("Enter");
+    await selectByKeyboard(firstUnit(page));
     await expect(tiles.first()).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(tiles.nth(1)).toBeFocused();
@@ -86,7 +87,7 @@ test("a player chooses where a unit moves on the map, by mouse and by keyboard",
   });
   await test.step("zoomed out, every tile to choose is still large enough to click, and one click moves the unit", async () => {
     await page.reload();
-    await firstUnit(page).click();
+    await selectInList(firstUnit(page));
     await showWholeFog(page);
     expect(await clickTargetsUnder24Pixels(page)).toEqual([]);
     await steadyMapPicture(page);

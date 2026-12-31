@@ -7,6 +7,7 @@ import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { openGameScreen } from "./testing/openGameScreen";
 import { pressButton } from "./testing/pressButton";
 import { pressInList } from "./testing/pressInList";
+import { selectInTribe } from "./testing/selectInTribe";
 import { viewWithMoves } from "./testing/viewWithMoves";
 
 const SETTLED_VIEW: PlayerView = {
@@ -77,9 +78,9 @@ describe("units and settlements in lists", () => {
 
   it("selects the player's own pieces and brings each into view", () => {
     openWithView(SETTLED_VIEW);
-    pressInList("Your tribe", "Human in Forest");
+    selectInTribe("Human in Forest");
     expect(broughtIntoView()).toBe("0,0");
-    pressInList("Your tribe", "Village in Meadows");
+    selectInTribe("Village in Meadows");
     expect(broughtIntoView()).toBe("1,0");
     expect(screen.getByRole("region", { name: "Village in Meadows" })).toBeDefined();
   });

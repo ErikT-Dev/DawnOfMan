@@ -15,6 +15,7 @@ import { usableButtonNames } from "./testing/usableButtonNames";
 import { withPossibleActions } from "./testing/withPossibleActions";
 import { withTileChoices } from "./testing/withTileChoices";
 import { pressChoice } from "./testing/pressChoice";
+import { selectInTribe } from "./testing/selectInTribe";
 
 const TILE_ACTIONS = "Choose a tile for";
 const FOREST_UNIT = "Human in Forest";
@@ -42,7 +43,7 @@ function withHexes(view: PlayerView, change: (hex: HexView) => HexView): PlayerV
 }
 
 function selectUnit(name: string): void {
-  pressInList("Your tribe", name);
+  selectInTribe(name);
 }
 
 function chooseTile(actionName: string, label: string, button: string): void {

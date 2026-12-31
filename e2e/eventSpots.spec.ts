@@ -5,6 +5,7 @@ import { viewFor } from "../src/rules/viewFor";
 import { EVENT_SPOT_NAMES } from "../src/shared/EVENT_SPOT_NAMES";
 import type { PlayerView } from "../src/shared/PlayerView";
 import { checkScreen } from "./checkScreen";
+import { clearSelection } from "./clearSelection";
 import { closeGameWindow } from "./closeGameWindow";
 import { eventSpotsOnHexes } from "./eventSpotsOnHexes";
 import { islandMatch } from "./islandMatch";
@@ -103,6 +104,7 @@ test("event tiles show their storms, animals and baskets", async ({
   const { state } = createMatch(2, ISLAND_SEED, Date.now());
   const shown = withEventsOnManyTiles(state);
   await showMadeUpView(page, viewFor(shown, state.turn, 0));
+  await clearSelection(page);
   await mapViewButtons(page).getByRole("button", { name: "Zoom in" }).click();
   await expect.poll(() => loadedEventPictures(page)).toBe(EVENT_SPOT_NAMES.length);
   await steadyMapPicture(page);

@@ -5,6 +5,7 @@ import type { GameState } from "../src/rules/GameState";
 import { viewFor } from "../src/rules/viewFor";
 import type { PlayerView } from "../src/shared/PlayerView";
 import { checkScreen } from "./checkScreen";
+import { clearSelection } from "./clearSelection";
 import { clickMiddleOfMap } from "./clickMiddleOfMap";
 import { differingPixels } from "./differingPixels";
 import { inTurnOrder } from "./inTurnOrder";
@@ -21,6 +22,7 @@ import { startMatchOfTwo } from "./startMatchOfTwo";
 import { steadyMapPicture } from "./steadyMapPicture";
 import { test } from "./test";
 import { ownUnits } from "./ownUnits";
+import { selectInList } from "./selectInList";
 
 const ARROW_KEYS = ["ArrowUp", "ArrowLeft", "ArrowRight", "ArrowDown"] as const;
 const MIDDLE_OF_THE_FOG = "0,0";
@@ -100,7 +102,7 @@ async function boardRows(panel: Locator): Promise<Readonly<Record<string, string
 }
 
 async function expectBoardsOnTheMapMatchTheSelectedHex(page: Page): Promise<void> {
-  await ownUnits(page).first().click();
+  await selectInList(ownUnits(page).first());
   const panel = selectedTilePanel(page);
   const hexName = (await panel.getByRole("heading", { level: 2 }).innerText()).trim();
   const rows = await boardRows(panel);
@@ -153,6 +155,7 @@ test("a click on a discovered tile opens its panel, and one in the fog opens not
   await showMadeUpView(ann.page, annsView);
   await showMadeUpView(bob.page, viewWithTheMiddle(state, false));
   for (const { page: window } of [ann, bob]) {
+    await clearSelection(window);
     await showWholeFog(window);
     await steadyMapPicture(window);
     await clickMiddleOfMap(window);

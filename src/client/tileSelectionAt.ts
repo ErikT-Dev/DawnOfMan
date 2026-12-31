@@ -13,5 +13,6 @@ export function tileSelectionAt(view: PlayerView, at: HexKey): TileSelection {
         id: unit.id,
         couldAct: canUnitActOn(view, at),
         line: pieces.map(({ id }) => id),
+        pickedInVersion: null,
       };
 }

@@ -4,6 +4,7 @@ import type { TileToChoose } from "./TileToChoose";
 
 export type TileChoosing = {
   readonly choice: TileChoice | null;
+  readonly isByGame: boolean;
   readonly picked: TileToChoose | null;
   readonly pick: (at: HexKey) => void;
   readonly take: () => void;

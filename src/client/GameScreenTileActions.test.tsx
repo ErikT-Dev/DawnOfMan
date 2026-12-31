@@ -6,6 +6,7 @@ import { deliverView } from "./testing/deliverView";
 import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { openGameScreen } from "./testing/openGameScreen";
 import { pressButton } from "./testing/pressButton";
+import { selectOnMap } from "./testing/selectOnMap";
 import { tileButtonNames } from "./testing/tileButtonNames";
 import { viewWithMoves } from "./testing/viewWithMoves";
 import { withTileChoices } from "./testing/withTileChoices";
@@ -24,7 +25,7 @@ function startExhausting(exhaust?: ReadonlyArray<HexKey>): FakeGameRooms {
   const rooms = new FakeGameRooms();
   openGameScreen(rooms);
   deliverView(rooms, viewWithExhausting(exhaust));
-  pressButton("Map hex 0,0");
+  selectOnMap("0,0");
   pressButton("Exhaust a tile");
   return rooms;
 }
@@ -117,6 +118,6 @@ describe("choosing a tile for an action", () => {
     deliverView(rooms, { ...viewWithMoves([]), stateVersion: 2, turn: 2 });
     expect(tileButtonNames()).toEqual([]);
     deliverView(rooms, { ...viewWithExhausting(), stateVersion: 3 });
-    expect(tileButtonNames()).toEqual([]);
+    expect(tileButtonNames()).toEqual([MOVE_HERE]);
   });
 });

@@ -9,6 +9,7 @@ import { playerOn } from "./playerOn";
 import { secondWindow } from "./secondWindow";
 import { test } from "./test";
 import { ownUnits } from "./ownUnits";
+import { selectInList } from "./selectInList";
 
 const SMALLEST_SCREEN = { width: 1280, height: 720 };
 
@@ -56,7 +57,7 @@ test("everything a player clicks is at least 24 by 24 pixels at 1280x720", async
   await expectEveryClickTargetAtLeast24Pixels(page);
   await acceptMatch([ann, bob]);
   const [first] = await inTurnOrder(ann, bob);
-  await ownUnits(first.page).first().click();
+  await selectInList(ownUnits(first.page).first());
   await expect(first.page.getByLabel("Hex board")).toBeVisible();
   await expectEveryClickTargetAtLeast24Pixels(first.page);
   await expectEachGameWindowsTargetsAtLeast24Pixels(first.page);

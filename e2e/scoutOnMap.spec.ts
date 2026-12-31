@@ -21,6 +21,7 @@ import { tileBelow } from "./tileBelow";
 import { tilesToChoose } from "./tilesToChoose";
 import { tilesToChooseUnder } from "./tilesToChooseUnder";
 import { ownUnits } from "./ownUnits";
+import { selectInList } from "./selectInList";
 
 const ISLAND_SEED = 11;
 
@@ -92,7 +93,7 @@ test("a player scouts on the map in three steps", async ({ page, browser, baseUR
     const place = before.tribes
       .find(({ seat }) => seat === before.seat)
       ?.units.findIndex(({ at }) => at === halfway.own.scouting?.unit);
-    await units.nth(place ?? 0).click();
+    await selectInList(units.nth(place ?? 0));
     await page.getByRole("button", { name: "Scout", exact: true }).click();
     expect(await currentStepOf(page)).toBe("Uncover a tile");
     await expect(tiles.first()).toHaveText("Uncover");

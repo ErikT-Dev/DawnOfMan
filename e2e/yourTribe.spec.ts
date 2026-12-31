@@ -1,9 +1,11 @@
 import { expect, type Page } from "@playwright/test";
 import { viewFor } from "../src/rules/viewFor";
 import { checkScreen } from "./checkScreen";
+import { clearSelection } from "./clearSelection";
 import { clickTargetsUnder24Pixels } from "./clickTargetsUnder24Pixels";
 import { islandWithPieces } from "./islandWithPieces";
 import { ownUnits } from "./ownUnits";
+import { selectInList } from "./selectInList";
 import { showMadeUpView } from "./showMadeUpView";
 import { startMatchOfTwo } from "./startMatchOfTwo";
 import { steadyMapPicture } from "./steadyMapPicture";
@@ -54,7 +56,9 @@ test("the list of the tribe stays on two lines and shows less as it grows", asyn
       const scout = page.getByRole("button", { name: "Scout", exact: true });
       for (const isUnitSelected of [false, true]) {
         if (isUnitSelected) {
-          await ownUnits(page).last().click();
+          await selectInList(ownUnits(page).last());
+        } else {
+          await clearSelection(page);
         }
         await expect(scout).toHaveCount(isUnitSelected ? 1 : 0);
         expect(await doesTheListScroll(page)).toBe(name === "many-settlements");

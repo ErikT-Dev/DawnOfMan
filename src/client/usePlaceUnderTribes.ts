@@ -28,6 +28,9 @@ export function usePlaceUnderTribes(
         onCloseChat();
       }
     },
+    uncoverTileUnlessChatIsOpen: () => {
+      setIsFindOverTile(false);
+    },
     openFind: () => {
       setIsFindOverTile(true);
       keepFind(true);

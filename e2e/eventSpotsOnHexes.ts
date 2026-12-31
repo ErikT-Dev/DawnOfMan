@@ -3,6 +3,7 @@ import { EVENT_SPOT_NAMES } from "../src/shared/EVENT_SPOT_NAMES";
 import type { ListedUnit } from "./ListedUnit";
 import { ownUnitOn } from "./ownUnitOn";
 import { ownUnitNames } from "./ownUnitNames";
+import { selectInList } from "./selectInList";
 
 const UNIT_LAND = / in (?<land>[^,]+)/u;
 
@@ -34,7 +35,7 @@ async function eventHexUnit(page: Page): Promise<ListedUnit | null> {
   const names = await ownUnitNames(page);
   for (const [place, name] of names.entries()) {
     const unit = { place, name };
-    await ownUnitOn(page, unit).click();
+    await selectInList(ownUnitOn(page, unit));
     await expect(page.getByLabel("Hex board")).toBeVisible();
     const shown = (await boardRows(page))
       .filter(([name]) => name === "Event")
@@ -43,7 +44,7 @@ async function eventHexUnit(page: Page): Promise<ListedUnit | null> {
     found ??= shown.length > 0 ? unit : null;
   }
   if (found !== null && found.place !== names.length - 1) {
-    await ownUnitOn(page, found).click();
+    await selectInList(ownUnitOn(page, found));
   }
   return found;
 }

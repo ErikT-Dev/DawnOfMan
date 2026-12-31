@@ -4,6 +4,7 @@ import { latestViewIn } from "./latestViewIn";
 import type { WatchedPlayer } from "./WatchedPlayer";
 import { tilesToChoose } from "./tilesToChoose";
 import { ownUnits } from "./ownUnits";
+import { selectByKeyboard } from "./selectByKeyboard";
 
 type MovingPlayer = Pick<WatchedPlayer, "page" | "traffic">;
 
@@ -16,9 +17,7 @@ export async function moveIfPossible({ page, traffic }: MovingPlayer): Promise<v
     return;
   }
   const place = myUnits(view).findIndex(({ at }) => at === mover.unit);
-  const from = units.nth(place);
-  await from.focus();
-  await page.keyboard.press("Enter");
+  await selectByKeyboard(units.nth(place));
   await expect(tilesToChoose(page)).toHaveCount(mover.move.length);
   await expect(tilesToChoose(page).first()).toBeFocused();
   await page.keyboard.press("Enter");

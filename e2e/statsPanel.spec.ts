@@ -2,6 +2,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { viewFor } from "../src/rules/viewFor";
 import type { PlayerView } from "../src/shared/PlayerView";
 import { checkScreen } from "./checkScreen";
+import { clearSelection } from "./clearSelection";
 import { clickTargetsUnder24Pixels } from "./clickTargetsUnder24Pixels";
 import { differingPixels } from "./differingPixels";
 import { islandWithBonuses } from "./islandWithBonuses";
@@ -12,6 +13,7 @@ import { startMatchOfTwo } from "./startMatchOfTwo";
 import { steadyMapPicture } from "./steadyMapPicture";
 import { test } from "./test";
 import { ownUnits } from "./ownUnits";
+import { selectInList } from "./selectInList";
 import { tribeList } from "./tribeList";
 
 const PIXELS_OF_LIT_TILES = 5_000;
@@ -154,8 +156,9 @@ test("the stats panel puts the most important first, lights up a bonus's tiles, 
     await expectEventSpotsBesideTheClock(page);
   });
   await test.step("the list of the tribe in the bottom bar is whole, with and without a selection", async () => {
+    await clearSelection(page);
     await expectTribeListWhole(page);
-    await ownUnits(page).last().click();
+    await selectInList(ownUnits(page).last());
     await expectTribeListWhole(page);
     await checkScreen(page, testInfo, "stats-panel-top");
   });

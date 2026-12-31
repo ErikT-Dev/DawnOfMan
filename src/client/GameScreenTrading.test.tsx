@@ -8,7 +8,7 @@ import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { openGameScreen } from "./testing/openGameScreen";
 import { pressButton } from "./testing/pressButton";
 import { pressChoice } from "./testing/pressChoice";
-import { pressInList } from "./testing/pressInList";
+import { selectInTribe } from "./testing/selectInTribe";
 import { whyNotOf } from "./testing/whyNotOf";
 import { withPossibleActions } from "./testing/withPossibleActions";
 
@@ -30,7 +30,7 @@ function viewOfATrader(): PlayerView {
 describe("trading on the game screen", () => {
   it("trades taking the tech rewards ticked and giving up the resource chosen", () => {
     const rooms = openWithView(viewOfATrader());
-    pressInList("Your tribe", "Human in Forest");
+    selectInTribe("Human in Forest");
     const rewards = screen.getByRole("group", { name: "Trade rewards to take" });
     expect(
       within(rewards)
@@ -63,7 +63,7 @@ describe("trading on the game screen", () => {
       trades: [{ with: 2, checksByResourcesTaken }] as const,
     };
     const rooms = openWithView({ ...view, own: { ...view.own, actionChecks } });
-    pressInList("Your tribe", "Human in Forest");
+    selectInTribe("Human in Forest");
     fireEvent.click(screen.getByRole("checkbox", { name: "Take Skill" }));
     expect(whyNotOf("Trade with Bob for Food")).toBeNull();
     fireEvent.click(screen.getByRole("checkbox", { name: "Take Culture" }));

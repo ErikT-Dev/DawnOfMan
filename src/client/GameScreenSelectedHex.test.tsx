@@ -6,7 +6,7 @@ import { sampleTribe } from "../shared/testing/sampleTribe";
 import { deliverView } from "./testing/deliverView";
 import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { openGameScreen } from "./testing/openGameScreen";
-import { pressInList } from "./testing/pressInList";
+import { selectInTribe } from "./testing/selectInTribe";
 
 function openWithView(view: PlayerView): void {
   const rooms = new FakeGameRooms();
@@ -15,7 +15,7 @@ function openWithView(view: PlayerView): void {
 }
 
 function selectUnitOnForest(): void {
-  pressInList("Your tribe", "Human in Forest");
+  selectInTribe("Human in Forest");
 }
 
 function bottomBar(): HTMLElement {
@@ -86,7 +86,7 @@ describe("GameScreen selected hex panel and bottom bar", () => {
         sampleTribe(2, []),
       ],
     });
-    pressInList("Your tribe", "Village in Meadows");
+    selectInTribe("Village in Meadows");
     expect(bottomBar().textContent).toContain("SelectedVillage in Meadows");
     const hex = screen.getByRole("region", { name: "Village in Meadows" });
     expect(
@@ -106,6 +106,7 @@ describe("GameScreen selected hex panel and bottom bar", () => {
 
   it("shows the selected unit and End turn in the bottom bar", () => {
     openWithView(sampleView(1));
+    fireEvent.click(screen.getByRole("button", { name: "Map hex 0,0" }));
     expect(bottomBar().textContent).not.toContain("Selected");
     selectUnitOnForest();
     expect(bottomBar().textContent).toContain("SelectedHuman in Forest");

@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Browser, type Page } from "@playwright/test";
 import type { OwnPiece } from "../src/shared/OwnPiece";
 import type { PlayerView } from "../src/shared/PlayerView";
 import type { UnitActionType } from "../src/shared/UnitActionType";
@@ -8,8 +8,11 @@ import { inTurnOrder } from "./inTurnOrder";
 import { latestViewIn } from "./latestViewIn";
 import { playerOn } from "./playerOn";
 import { secondWindow } from "./secondWindow";
+import { selectByKeyboard } from "./selectByKeyboard";
+import { selectedTilePanel } from "./selectedTilePanel";
 import { selectInList } from "./selectInList";
 import { startMatch } from "./startMatch";
+import { tabTo } from "./tabTo";
 import { test } from "./test";
 import { tilesToChoose } from "./tilesToChoose";
 import { tribeList } from "./tribeList";
@@ -18,6 +21,18 @@ import { WorkerTraffic } from "./WorkerTraffic";
 
 function watched(page: Page, name: string): WatchedPlayer {
   return { ...playerOn(page, name), traffic: new WorkerTraffic(page) };
+}
+
+async function startWatchedMatch(
+  browser: Browser,
+  page: Page,
+  baseURL: string | undefined,
+): Promise<readonly [WatchedPlayer, WatchedPlayer]> {
+  const ann = watched(page, "Ann");
+  const bob = watched(await secondWindow(browser, page, baseURL ?? ""), "Bob");
+  await startMatch(ann, bob);
+  const [first] = await inTurnOrder(ann, bob);
+  return first.page === ann.page ? [ann, bob] : [bob, ann];
 }
 
 function pieceThatCan(view: PlayerView, action: UnitActionType): OwnPiece | undefined {
@@ -35,6 +50,46 @@ function selectionAfterActingWith({ own }: PlayerView, id: number): number {
     own.actionChecks.units.some(({ unit, canAct }) => kind === "unit" && unit === at && canAct),
   );
   return next?.id ?? id;
+}
+
+function firstOfTheTurn({ own, tribes, seat }: PlayerView): number | undefined {
+  const units = own.pieces.filter(({ kind }) => kind === "unit");
+  const tapped = tribes
+    .find((tribe) => tribe.seat === seat)
+    ?.units.flatMap(({ at, isTapped }) => (isTapped ? [at] : []));
+  const untapped = units.filter(({ at }) => tapped?.includes(at) === false);
+  const able = untapped.find(({ at }) =>
+    own.actionChecks.units.some(({ unit, canAct }) => unit === at && canAct),
+  );
+  return (able ?? untapped[0])?.id;
+}
+
+async function expectSelected({ page, traffic }: WatchedPlayer, id: number): Promise<void> {
+  const place = latestViewIn(traffic).own.pieces.findIndex((piece) => piece.id === id);
+  const entries = tribeList(page).getByRole("button");
+  await expect(entries.nth(place)).toHaveAttribute("aria-pressed", "true");
+}
+
+async function expectTurnToBeginWithAUnit(player: WatchedPlayer): Promise<void> {
+  await expect(player.page.getByText("Your turn", { exact: true })).toBeVisible();
+  const view = latestViewIn(player.traffic);
+  const first = firstOfTheTurn(view);
+  if (first === undefined) {
+    throw new Error("a new tribe has an untapped unit");
+  }
+  await expectSelected(player, first);
+}
+
+async function scoutByKeyboard({ page, traffic }: WatchedPlayer): Promise<void> {
+  await tabTo(page, page.getByRole("button", { name: /^Scout\b/u }));
+  await page.keyboard.press("Enter");
+  const tiles = tilesToChoose(page);
+  do {
+    const { stateVersion } = latestViewIn(traffic);
+    await expect(tiles.first()).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect.poll(() => latestViewIn(traffic).stateVersion).toBeGreaterThan(stateVersion);
+  } while (latestViewIn(traffic).own.scouting !== null);
 }
 
 async function selectPiece({ page, traffic }: WatchedPlayer, { id }: OwnPiece): Promise<void> {
@@ -68,12 +123,7 @@ test("the selection goes with a unit that moves, and on to the next unit in line
   baseURL,
 }, testInfo) => {
   test.setTimeout(120_000);
-  const ann = watched(page, "Ann");
-  const bob = watched(await secondWindow(browser, page, baseURL ?? ""), "Bob");
-  await startMatch(ann, bob);
-  const [first] = await inTurnOrder(ann, bob);
-  const player = first.page === ann.page ? ann : bob;
-  const other = player === ann ? bob : ann;
+  const [player, other] = await startWatchedMatch(browser, page, baseURL);
 
   await test.step("a double click on a tile moves the unit there and leaves it selected", async () => {
     const before = latestViewIn(player.traffic);
@@ -99,5 +149,68 @@ test("the selection goes with a unit that moves, and on to the next unit in line
   await test.step("ending the turn clears the selection", async () => {
     await endTurn(player, other);
     await expect(tribeList(player.page).getByRole("button", { pressed: true })).toHaveCount(0);
+  });
+});
+
+test("a turn begins with a unit, leaves an open chat alone, and can be played with the keyboard alone", async ({
+  page,
+  browser,
+  baseURL,
+}, testInfo) => {
+  test.setTimeout(120_000);
+  const [other, player] = await startWatchedMatch(browser, page, baseURL);
+  const window = player.page;
+  const message = window.getByRole("textbox", { name: "Message" });
+
+  await test.step("the match's first turn begins with a unit, and so does the page opened again", async () => {
+    await expectTurnToBeginWithAUnit(other);
+    await checkScreen(other.page, testInfo, "turn-begins-with-a-unit");
+    await other.page.reload();
+    await expectTurnToBeginWithAUnit(other);
+    await expect(tribeList(window).getByRole("button", { pressed: true })).toHaveCount(0);
+  });
+  await test.step("a player goes on typing in the chat when their turn begins", async () => {
+    await window.getByRole("button", { name: "Chat", exact: true }).focus();
+    await window.keyboard.press("Enter");
+    await tabTo(window, message);
+    await window.keyboard.type("Good ");
+    await endTurn(other, player);
+    await expectTurnToBeginWithAUnit(player);
+    await window.keyboard.type("luck");
+    await expect(message).toHaveValue("Good luck");
+    await expect(message).toBeFocused();
+    await window.keyboard.press("Escape");
+    await expect(selectedTilePanel(window)).toBeVisible();
+  });
+  await test.step("a unit scouts by keyboard", async () => {
+    await scoutByKeyboard(player);
+    await expect(tilesToChoose(window).filter({ hasText: "Uncover" })).toHaveCount(0);
+  });
+  await test.step("another unit is selected and acts by keyboard", async () => {
+    const before = latestViewIn(player.traffic);
+    const forager = pieceThatCan(before, "forage");
+    if (forager === undefined) {
+      return;
+    }
+    const place = before.own.pieces.findIndex(({ id }) => id === forager.id);
+    const entry = tribeList(window).getByRole("button").nth(place);
+    await tabTo(window, entry);
+    await selectByKeyboard(entry);
+    await tabTo(window, window.getByRole("button", { name: /^Forage the land/u }));
+    await window.keyboard.press("Enter");
+    await expect
+      .poll(() => latestViewIn(player.traffic).stateVersion)
+      .toBeGreaterThan(before.stateVersion);
+    if (latestViewIn(player.traffic).waitingChoice !== null) {
+      await tabTo(window, window.getByRole("button", { name: /^Let the \w+ go$/u }));
+      await window.keyboard.press("Enter");
+      await expect.poll(() => latestViewIn(player.traffic).waitingChoice).toBeNull();
+    }
+  });
+  await test.step("the turn ends by keyboard", async () => {
+    await tabTo(window, window.getByRole("button", { name: "End turn" }));
+    await window.keyboard.press("Enter");
+    await expectTurnToBeginWithAUnit(other);
+    await expect(tribeList(window).getByRole("button", { pressed: true })).toHaveCount(0);
   });
 });

@@ -18,6 +18,7 @@ import { tileButtonNames } from "./testing/tileButtonNames";
 import { usableButtonNames } from "./testing/usableButtonNames";
 import { withTileChoices } from "./testing/withTileChoices";
 import { pressChoice } from "./testing/pressChoice";
+import { selectInTribe } from "./testing/selectInTribe";
 
 const FIRST_ACTION = v.parse(ACTION_ID_SCHEMA, "action-1");
 
@@ -59,20 +60,19 @@ function buttonNames(listName: string): ReadonlyArray<string> {
 }
 
 function selectUnitOnForest(): void {
-  pressInList("Your tribe", "Human in Forest");
+  selectInTribe("Human in Forest");
 }
 
 describe("GameScreen unit actions", () => {
   it("shows the selected unit's hex with its food or extra type, forage type and what foraging gives the player", () => {
     const view = widerView();
     openWithView({ ...view, tribes: [sampleTribe(1, ["0,0", "1,-1"]), sampleTribe(2, [])] });
-    expect(screen.queryByRole("region", { name: "Human in Forest" })).toBeNull();
     selectUnitOnForest();
     const hex = screen.getByRole("region", { name: "Human in Forest" });
     expect(within(hex).getByLabelText("Hex board").textContent).toBe(
       "Food or extra typeMushroomsForage typeFoodForaging gives+3 Food",
     );
-    pressInList("Your tribe", "Human in Forest", 1);
+    selectInTribe("Human in Forest", 1);
     const other = screen.getByRole("region", { name: "Human in Forest" });
     expect(within(other).getByLabelText("Hex board").textContent).toBe(
       "Food or extra typeHerdsForage typeSkillForaging gives-1 Health, +2 Skill",
@@ -138,12 +138,12 @@ describe("GameScreen unit actions", () => {
       expect.objectContaining({ type: "exhaust", at: "0,1" }),
       expect.objectContaining({ type: "recover", at: "1,-1" }),
     ]);
-    pressInList("Your tribe", "Human in Forest", 1);
+    selectInTribe("Human in Forest", 1);
     expect(
       within(screen.getByRole("region", { name: "Human in Forest" })).getByLabelText("Hex board")
         .textContent,
     ).toContain("ExhaustionBob's counter");
-    pressInList("Your tribe", "Human in Meadows");
+    selectInTribe("Human in Meadows");
     expect(
       within(screen.getByRole("region", { name: "Human in Meadows" })).getByLabelText("Hex board")
         .textContent,
@@ -209,7 +209,7 @@ describe("GameScreen unit actions", () => {
     expect(rooms.room.sentMessages()).toEqual([]);
     pressButton("New Human: Meadows with herds");
     pressButton("Create: Meadows with herds");
-    pressInList("Your tribe", "Human in Meadows");
+    selectInTribe("Human in Meadows");
     pressInList("Choose a tile for", "Create a Human");
     pressButton("New Human: Meadows with herds");
     pressButton("Create: Meadows with herds");
@@ -270,7 +270,7 @@ describe("GameScreen unit actions", () => {
     expect(within(board).getByLabelText("Tracks").textContent).toContain(
       "Hex upgrades1 Influence, 2 Action",
     );
-    pressInList("Your tribe", "Human in Meadows, new");
+    selectInTribe("Human in Meadows, new");
     fireEvent.click(screen.getByRole("button", { name: "Forage the land" }));
     act(() => {
       rooms.room.deliver({

@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { viewFor } from "../src/rules/viewFor";
 import { checkScreen } from "./checkScreen";
+import { clearSelection } from "./clearSelection";
 import { closeGameWindow } from "./closeGameWindow";
 import { differingPixels } from "./differingPixels";
 import { expectNoTechNamed } from "./expectNoTechNamed";
@@ -94,6 +95,7 @@ test("no part of the game screen names a tile by its number or coordinate", asyn
   const state = islandWithTileActions();
   await showMadeUpView(page, viewFor(state, state.turn, 0));
   const unit = ownUnits(page).first();
+  await clearSelection(page);
 
   await test.step("the lists of units and settlements of both tribes", async () => {
     await expectNoTileNumbersFromEachPiece(page, tribeList(page));
@@ -152,8 +154,10 @@ test("a unit in a list lights up on the map and comes into view when it is click
   const state = islandWithTileActions();
   await showMadeUpView(page, viewFor(state, state.turn, 0));
   const unit = ownUnits(page);
+  await clearSelection(page);
 
   await test.step("its tile lights up while it is pointed at", async () => {
+    await page.waitForLoadState("networkidle");
     const dark = await steadyMapPicture(page);
     await unit.first().focus();
     const lit = await steadyMapPicture(page);
