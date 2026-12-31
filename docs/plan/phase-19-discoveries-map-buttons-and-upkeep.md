@@ -524,6 +524,7 @@ For the finisher, besides `phase-helpers.md`: tick off the 10 points of the note
 | Builder 16 and 14.1 | 50.4 | 219 k | 59 | partial: 14.1 waits for a check within its time |
 | Fixer, check time and 14.1 | 115.8 | 366 k | 96 | done |
 | Builder 14.2 | 14.5 | 181 k | 33 | done |
+| Builder 10.1 | 37.0 | 246 k | 55 | done |
 
 ## Report
 
