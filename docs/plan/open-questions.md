@@ -7154,3 +7154,11 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   4. **The site scenarios use 4 local servers instead of 5** on 8 threads (still 2 on GitHub), and the simulator starts with its longest matches. More at once only made everything slower. Easy to undo.
 - **Tried and left out:** playing each long match in two halves side by side (no faster, as the processor is already full), and running ESLint with its own workers (each reads all types again).
 - **Where:** `src/rules/`, `tools/simulator/`, `tools/harness/SITE_SCENARIO_SERVERS.ts`, `package.json`.
+
+## Q233. The texts of the Events window (phase 19, item 14.2)
+
+- **From:** the builder of item 14.2 (2026-12-31).
+- **Questions and solutions.** Easy to undo.
+  1. **One source for the texts.** The tile's panel (UI2.5) now says what its event does in the words of the Events window, after the event's name. They are longer than the ones it had. Option: the short texts stay in the panel, as a second source.
+  2. **Icons.** The approved picture has icons only for Food, Health, Opportunity and Culture. UI2.9 wants one before every stat the game screen names, so Birth, Experimenting, Production, Influence, Strength, Action and Waterbody have theirs too: the spec wins. Option: an exception in UI2.9.
+- **Where:** `src/client/EVENT_SPOT_TEXTS.ts`, `EventColumn.tsx`, `EventsWindow.tsx`, `SelectedHexPanel.tsx`.

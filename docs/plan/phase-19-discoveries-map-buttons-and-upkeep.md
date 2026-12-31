@@ -232,6 +232,8 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 
 - **A round mark beside each discovery, one choice over all your cards**, and the button of that card says "Discover". Option: a Learn button beside every discovery. (Q218)
 - **A discovery on a card is marked "Learned" or "Not learned"**, for screen readers and on the boards, in place of "Discovered". Option: keep "Discovered". (Q219)
+- **The tile's panel says what its event does in the same words as the Events window**, which are longer than before. Option: keep the short texts there, as a second source. Shows up in the panel of a tile with an event. (Q233.1)
+- **Every stat in the Events window has its icon**, also Birth, Production and Action, where the approved picture has none, because UI2.9 asks for it everywhere. Option: icons only where the picture has them. (Q233.2)
 
 **The simulator**
 
@@ -298,6 +300,8 @@ Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 
   Write the figure into your note when you change it. No limit is raised.
 - `tools/harness/`, `tools/simulator/`, `tools/rulebook/` and `harness/required.yaml` are protected (WF-04): one line each under For the owner's approval.
 - Browser tests locally: only your screen's spec files, `--workers=2`, nothing listening on 8787 first (CF-06). The finisher commits the screenshots.
+- **The full check takes about 4.0 to 4.1 of 5 minutes (Q232) and fills the processor:** run nothing beside it, and make code cheaper rather than more parallel.
+- `src/client/EndOfMatch.test.tsx` ("opens the match record in a window...") failed once in about six runs on a busy processor, probably its 1-second wait for a button.
 
 ### The rules and the word
 
@@ -451,7 +455,11 @@ Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 
     and their script, is not the cause. All test steps were 15 to 25 % slower. A browser tab that used about one core was running for part of the time, but the last run was as slow after it had gone quiet, so the cause is not known. Next: one full check when the computer is quiet; when it is green, tick this item.
   - **Ticked (2026-12-31):** the check is green within its time, 4.00 and 4.13 of 5 minutes (5.13 before), after the engine, the simulator and ESLint were made faster (Q232). `server-cpu-per-action` 3.01 of 10 ms (6.16 before).
   - **For 14.2:** `/event-icons/large/` holds `inhospitable.webp`, `easy-going.webp` and `plenty.webp`; name them in a constant beside `EVENT_PICTURES.ts` and use it only inside the window, so that they load when it opens.
-- [ ] **14.2 The Events window** (large). Point 5; UI2.3. `EventSpotCard.tsx`, `GameWindow.ts`, `OpenGameWindow.tsx`, `GameDialog.tsx` (wide). `EVENT_SPOT_TEXTS.ts` becomes the one source of the texts, with a test against E1.4 to E1.7. `eventSpots.spec.ts`; 0, 1 and 3 empty cards.
+- [x] **14.2 The Events window** (large). Point 5; UI2.3. `EventSpotCard.tsx`, `GameWindow.ts`, `OpenGameWindow.tsx`, `GameDialog.tsx` (wide). `EVENT_SPOT_TEXTS.ts` becomes the one source of the texts, with a test against E1.4 to E1.7. `eventSpots.spec.ts`; 0, 1 and 3 empty cards.
+  - **Done (2026-12-31).** `EventsWindow.tsx` and `EventColumn.tsx`; the 3 events in the top bar are buttons with the look they had. The window is named by its event in `GameWindow.ts`. `EVENT_SPOT_TEXTS.ts` is the one source for the window and the tile's panel, and its test holds the whole of E1.4 to E1.6,
+    so any change to those rules fails it until the texts are looked at again. `EVENT_NOTES.ts` is checked against E1.3 and E1.7. Differs from the picture: every stat has its icon, as UI2.9 says (Q233).
+    The browser tests of `eventSpots`, `statsPanel`, `clickTargets` and `unitActions` pass at all three sizes, with 0, 1 and 3 empty cards and no scrolling. `check-time` 4.03 of 5 minutes, `game-screen-code` 438 of 600 KB, `initial-download` 165 of 200 KB.
+  - **For later items:** a test that looks for the top bar's events finds buttons inside the list "Event spots".
 - [ ] **10.1 "Your tribe", the list** (large). Point 6; UI1.3, UI2.7. `UnitControls.tsx`, `PieceRow.tsx` and `PieceButton.tsx` (`TribePieces.tsx` uses `PieceList.tsx` too and gets no numbers, Q213.13). Numbers, the tapped look, the 4 steps, measured, never more than 2 lines; the full text on pointing.
   18 test files name "Your units" or "Your settlements". Screenshots with 2, 4 and 6 units and with many settlements, with and without Scout.
 - [ ] **10.2 Dragging and the keyboard** (large). Point 6. No library (FE-09). The order shows at once, marked as waiting, and goes back when it is refused (FE-04). A drag never selects, a click never drags; reordering by keyboard is announced; nothing moves with `prefers-reduced-motion`.
