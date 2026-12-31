@@ -7126,3 +7126,11 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   2. **When more than 10 % shows by itself,** the map moves from the middle only as far as is needed to see the outermost tiles whole. When all of them are seen, it stays in the middle. Option: hold it in the middle always, with some tiles under a panel.
   3. **A drag that goes beyond the edge and comes back.** The map moves again when the pointer is back at the place it holds the map by, so that place stays under the pointer. The next drag starts at the edge. Option: the map turns back at once, and the pointer then holds another place.
 - **Where:** `src/client/map/limit/`, `src/client/map/useMapCamera.ts`.
+
+## Q230. Bringing a tile at the map's edge into view (phase 19, item 9.2)
+
+- **From:** the builder of item 9.2 (2026-12-31).
+- **Questions and solutions.** Easy to undo.
+  1. **The limit and the card with the scouting steps.** The card lies over the top of the map area. A tile at the top edge can be brought to about 10 % of the height below the top, and the card covers about 17 %. The spec says that the limit holds every time the game moves the map, so the limit goes first:
+     at the opening zoom the card can cover about half of such a tile. The player can move the map sideways or zoom in. Option: let the map go further down by the height of the card while it is there; it would then slide back when the card goes.
+- **Where:** `src/client/map/cameraShowing.ts`, `src/client/map/useMapCamera.ts`.

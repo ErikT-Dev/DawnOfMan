@@ -222,8 +222,10 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 
 - **The limit also holds when a match opens and when the window changes size.** Option: only for what the note names. (Q213.18)
 - **Towards the 6 corners of the map up to about 15 % of the outside can show**, because with 10 % the outermost tile stays partly under a panel. Option: a strict 10 %. (Q214.8)
+- **What counts as outside is measured from 6 straight sides**, not from the jagged edge of the tiles, so the map slides smoothly along its edge. Counted tile by tile, 9 to 11 % shows at the sides and up to 15 % at the left and right corners. Option: count every tile's own edge. (Q229.1)
 - **When more than 10 % of the outside shows by itself, the map leaves the middle only as far as needed to see the outermost tiles whole.** Option: always in the middle, with some tiles under a panel. Shows up when zoomed far out. (Q229.2)
 - **When a drag goes beyond the edge and comes back, the map moves again once the pointer is back at the place it holds.** Option: at once. (Q229.3)
+- **When the game brings a tile at the edge into view, the limit goes first.** The card with the scouting steps can then cover a tile at the top edge, about half of it at the opening zoom; the player can move the map sideways or zoom in. Option: let the map go further down while that card is there. (Q230.1)
 
 **The Discoveries window**
 
@@ -428,7 +430,12 @@ Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 
   - **For 9.2:** `openingCamera` and `bringIntoView` do not use the limit yet, and neither does a change of the room: a camera outside it jumps back at the next key or drag. Limiting the camera the hook returns (`keepMapInView(movedCamera ?? openingCamera, room)`) covers all three; a drag must
     then start from that camera. `bringIntoView` can then end short of the tile at a low zoom, because the nearest allowed place need not show it. When it does, take the move from the middle instead: a pan of 0 and only the step the tile needs is always allowed, and shows it whole. Its reach across must be
     half a tile's width (0.87 radii), not 1 or 1.1. The browser test at the edge is still to be written.
-- [ ] **9.2 The limit everywhere else** (small). `openingCameraOf.ts`, a change of the window's size, `bringIntoView`, `useTilesInView.ts`. Browser tests in `mapView.spec.ts` at the 3 sizes; `scoutOnMap.spec.ts` and `chooseOnMap.spec.ts` still pass.
+- [x] **9.2 The limit everywhere else** (small). `openingCameraOf.ts`, a change of the window's size, `bringIntoView`, `useTilesInView.ts`. Browser tests in `mapView.spec.ts` at the 3 sizes; `scoutOnMap.spec.ts` and `chooseOnMap.spec.ts` still pass.
+  - **Done (2026-12-31).** `useMapCamera` limits the camera it returns, which covers the opening view and a change of the window's size. `cameraShowing.ts` brings a tile into view: the nearest allowed place, or, when that does not show the tile, the step it needs from the middle. Every tile is shown whole
+    from every start tested (`cameraShowing.test.tsx`). `useTilesInView.ts` leaves out neighbours that are not on the map, and tiles are measured by their real size (`TILE_HALF_SIZE.ts`), so a tile brought into view can stand right at a panel. The new browser test at the edge passes at all three sizes. `game-screen-code` 436 of 600 KB, `check-time` 4.47 of 5 minutes.
+  - **Seen, not changed (from 9.1):** a drag straight against a slanting part of the edge also moves the map a little along it, towards the middle of that side (at most about 100 px a drag at 1920x1080), because it goes to the nearest allowed place.
+  - **For 12.2:** the card with the steps can cover a tile at the top edge (Q230.1); look at it again when Scout is on the map.
+  - **For later items, browser tests:** the map's paintings can load after `steadyMapPicture` finds it still. Wait for `networkidle` before a picture that is compared with a later one.
 - [ ] **16 The player's colour beside "Your board"** (small). Point 10; UI2.6. `TribeBoard.tsx`, the `swatch` of `TribeCardHeader.tsx`, at 17 px.
 - [ ] **14.1 Larger event pictures** (small). Point 5. `art/event-icons/event_icons.mjs` makes the present 264 px ones; 190 px on the screen needs about 760 px at 2560x1440 on a sharp screen. Loaded only when the window opens, and not counted in `match-pictures` (`tools/harness/MATCH_PICTURES.ts`).
 - [ ] **14.2 The Events window** (large). Point 5; UI2.3. `EventSpotCard.tsx`, `GameWindow.ts`, `OpenGameWindow.tsx`, `GameDialog.tsx` (wide). `EVENT_SPOT_TEXTS.ts` becomes the one source of the texts, with a test against E1.4 to E1.7. `eventSpots.spec.ts`; 0, 1 and 3 empty cards.
