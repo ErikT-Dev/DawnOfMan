@@ -21,7 +21,7 @@ async function expectEachGameWindowsTargetsAtLeast24Pixels(page: Page): Promise<
   for (const [opener, window] of [
     [/^Discoveries/u, "Discoveries"],
     [/^Traditions/u, "Traditions"],
-    [/^Inhospitable/u, "Events"],
+    [/^Inhospitable(?!:)/u, "Events"],
     [/^Menu$/u, "Game menu"],
   ] as const) {
     await page.getByRole("button", { name: opener }).click();
