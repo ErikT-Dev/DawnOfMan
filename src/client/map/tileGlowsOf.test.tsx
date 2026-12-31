@@ -5,7 +5,7 @@ import { tileGlowsOf } from "./tileGlowsOf";
 
 function tileToChoose(at: HexKey, tone: TileToChoose["tone"]): TileToChoose {
   const step = { kind: "send", intent: { type: "finish_scouting", moveTo: at } } as const;
-  return { at, label: "Move", action: null, tone, step };
+  return { at, label: "Move", action: null, tone, hint: null, step };
 }
 
 const TILES = [

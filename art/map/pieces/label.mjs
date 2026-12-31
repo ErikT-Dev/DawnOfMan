@@ -14,6 +14,8 @@ export const LABELS = {
   gold: { paint: [250, 200, 88], hasPaleEdge: false },
   pale: { paint: [244, 230, 196], hasPaleEdge: false },
   closed: { paint: [82, 70, 60], hasPaleEdge: false },
+  "easy-going": { paint: [226, 234, 238], hasPaleEdge: false },
+  plenty: { paint: [158, 212, 90], hasPaleEdge: false },
   action: { paint: [236, 146, 48], hasPaleEdge: true },
 };
 

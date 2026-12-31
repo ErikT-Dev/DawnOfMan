@@ -1,8 +1,9 @@
-import { useId, useState, type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { EventExplanation } from "./EventExplanation";
 import { explanationSideOf } from "./explanationSideOf";
 import type { TilePlace } from "./TilePlace";
 import styles from "./InhospitableMark.module.css";
+import { useExplanation } from "./useExplanation";
 import { warningMarkStyle } from "./warningMarkStyle";
 
 type Props = {
@@ -15,21 +16,14 @@ const WHAT_HAPPENS =
   "If this unit is still here when you end your turn, you lose 2 Health. It cannot forage or hunt here.";
 
 export function InhospitableMark({ tile, place, onFocus }: Props): ReactElement {
-  const explanationId = useId();
-  const [isExplained, setIsExplained] = useState(false);
-  function explain(): void {
-    setIsExplained(true);
-  }
-  function stopExplaining(): void {
-    setIsExplained(false);
-  }
+  const { id, isExplained, explain, stopExplaining } = useExplanation();
   return (
     <li className={styles[isExplained ? "explained" : "place"]} style={warningMarkStyle(place)}>
       <button
         type="button"
         className={styles["mark"]}
         aria-label={`Inhospitable: ${tile}`}
-        aria-describedby={explanationId}
+        aria-describedby={id}
         onMouseEnter={explain}
         onMouseLeave={stopExplaining}
         onFocus={() => {
@@ -40,7 +34,7 @@ export function InhospitableMark({ tile, place, onFocus }: Props): ReactElement 
         onClick={explain}
       />
       <EventExplanation
-        id={explanationId}
+        id={id}
         event="Inhospitable"
         text={WHAT_HAPPENS}
         side={explanationSideOf(place)}

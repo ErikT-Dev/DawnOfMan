@@ -4,8 +4,9 @@ import type { PlayerView } from "../shared/PlayerView";
 import { SMALLEST_RADIUS_WITH_TEXT } from "./SMALLEST_RADIUS_WITH_TEXT";
 import { shouldFocusTiles } from "./shouldFocusTiles";
 import { StatText } from "./icons/StatText";
-import { ignoreHeldKey } from "./ignoreHeldKey";
 import { isDiscoveredHex } from "./isDiscoveredHex";
+import { labelSidePadding } from "./labelSidePadding";
+import { MapLabel } from "./MapLabel";
 import styles from "./TileButtons.module.css";
 import { tileLabelStyle } from "./tileLabelStyle";
 import { tileName } from "./tileName";
@@ -42,34 +43,37 @@ export function TileChoiceButtons(props: Props): ReactElement {
   return (
     <ul className={styles["tiles"]} aria-label="Tiles to choose">
       {choice.tiles.map((tile, index) => {
-        const { at, label, action } = tile;
+        const { at, label, action, hint } = tile;
         const place = placeOf(at);
         const isPicked = picked?.at === at;
         const isMark = !isPicked && place.hexRadius < SMALLEST_RADIUS_WITH_TEXT;
         const text = isPicked ? action : label;
         return (
-          <li key={at}>
-            <button
-              ref={index === 0 ? firstTile : null}
-              type="button"
-              className={lookOf(tile, isPicked, isMark)}
-              style={tileLabelStyle(place, isDiscoveredHex(view, at) ? "above_board" : "middle")}
-              aria-label={`${text ?? label}: ${tileName(view, at)}`}
-              onFocus={() => {
-                onFocusTile(at);
-              }}
-              onKeyDown={ignoreHeldKey}
-              onClick={() => {
-                if (isPicked) {
-                  take();
-                } else {
-                  pick(at);
-                }
-              }}
-            >
-              {isMark || text === null ? null : <StatText text={text} tone="own-dark" />}
-            </button>
-          </li>
+          <MapLabel
+            key={at}
+            buttonRef={index === 0 ? firstTile : null}
+            tile={place}
+            look={lookOf(tile, isPicked, isMark)}
+            style={tileLabelStyle(place, isDiscoveredHex(view, at) ? "above_board" : "middle")}
+            sidePadding={
+              isMark || hint === null ? undefined : labelSidePadding(place.hexRadius, "0.75em")
+            }
+            name={`${text ?? label}: ${tileName(view, at)}`}
+            hint={hint}
+            isRaised={isPicked}
+            onFocus={() => {
+              onFocusTile(at);
+            }}
+            onClick={() => {
+              if (isPicked) {
+                take();
+              } else {
+                pick(at);
+              }
+            }}
+          >
+            {isMark || text === null ? null : <StatText text={text} tone="own-dark" />}
+          </MapLabel>
         );
       })}
     </ul>

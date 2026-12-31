@@ -66,7 +66,7 @@ test("a player chooses where a unit moves on the map, by mouse and by keyboard",
       await expect
         .poll(async () => (await middleOf(tiles.last())).x)
         .toBeCloseTo(before.x + DRAG_BY.x, 0);
-      await expect(tiles.last()).toHaveText("Move");
+      await expect(tiles.last()).toHaveText("Move (free)");
       await expect(tiles).toHaveCount(moves.length);
     }
     expect(placesMovedTo()).toEqual([]);

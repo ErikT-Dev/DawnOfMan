@@ -30,6 +30,7 @@ function tilesOf({ unit, canUncover, canEnter }: ScoutingView): ReadonlyArray<Ti
     label: "Stay",
     action: null,
     tone: "pale",
+    hint: null,
     step: { kind: "send", intent: { type: "finish_scouting" } },
   };
   return [...moves, stay];

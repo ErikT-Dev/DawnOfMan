@@ -3,6 +3,7 @@ import type { PlayerView } from "../shared/PlayerView";
 import { hexNeighbours } from "./hexNeighbours";
 import { TILE_SIDES } from "./map/TILE_SIDES";
 import { missingFoodPriceOf } from "./missingFoodPriceOf";
+import { plentyHintOf } from "./plentyHintOf";
 import { tileName } from "./tileName";
 import { unitChecksAt } from "./unitChecksAt";
 import type { UnitMapButton } from "./UnitMapButton";
@@ -20,9 +21,22 @@ function scoutButtonsOf(view: PlayerView, unit: HexKey): ReadonlyArray<UnitMapBu
     const at = neighbours[index];
     const name = `${wordsOf("Scout", price)}, ${side} of ${tileName(view, unit)}`;
     return at !== undefined && toScout.includes(at)
-      ? [{ action: "scout", label: "Scout", name, price, unit, at }]
+      ? [{ action: "scout", label: "Scout", name, price, hint: null, unit, at }]
       : [];
   });
+}
+
+function tileWorkButton(
+  view: PlayerView,
+  unit: HexKey,
+  action: "forage" | "hunt",
+  price: string | null,
+): UnitMapButton {
+  const hint = plentyHintOf(view, unit, action);
+  const word = action === "forage" ? "Forage" : "Hunt";
+  const label = hint === null ? word : `${word} +${String(hint.extra)}`;
+  const name = `${wordsOf(label, price)}: ${tileName(view, unit)}`;
+  return { action, label, name, price, hint, unit, at: unit };
 }
 
 export function unitMapButtonsOf(
@@ -35,24 +49,9 @@ export function unitMapButtonsOf(
   const possible = (unitChecksAt(view, unit) ?? [])
     .filter(({ check }) => check.kind === "possible")
     .map(({ action }) => action);
-  const place = tileName(view, unit);
-  const price = missingFoodPriceOf(view, { type: "forage", at: unit });
-  const forage: UnitMapButton = {
-    action: "forage",
-    label: "Forage",
-    name: `${wordsOf("Forage", price)}: ${place}`,
-    price,
-    unit,
-    at: unit,
-  };
-  const hunt: UnitMapButton = {
-    action: "hunt",
-    label: "Hunt",
-    name: `Hunt: ${place}`,
-    price: null,
-    unit,
-    at: unit,
-  };
+  const foragePrice = missingFoodPriceOf(view, { type: "forage", at: unit });
+  const forage = tileWorkButton(view, unit, "forage", foragePrice);
+  const hunt = tileWorkButton(view, unit, "hunt", null);
   return [forage, hunt, ...scoutButtonsOf(view, unit)].filter(({ action }) =>
     possible.includes(action),
   );

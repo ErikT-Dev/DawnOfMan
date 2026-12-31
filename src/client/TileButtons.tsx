@@ -35,6 +35,7 @@ export function TileButtons({
       <InhospitableMarks view={view} placeOf={placeOf} onFocusTile={onFocusTile} />
       <UnitMapButtons
         buttons={mapActions.buttons}
+        markedTiles={view.own.eventHints.onInhospitable}
         placeOf={placeOf}
         onFocusTile={onFocusTile}
         onTake={mapActions.take}
