@@ -7215,3 +7215,12 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   5. **The window's buttons.** "Cancel" stands at the top right, where other windows have "Close". The window closes by itself when the unit can no longer forage. Option: "Cancel" beside "Forage", with "Close" as well.
   6. **A sentence of the scouting steps** said "so click “Stay here”.". It now says "so let it stay where it is.", since the label is only "Stay". The check of the painted font's letters also took this sentence for the text of a button and refused its quotation marks. Option: "so click “Stay”.", with that check made more exact.
 - **Where:** `src/rules/overflowingForagesOf.ts`; `src/client/useUnitMapActions.ts`, `unitMapButtonsOf.ts`, `UnitMapButtons.tsx`, `unitButtonStyle.ts`, `ForageWindow.tsx`.
+
+## Q239. Scout on the map (phase 19, item 12.2)
+
+- **From:** the builder of item 12.2 (2026-12-31).
+- **Questions and solutions.** All easy to undo.
+  1. **The price for missing Food** (UI2.11) stands on the same small dark tag as at "Forage", above each "Scout". On the tiles at the left of the unit it reaches to the left, or it would lie under "Forage" at small zooms. Option: only one tag for all the Scout buttons.
+  2. **Names for screen readers** give the direction from the unit: "Scout, north-east of Human in Meadows". The undiscovered tiles have no name of their own that tells them apart. Option: none.
+  3. **While the scouting waits for its answer,** the "Move" labels are gone too, and not only the three buttons, since a scouting that has begun is finished before anything else. They come back when it is refused. Option: they stay, and a click on one is refused.
+- **Where:** `src/client/unitMapButtonsOf.ts`, `UnitMapButtons.tsx`, `unitButtonStyle.ts`, `useUnitMapActions.ts`, `useGameChoices.ts`.

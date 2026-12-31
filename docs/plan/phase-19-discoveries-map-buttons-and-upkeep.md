@@ -217,6 +217,9 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - **When the map is small, the words "Forage" and "Hunt" get smaller, down to 10 px,** so that they cover no "Move" label. This is so in the opening view at 1280x720. Option: hide them there. (Q238.3)
 - **Forage and Hunt on the map are gone while an action waits for its answer,** and the window they open has "Cancel" where others have "Close". (Q238.4, Q238.5)
 - **When a scouting unit can enter no uncovered tile, the sentence at the top says "so let it stay where it is",** in place of "so click “Stay here”". Option: "so click “Stay”". (Q238.6)
+- **When Food is missing, every "Scout" on the map has its own price tag.** Option: only one for all of them. (Q239.1)
+- **Screen readers hear where each "Scout" is seen from the unit**, such as "Scout, north-east of Human in Meadows". Option: none. (Q239.2)
+- **After a click on "Scout", the "Move" labels are gone too until the server has answered.** Option: they stay. (Q239.3)
 
 **Events on the map**
 
@@ -528,7 +531,13 @@ Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 
   - **For 12.2:** add "scout" to `UnitMapButton.ts` and `unitMapButtonsOf.ts`; `useUnitMapActions.ts` already hides the buttons during other choices and ignores double clicks, and `UnitMapButtons.tsx` leaves them out at small zooms. `unitButtonStyle.ts` places by action, so Scout needs the middle of its own tile.
     A button's `price` stands on a dark tag above it. Add `start_scouting` to `UNIT_INTENTS` if the buttons should be gone while it waits.
   - **For 13.2:** at 1280x720 the opening view has hexes of about 42 px radius, where Forage and the Move label at its left are less than 2 px apart. "Forage +1" is wider and has no room there at the present size. `mapActions.spec.ts` measures it at every zoom.
-- [ ] **12.2 Scout on the map** (small). One click sends `start_scouting` with the unit and the tile, which pays and uncovers in one step already. Names that tell the buttons apart by direction ("Scout, north-east of Human in Meadows"), never by number (`expectNoTileNumbers.ts`). `scoutOnMap.spec.ts`.
+- [x] **12.2 Scout on the map** (small). One click sends `start_scouting` with the unit and the tile, which pays and uncovers in one step already. Names that tell the buttons apart by direction ("Scout, north-east of Human in Meadows"), never by number (`expectNoTileNumbers.ts`). `scoutOnMap.spec.ts`.
+  - **Done (2026-12-31).** "Scout" stands in the middle of every undiscovered tile the selected unit can scout; one click pays and uncovers that tile (`GameScreenMapActions.test.tsx`, Q239). A second test in `mapActions.spec.ts` measures at every zoom, with 3 and 6 undiscovered tiles and with missing Food, that
+    no label covers another; it passes at all three sizes. `turnFlow.spec.ts` now begins its scouting by keyboard with the button on the map, in a real match. `turnFlow`, `scoutOnMap` and `firstPath` pass at all three sizes; `actOnMap`, `chooseOnMap`, `clickTargets`, `continueSavedGame`, `fullRoom`, `greyedOutButtons`,
+    `mapView`, `tileNames`, `undiscoveredMap`, `unitActions` and `yourTribe` at 1280x720 only. `check-time` 4.03 of 5 minutes, `game-screen-code` 444 of 600 KB, `initial-download` 171 of 200 KB.
+  - **`firstPath.spec.ts` is reliable now.** Zoomed out to the whole fog, the card with the steps lay over a tile to click for 27 of 60 units on 30 random maps. The test now zooms in again before it scouts, and scouts with the unit and the tiles lowest on the map (`scoutAndMove.ts`): on 60 random maps no tile was covered. It then passed twice at each size.
+    For players nothing changed: far zoomed out, the card can still cover a tile (Q230.1).
+  - **For tests:** the bottom bar's Scout button is `/^Scout(?!,)/u`; the ones on the map have a comma after "Scout" (`unitButtonsOnMap.ts`).
 - [ ] **13.1 The red mark** (small). Point 7. On every Inhospitable tile with own units, reachable by keyboard, with its explanation; at any zoom where the board can be read.
 - [ ] **13.2 "Move (free)", "Forage +1", "Hunt +1"** (large). Point 7. A painted label for each event colour (`art/`, beside `label-action.webp`), the explanation box, the longer labels at every zoom. `eventSpots.spec.ts`.
 - [ ] **15.1 The upkeep button and the stripes** (large). Point 8; UI2.6. `TrackMeters.tsx`, `trackMetersOf.ts`, `trackBoxesOf.ts` (loses 2 boxes), own and other boards, longest total on the button at the 3 sizes. The stripes also need words for a screen reader. No stripes: Q213.16.
