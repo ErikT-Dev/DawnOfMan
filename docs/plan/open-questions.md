@@ -7255,3 +7255,13 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   2. **The warning on another tribe's board.** "You will lose a unit" would be about the wrong tribe there, so it says "Will lose a unit". UI2.6 now says so. Option: with the player's name, for which there is no room at 1280x720.
   3. **Words for screen readers.** After the amount they hear "4 would be lost if the turn ended now" in place of "−4". Option: only the number.
 - **Where:** `src/client/UpkeepButton.tsx`, `upkeepTotalText.ts`, `trackMetersOf.ts`, `MeterAmounts.tsx`, `MeterBar.tsx`, `TrackMeters.module.css`; UI2.6 in `harness/spec/screens.md`.
+
+## Q243. The Upkeep window (phase 19, item 15.2)
+
+- **From:** the builder of item 15.2 (2027-01-01).
+- **Questions and solutions.** All easy to undo.
+  1. **A level that has reached a limit.** The tables can add up to more than 16 or less than -5, and then do not match the level shown. The small line under the trail then also says "Everything below adds up to 21, but the level stays between -5 and 16." UI2.6 says so now. Option: say nothing.
+  2. **Icons before every stat,** the window's title included, because UI2.9 asks for them everywhere; the approved picture has them only in the sum and the trail (as in Q233.2). Option: icons only where the picture has them.
+  3. **The words about another tribe:** "It pays now:", "Bob's tribe" on the trail and the column "Tribe" in place of "You". Option: the player's name everywhere, which can be too long for the one line of the sum and for the column.
+  4. **At 1280x720 the parts of the window stand a little closer together,** so that all of it shows without scrolling. Option: the approved distances, with scrolling.
+- **Where:** `src/client/UpkeepWindow.tsx`, `UpkeepSumLine.tsx`, `UpkeepTrail.tsx`, `UpkeepTable.tsx`, `UPKEEP_ROW_TEXTS.ts`, `upkeepTextsFor.ts`, `GameDialog.tsx`; UI2.6 in `harness/spec/screens.md`.

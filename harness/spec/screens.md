@@ -253,7 +253,9 @@ disagree, this file wins.
        what the tribe pays now as a sum, for its units and for its level; the upkeep trail from 0 to
        16, with what each point adds (TB7.4), lit up to the tribe's level, where a level below 0 is
        marked at 0 with its number; and everything that raises or lowers the level (TB7.1), with how
-       much each counts and how much of it the tribe has now.
+       much each counts and how much it adds or takes off for the tribe now. When that adds up to
+       more than 16 or less than -5, the window says the sum and that the level stays between them
+       (TB7.2).
   3. The resources in one row, with how many are held and how many fit ("Resources 2 of 6").
   4. Boxes for Action and Influence, Strength and Strength in effect, experience and craft, and the
      hex upgrades.
