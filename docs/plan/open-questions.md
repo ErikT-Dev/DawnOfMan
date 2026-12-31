@@ -7183,3 +7183,13 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   4. **Escape during a drag** puts the entry back, and nothing is sent. Option: a drag can only be let go.
   5. **The others slide aside** in 0.14 seconds; with `prefers-reduced-motion` they are in their new places at once, and the dragged entry still follows the mouse. Option: no sliding for anyone.
 - **Where:** `src/client/useTribeReordering.ts`, `useHeldEntry.ts`, `useMovedEntry.ts`, `useMovedAside.ts`, `reorderingHandlersOf.ts`, `GameStore.ts` (`acceptedOrder`).
+
+## Q236. Where the selection goes (phase 19, item 11.1)
+
+- **From:** the builder of item 11.1 (2026-12-31).
+- **Questions and solutions.** All easy to undo.
+  1. **Nobody left to act.** UI2.7 says that nothing new is selected. A tapped unit then stays selected; when the selected unit is lost, nothing is. Option: the lost unit's tile stays selected.
+  2. **A unit and a settlement on one tile.** The selection is of the tile, whose panel holds the unit's actions, so it follows the unit, also when the settlement was clicked in the list. Option: tell the two apart.
+  3. **Double clicks and held keys.** The panel used to close after each action. Now it stays or shows the next unit, so a double click on "Forage the land" would have foraged with two units. The second click of a double click takes no action in the panel, and a key held down presses no action button again. On the map the second click no longer selects or takes the selection away, so a double click on a tile to move to leaves the unit selected. Option: only the buttons on the map (Q213.9).
+  4. **Choices made in the panel** (what to give up, Plenty's choice, resources of a trade) go back to their start after an accepted action, as they did when the panel closed. After a refused action they stay. Option: they stay until changed.
+- **Where:** `src/client/tileSelectionAfter.ts`, `nextUnitInLine.ts`, `useSelectedHex.ts`, `hexClicksOf.ts`, `UnitActions.tsx`, `ActionButton.tsx`, `useStateUntilNextVersion.ts`.

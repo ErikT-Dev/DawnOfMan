@@ -206,6 +206,9 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - **With the keyboard, Shift and the left or right arrow key move an entry of "Your tribe"** one place at a time; the new order is saved when Shift is let go. The entry says so when the keyboard reaches it. Option: other keys, or picking the entry up and putting it down with Space. (Q235.1)
 - **A changed order that still waits for the server has a dashed line around the moved entry.** Option: no mark, only the message "Changing the order." as for every action. (Q235.2)
 - **Escape during a drag puts the entry back.** Option: a drag can only be let go. (Q235.4)
+- **When the selected unit is lost and no other can act, nothing is selected.** A unit that is only tapped stays selected then. Option: the tile stays selected. (Q236.1)
+- **On a tile with a unit and a settlement of the player, the selection follows the unit,** also when the settlement was clicked. Option: tell the two apart. (Q236.2)
+- **The second click of a double click, and a key held down, take no action for the next unit,** and a double click on the map no longer takes the selection away. Option: only for the buttons on the map. (Q236.3)
 
 **Events on the map**
 
@@ -488,6 +491,14 @@ Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 
   - **For later items:** `stubLayout.ts` now gives component tests `matchMedia` (nothing matches) and `Element.animate` (does nothing).
 - [ ] **11.1 The selection stays and goes on** (large). Point 6; Q213.11 and Q214.4. `useSelectedHex.ts` keeps a tile and `useGameChoices.ts` clears it in `send`: it must follow the unit instead, by what item 5.2 gives it, also over moves, a scouting's last step and an attack. Then the next in line.
   A refused action leaves the selection where it was.
+  - **Stopped (2026-12-31):** done so far: the selection follows the unit by its `id` and goes on to the next in line, with its component tests (`GameScreenSelection.test.tsx`) and Q236; types, lint and the component tests of the game screen pass.
+    Next: the browser tests `turnFlow` (new, never run yet), `unitActions`, `firstPath`, `scoutOnMap` at all three sizes (a run was cut short; `actOnMap` and `chooseOnMap` had passed at 1280x720), then `eventSpots`, `tileNames`, `sharedPlace`, `clickTargets` and `yourTribe`; the full `npm run check`, which has not run on this code; then tick the item. Uncommitted changes: no.
+  - **How it works:** `tileSelectionAfter.ts` decides the selection from each new view. A unit's selection holds its `id`, whether it could act, and the line as last seen, so a lost unit still has a next one. It waits during a scouting or a choice, and is on the scouting unit also after the page was opened again. `send` clears nothing any more.
+  - **For 11.2:**
+    - The start of a turn belongs in `tileSelectionAfter.ts`; `useSelectedHex.ts` also calls it for the first view. `nextUnitInLine.ts` finds the first unit that can act.
+    - Not built yet: a unit the game selects, also the next in line, is not brought into view (`show` of `useListedTile.ts`), and does not take the place of a Find that was opened over a tile. An open chat stays, because the game's selection does not go through `openTile`.
+    - `TileChoiceButtons.tsx` moves the focus to the first glowing tile when the choice changes and a button has the keyboard focus, also out of an open window. That must not happen for a selection by the game.
+    - A click on the entry that is already selected takes the selection away. Browser tests select with `selectInList.ts`, which leaves a selected entry alone; `moveIfPossible.ts` and tests that click the first unit need it once a turn begins with a unit selected.
 - [ ] **11.2 The turn begins with a unit** (large). Q213.12, Q214.2 and 3. The map moves as from the list (`useListedTile.ts`, `show`). An open chat stays (`usePlaceUnderTribes.ts`), the focus stays in a text field or window. A choice of the morning comes first (TB1.2). Browser test: a whole turn with the
   keyboard alone (exit criterion).
 - [ ] **12.1 "Move", "Stay", Forage and Hunt on the map** (large). Point 3; UI2.2, UI2.5, UI2.11, Q213.9, Q214.5. `moveChoiceOf.ts`, `scoutingChoiceOf.ts`; new labels beside `TileChoiceButtons.tsx`, with its `SMALLEST_RADIUS_WITH_TEXT`, `ignoreHeldKey`, `useRepeatedClick.ts` and
