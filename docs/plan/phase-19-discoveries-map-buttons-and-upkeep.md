@@ -177,7 +177,11 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - **While the game asks you for a choice, it stands in the bottom bar in place of your units and Scout**, as before; the tile's buttons and End turn stay, in grey. Option: Scout in grey beside it. (Q227.1)
 - **End turn works after you press Scout and before you uncover the first tile**, because nothing has been paid yet. Option: grey until you cancel. (Q227.2)
 - **"Domesticate" is one grey button while no tile is in reach**, and one button for animals and one for grains when there is. Option: always both. (Q227.3)
-- **A trade with more resources than your Influence pays for still gets a message** instead of a grey button. Option: a price for every selection. (Q227.5)
+- **A trade is grey also when the resources you tick cost more Influence than you have** ("Needs 2 Influence"). Option: a message after the click. (Q228.1, in place of Q227.5)
+- **The board's buttons, "Use all again" and all abilities always stand there on your own board**, in grey while they cannot be used, also in another player's turn; until now they were hidden then. Option: hide those that are used up. (Q228.2)
+- **"Master" is one grey button while there is nothing to master**, and one button for each thing there is. Option: no button. (Q228.3)
+- **"Discover" is grey until you choose a discovery on its card**, and says so. Option: a message after the click. (Q228.4)
+- **After the match the buttons in Discoveries and Traditions stay, in grey**, while those on the board and in the tile's panel go. Option: hide them all. (Q228.5)
 
 **The map's buttons**
 
@@ -252,6 +256,8 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - `harness/required.yaml`: 1 new scenario of `event-hints.yaml`, about the finished match, with phase 19. (item 7)
 - `tools/harness/viewsForThen.ts` and `tools/simulator/findViewProblems.ts`: they read what the view now says about the events on a unit's tile. (item 7)
 - `tools/check/headingAndButtonTexts.ts`: the check that the painted font has every letter of the buttons also reads the buttons that can be greyed out, which are a part of their own now (`ActionButton`). (item 8.1)
+- `harness/required.yaml`: 1 new scenario of `unavailable-actions.yaml`, about a trade that takes too many resources, with phase 19. (item 8.2)
+- `tools/harness/` (`viewsForThen.ts`, `whyNotForThen.ts`) and `tools/simulator/` (`findViewProblems.ts`, `tribeActionsOffered.ts`): the field `board_actions` goes, because `why_not` says the same and more, and a trade is checked with every number of resources. (item 8.2)
 
 ## Waiting for the owner
 
@@ -404,8 +410,13 @@ Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 
     `box_marked`, `nothing_to_master` and `vote_limit` a short one. In tests, `sampleView` and `withTileChoices` fill the checks of units, trades and End turn; `withActionsRefused` and `whyNotOf` help. The other checks of `sampleView` still say `game_over`.
   - **For 10.1:** `UnitControls.tsx` hides the two lists during a scouting, as before, and keeps Scout there in grey.
   - **For 11.1, 12.1:** End turn can be pressed while a scouting is only being chosen (Q227.2).
-- [ ] **8.2 Every other button in a match** (large). `BoardActionButton.tsx`, `RowCard.tsx`, `StealButton.tsx`, `DiscoverButton.tsx`, `MasterControls.tsx`, `TraditionItem.tsx`, `SpiritGuidanceList.tsx`, `AbilityControl.tsx`, `CloseVoteQuestion.tsx`, `MatchMenuItems.tsx`; `isFreeToAct.ts` hides some today.
+- [x] **8.2 Every other button in a match** (large). `BoardActionButton.tsx`, `RowCard.tsx`, `StealButton.tsx`, `DiscoverButton.tsx`, `MasterControls.tsx`, `TraditionItem.tsx`, `SpiritGuidanceList.tsx`, `AbilityControl.tsx`, `CloseVoteQuestion.tsx`, `MatchMenuItems.tsx`; `isFreeToAct.ts` hides some today.
   A button that waits for the server's answer may stay `disabled`.
+  - **Done (2026-12-31).** Take, Steal, Discover, Master, Adopt, the spirit guidances, the board's buttons, abilities and Close match use `ActionButton` and `own.actionChecks` (Q228); `own.boardActions` is gone. A trade's reason counts the resources ticked: `trades[].checksByResourcesTaken`, by how many are
+    taken. The answers to a close vote stay as they were. A reason that stayed on the screen when the mouse left a button while the panel still scrolled is fixed (`useBesideWhilePointed.ts`). `game-screen-code` 435 of 600 KB, `initial-download` 164 of 200 KB,
+    `server-cpu-per-action` 5.06 of 10 ms, `check-time` 4.56 of 5 minutes (also 4.56 on the commit before, in the same hour; three earlier runs of the day failed only on time: two time-outs in tests this item does not touch, and 5.34 minutes).
+  - **For later items, browser tests:** the reasons of grey buttons are in the page also while they are hidden, so `getByText("Your turn")` also finds "It is not your turn."; give `exact: true`. A made-up view whose server refuses must say `possible` in `actionChecks` (`viewWithTraditions.ts`).
+  - **For later items, component tests:** `sampleView` now offers every action; `withPossibleActions` fills the checks again after a change of the view, and `withActionsRefused` refuses them all.
 - [ ] **9.1 The limit of the map** (large). Point 9; UI2.2, Q213.18, Q214.8. One pure function from camera and room to the allowed camera, used for dragging, arrow keys and zooming (`useMapCamera.ts`, `zoomCamera.ts`). The camera's room is the part between the panels (`useMapRoom.ts`), the map is
   `FOG_HEXES`, seen under `CAMERA_TILT`. The places where at most a given share is outside form a convex shape, so the nearest allowed place is always one place and the map slides along its edge. Drag from the start's camera, so that nothing is saved up beyond the edge.
   Tests: every tile of `FOG_HEXES` can be brought whole into the room, at every zoom and in rooms from 1280x720 to 2560x1440.

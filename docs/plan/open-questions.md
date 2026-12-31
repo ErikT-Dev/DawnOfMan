@@ -7102,3 +7102,17 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   4. **Trade stands with every unit,** as before, like Exhaust and Recover, although only a Human within trade range makes it possible. UI2.5 says so now. Option: only with a Human.
   5. **A trade that takes resources costs Influence for them,** which the view's reason does not know: it is about the trade itself. A trade with too many resources is still answered by the message above the board. Option: a price for every selection of resources in the view.
 - **Where:** `src/client/ActionButton.tsx`, `unitTileActionsOf.ts`, `unitIntentsOf.ts`, `ScoutButton.tsx`, `BottomBar.tsx`; `harness/spec/screens.md` UI2.5 and UI2.7.
+
+## Q228. Greyed out buttons on the board, in the windows and in the menu (phase 19, item 8.2)
+
+- **From:** the builders of item 8.2 (2026-12-31).
+- **Questions and solutions.** All easy to undo.
+  1. **A trade that takes resources costs Influence for them (TR1.5).** The view now gives the reason for each number of resources taken, so the buttons turn grey as soon as the resources ticked cost too much. This replaces Q227.5. UI2.5 says so, with a scenario. Option: a message after the click.
+  2. **What was hidden on the player's own board stays there in grey** (UI2.12): turning Influence into craft, the experience boxes, "Use all again" while no box is used, and abilities that are used up or have nothing to work on, also in another player's turn or while a choice waits.
+     The choices of what to give up still show only when the player can act. Option: hide what is used up.
+  3. **"Master" is one grey button** while there is nothing to master, as with "Domesticate" (Q227.3). UI2.8 says so. Option: no button.
+  4. **"Discover" is grey until a discovery is chosen on its card,** with the sentence "Choose a discovery on this card first."; a reason from the rules comes first. UI2.8 says so. Option: a message after the click.
+  5. **After the match, and for a player who has left it,** the board and the tile's panel have no action buttons (UI2.5), but the windows Discoveries and Traditions can still be opened, and their buttons stay in grey, as they did before. UI2.8 says so. Option: hide them.
+  6. **The view's `boardActions` goes,** because `actionChecks` says the same with the reason. Two scenarios of `board-help.yaml` now check `why_not` in place of `board_actions`, with the same meaning, and the field leaves `HARNESS.md`. The message's shape changes under `PROTOCOL_VERSION` 17, which this phase raised already. Option: keep both.
+  7. **Buttons that answer a question stay as they are:** the answers to a close vote and leaving the match are switched off only while the server's answer is awaited.
+- **Where:** `src/rules/tradeChecksOf.ts`; `src/client/ActionButton.tsx` and the buttons that use it, `ABILITY_REASON_TEXTS.ts`, `SHORT_REASON_TEXTS.ts`; `harness/spec/screens.md` UI2.5 and UI2.8; `harness/scenarios/unavailable-actions.yaml` and `board-help.yaml`.
