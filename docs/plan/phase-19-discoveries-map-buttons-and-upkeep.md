@@ -658,7 +658,7 @@ The drafts for the match saved by version 9 (`v9-specs`, never run) and the fail
 | Builder 13.2 | 22.0 | 170 k | 39 | blocked: built; the full check waits for port 2049 |
 | Builder 15.1 | 24.0 | 195 k | 39 | built; the full check waits for port 2049 |
 | Builder 15.2 | 25.6 | 220 k | 43 | built; the full check waits for port 2049 |
-| Builder 17 and finisher | not noted | not noted | not noted | stopped by the owner: 17 done; findings F1 and F2; the rest under Finish |
+| Builder 17 and finisher | 38.2 | 212 k | 88 | stopped by the owner: 17 done; findings F1 and F2; the rest under Finish |
 
 ## Report
 
