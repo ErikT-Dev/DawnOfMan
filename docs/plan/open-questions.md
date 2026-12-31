@@ -7142,3 +7142,15 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Solution.** The spec stands and the code changes. A drag or an arrow key moves the map only the way it goes: straight to the side, it stops at the edge. A drag at an angle still moves the map along the edge, or it would get stuck there; UI2.2 now says so.
   Options: let the map slide on, and say so in the spec; or stop every drag dead at the edge. Easy to undo.
 - **Where:** `src/client/map/limit/panToTheEdge.ts`, `src/client/map/useMapCamera.ts`; `harness/spec/screens.md` UI2.2.
+
+## Q232. The check within its time again (phase 19, before item 14.2)
+
+- **From:** the fixer of `check-time` (2026-12-31). The check took 5.13 of its 5 minutes on a quiet computer. It now takes 4.0 to 4.1. No match, seed, scenario, invariant or limit changed.
+- **Questions and solutions:**
+  1. **The rules engine does less for the same answers.** What the cards of a tribe do is read ahead at the start, for each discovery and number of masterings, instead of every time (`techReadingsOf.ts`). While it is not a player's turn, the reasons why their units cannot act are no longer all worked out and then replaced by "not your turn".
+     The 34 simulated matches give exactly the same results as before, and 6,466 views from 10 of them are the same to the letter. The server needs about half the time for an action. Option: the engine as it was, and a check over its time. Easy to undo.
+  2. **The simulator compares views with a comparison of its own** (`isSameData.ts`), twice as fast as the one of Node on a late view, and tested to give the same answers. It checks the same after every step. Option: Node's own. Easy to undo.
+  3. **ESLint runs as two steps side by side:** the source, and everything else (`lint:source`, `lint:others`). Together they look at the same 3,525 files, once each, with the same rules. Option: one step, which ended after the harness. Easy to undo.
+  4. **The site scenarios use 4 local servers instead of 5** on 8 threads (still 2 on GitHub), and the simulator starts with its longest matches. More at once only made everything slower. Easy to undo.
+- **Tried and left out:** playing each long match in two halves side by side (no faster, as the processor is already full), and running ESLint with its own workers (each reads all types again).
+- **Where:** `src/rules/`, `tools/simulator/`, `tools/harness/SITE_SCENARIO_SERVERS.ts`, `package.json`.

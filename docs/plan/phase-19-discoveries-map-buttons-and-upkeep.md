@@ -263,6 +263,9 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - `tools/check/headingAndButtonTexts.ts`: the check that the painted font has every letter of the buttons also reads the buttons that can be greyed out, which are a part of their own now (`ActionButton`). (item 8.1)
 - `harness/required.yaml`: 1 new scenario of `unavailable-actions.yaml`, about a trade that takes too many resources, with phase 19. (item 8.2)
 - `tools/harness/` (`viewsForThen.ts`, `whyNotForThen.ts`) and `tools/simulator/` (`findViewProblems.ts`, `tribeActionsOffered.ts`): the field `board_actions` goes, because `why_not` says the same and more, and a trade is checked with every number of resources. (item 8.2)
+- `package.json`: ESLint runs as two steps side by side, `lint:source` and `lint:others`, both named in `check`; together they look at the same files with the same rules. (Q232.3)
+- `tools/harness/SITE_SCENARIO_SERVERS.ts`: 4 local servers for the site scenarios instead of 5. (Q232.4)
+- `tools/simulator/` (`isSameData.ts` new, the 5 files that compare with it, `findStepProblems.ts`, `findShorelineLeaks.ts`, `simulateInParallel.ts`): the same checks after every step with less computing, and the longest matches first. (Q232.2, Q232.4)
 
 ## Waiting for the owner
 
@@ -442,10 +445,11 @@ Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 
 - [x] **16 The player's colour beside "Your board"** (small). Point 10; UI2.6. `TribeBoard.tsx`, the `swatch` of `TribeCardHeader.tsx`, at 17 px.
   - **Done (2026-12-31).** `BoardHeading.tsx` and `PlayerSwatch.tsx`, which the Tribes panel uses too, for the player's own and every other board, as in the approved picture. The heading's text for screen readers names the colour ("Your board, blue"); the region is still called "Your board".
     `tribeBoards.spec.ts` passes locally at all three sizes. `game-screen-code` 437 of 600 KB, `check-time` 4.52 of 5 minutes.
-- [ ] **14.1 Larger event pictures** (small). Point 5. `art/event-icons/event_icons.mjs` makes the present 264 px ones; 190 px on the screen needs about 760 px at 2560x1440 on a sharp screen. Loaded only when the window opens, and not counted in `match-pictures` (`tools/harness/MATCH_PICTURES.ts`).
+- [x] **14.1 Larger event pictures** (small). Point 5. `art/event-icons/event_icons.mjs` makes the present 264 px ones; 190 px on the screen needs about 760 px at 2560x1440 on a sharp screen. Loaded only when the window opens, and not counted in `match-pictures` (`tools/harness/MATCH_PICTURES.ts`).
   - **Built (2026-12-31).** `public/event-icons/large/` has the 3 pictures at 760 px, 52 to 57 KB each. They are painted anew at that size, not enlarged, by the same script, which still makes the small ones byte for byte as they were. Nothing loads them yet, and `match-pictures` does not count them.
   - **Not ticked: the full check is not green, only for `check-time`.** Every step passes, but it took 5.29, 5.51 and 5.42 of 5 minutes with this item. The commit before it (item 16) took 4.52 minutes at first and 5.42 when it was run again among these, so this item, which adds only pictures
     and their script, is not the cause. All test steps were 15 to 25 % slower. A browser tab that used about one core was running for part of the time, but the last run was as slow after it had gone quiet, so the cause is not known. Next: one full check when the computer is quiet; when it is green, tick this item.
+  - **Ticked (2026-12-31):** the check is green within its time, 4.00 and 4.13 of 5 minutes (5.13 before), after the engine, the simulator and ESLint were made faster (Q232). `server-cpu-per-action` 3.01 of 10 ms (6.16 before).
   - **For 14.2:** `/event-icons/large/` holds `inhospitable.webp`, `easy-going.webp` and `plenty.webp`; name them in a constant beside `EVENT_PICTURES.ts` and use it only inside the window, so that they load when it opens.
 - [ ] **14.2 The Events window** (large). Point 5; UI2.3. `EventSpotCard.tsx`, `GameWindow.ts`, `OpenGameWindow.tsx`, `GameDialog.tsx` (wide). `EVENT_SPOT_TEXTS.ts` becomes the one source of the texts, with a test against E1.4 to E1.7. `eventSpots.spec.ts`; 0, 1 and 3 empty cards.
 - [ ] **10.1 "Your tribe", the list** (large). Point 6; UI1.3, UI2.7. `UnitControls.tsx`, `PieceRow.tsx` and `PieceButton.tsx` (`TribePieces.tsx` uses `PieceList.tsx` too and gets no numbers, Q213.13). Numbers, the tapped look, the 4 steps, measured, never more than 2 lines; the full text on pointing.
