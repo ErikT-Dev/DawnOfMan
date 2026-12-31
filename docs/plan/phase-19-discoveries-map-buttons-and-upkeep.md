@@ -574,6 +574,7 @@ For the finisher, besides `phase-helpers.md`: tick off the 10 points of the note
 | Builder 11.1 | 12.2 | 258 k | 33 | stopped by the owner: built, browser tests and full check still to run |
 | Builder 11.1, the rest | 18.2 | 96 k | 16 | done |
 | Builder 11.2 | 55.2 | 285 k | 73 | done |
+| Builder 12.1 | 54.8 | 339 k | 76 | done |
 
 ## Report
 
