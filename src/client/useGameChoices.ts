@@ -18,6 +18,7 @@ import { useScouting } from "./useScouting";
 import { useSelectedHex } from "./useSelectedHex";
 import { useTileAction } from "./useTileAction";
 import { useTileChoosing } from "./useTileChoosing";
+import { useUnitMapActions } from "./useUnitMapActions";
 import { waitingTileChoiceOf } from "./waitingTileChoiceOf";
 
 function moveUnlessMoving(
@@ -27,6 +28,32 @@ function moveUnlessMoving(
 ): TileChoice | null {
   const isMoving = pending.some(({ intent }) => intent.type === "move");
   return isMoving ? null : moveChoiceOf(view, unit);
+}
+
+type Steps = Pick<GameChoices, "send"> & {
+  readonly takeStep: (step: TileStep) => void;
+};
+
+function stepsOf(
+  store: GameStore,
+  scoutFrom: (unit: HexKey | null) => void,
+  startAction: (action: TileAction | null) => void,
+): Steps {
+  function send(intent: GameIntent): void {
+    store.sendIntent(intent);
+    if (intent.type !== "start_scouting") {
+      scoutFrom(null);
+      startAction(null);
+    }
+  }
+  function takeStep(step: TileStep): void {
+    if (step.kind === "send") {
+      send(step.intent);
+    } else {
+      startAction(step.action);
+    }
+  }
+  return { send, takeStep };
 }
 
 export function useGameChoices(
@@ -40,23 +67,12 @@ export function useGameChoices(
   const tileAction = useTileAction(view);
   const isChoosingForAction = tileAction.choice !== null;
   const asked = waitingTileChoiceOf(view, pending) ?? tileAction.choice;
-  function send(intent: GameIntent): void {
-    store.sendIntent(intent);
-    if (intent.type !== "start_scouting") {
-      scoutFrom(null);
-      tileAction.start(null);
-    }
-  }
-  function takeStep(step: TileStep): void {
-    if (step.kind === "send") {
-      send(step.intent);
-    } else {
-      tileAction.start(step.action);
-    }
-  }
+  const { send, takeStep } = stepsOf(store, scoutFrom, tileAction.start);
   const choice = scouting?.choice ?? asked ?? moveUnlessMoving(view, pending, selectedUnit);
-  const isByGame = gamePick !== null && scouting === null && asked === null;
+  const isUnitFree = scouting === null && asked === null;
+  const isByGame = gamePick !== null && isUnitFree;
   const tileChoosing = useTileChoosing(choice, isByGame, takeStep);
+  const mapActions = useUnitMapActions(view, pending, isUnitFree ? selectedUnit : null, send);
   function chooseTileFor(action: TileAction | null): void {
     tileChoosing.letGo();
     tileAction.start(action);
@@ -76,6 +92,7 @@ export function useGameChoices(
     scouting,
     isChoosingForAction,
     tileChoosing,
+    mapActions,
     tilesInView: listed.tilesInView,
     pointed: listed.pointed,
     chooseHex,

@@ -33,7 +33,7 @@ type ScoutingPlan = {
   readonly first: { readonly at: HexKey; readonly place: number };
   readonly second: HexKey | undefined;
   readonly to: ListedUnit;
-  readonly lastStep: "Move here" | "Stay here";
+  readonly lastStep: "Move" | "Stay";
 };
 
 function plannedScouting(state: GameState): ScoutingPlan {
@@ -51,11 +51,11 @@ function plannedScouting(state: GameState): ScoutingPlan {
         first: { at, place },
         second: fog.find((other) => other !== at),
         to: { place: listedAt, name: pieceText(view, kind, isEntered ? at : unit) },
-        lastStep: isEntered ? "Move here" : "Stay here",
+        lastStep: isEntered ? "Move" : "Stay",
       };
     });
   });
-  const plan = plans.find(({ lastStep }) => lastStep === "Move here") ?? plans[0];
+  const plan = plans.find(({ lastStep }) => lastStep === "Move") ?? plans[0];
   if (plan === undefined) {
     throw new Error("no unit has a face-down hex next to it");
   }

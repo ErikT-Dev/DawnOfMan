@@ -16,8 +16,8 @@ import { tileButtonNames } from "./testing/tileButtonNames";
 import { viewWithMoves } from "./testing/viewWithMoves";
 
 const FIRST_ACTION = v.parse(ACTION_ID_SCHEMA, "action-1");
-const TO_MEADOWS = "Move here: Meadows with grains";
-const TO_TAIGA = "Move here: Human in Taiga";
+const TO_MEADOWS = "Move: Meadows with grains";
+const TO_TAIGA = "Move: Human in Taiga";
 
 function openWithView(view: PlayerView): FakeGameRooms {
   const rooms = new FakeGameRooms();

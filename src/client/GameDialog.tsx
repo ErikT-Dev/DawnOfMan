@@ -7,6 +7,7 @@ type Props = {
   readonly title: string;
   readonly size: "wide" | "medium" | "narrow";
   readonly surface?: PanelSurface;
+  readonly closeLabel?: string;
   readonly onClose: () => void;
   readonly children: ReactNode;
 };
@@ -15,6 +16,7 @@ export function GameDialog({
   title,
   size,
   surface = "slate",
+  closeLabel = "Close",
   onClose,
   children,
 }: Props): ReactElement {
@@ -35,7 +37,7 @@ export function GameDialog({
             {title}
           </h2>
           <button type="button" className={styles["button"]} onClick={onClose}>
-            Close
+            {closeLabel}
           </button>
         </div>
         {children}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactElement, type RefObject } from "react";
 import type { HexKey } from "../shared/HexKey";
 import type { PlayerView } from "../shared/PlayerView";
+import { SMALLEST_RADIUS_WITH_TEXT } from "./SMALLEST_RADIUS_WITH_TEXT";
 import { shouldFocusTiles } from "./shouldFocusTiles";
 import { StatText } from "./icons/StatText";
 import { ignoreHeldKey } from "./ignoreHeldKey";
@@ -21,8 +22,6 @@ type Props = {
   readonly isKeyboardInUse: RefObject<boolean>;
   readonly onFocusTile: (at: HexKey) => void;
 };
-
-const SMALLEST_RADIUS_WITH_TEXT = 40;
 
 function lookOf({ tone }: TileToChoose, isPicked: boolean, isMark: boolean): string {
   const look = isPicked ? "action" : "label";

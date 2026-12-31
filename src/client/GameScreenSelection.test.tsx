@@ -56,7 +56,7 @@ function answerFirstAction(rooms: FakeGameRooms, type: "accepted" | "refused"): 
 describe("the selection during a turn", () => {
   it("goes with a unit that moves, and stays with it while it can still act", () => {
     const rooms = openWithSelected(A);
-    pressButton("Move here: Forest with mushrooms");
+    pressButton("Move: Forest with mushrooms");
     expect(selectedTiles()).toEqual([A]);
     deliverView(rooms, viewOfUnits([{ id: 1, at: FREE, canAct: true }, ...without(1)]));
     expect(selectedTiles()).toEqual([FREE]);
@@ -151,7 +151,7 @@ describe("the selection during a turn", () => {
 
   it("follows a unit that the server moves onto a tile selected before its answer", () => {
     const rooms = openWithSelected(A);
-    pressButton("Move here: Forest with mushrooms");
+    pressButton("Move: Forest with mushrooms");
     selectOnMap(EMPTY);
     deliverView(rooms, viewOfUnits([{ id: 1, at: EMPTY, canAct: true }, ...without(1)]));
     deliverView(rooms, viewOfUnits([{ id: 1, at: FREE, canAct: true }, ...without(1)]));

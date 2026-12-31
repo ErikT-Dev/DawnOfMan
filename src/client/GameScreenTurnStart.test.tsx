@@ -13,7 +13,7 @@ import { selectOnMap } from "./testing/selectOnMap";
 import { viewOfUnits } from "./testing/viewOfUnits";
 
 const [A, B, C, SETTLED] = ["0,0", "1,0", "2,0", "4,0"] as const;
-const MOVE = "Move here: Forest with mushrooms";
+const MOVE = "Move: Forest with mushrooms";
 const MORNING_CHOICE = { kind: "make_room", by: 1, resource: "Idea" } as const;
 
 function openWithView(view: PlayerView): FakeGameRooms {

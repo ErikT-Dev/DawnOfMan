@@ -72,6 +72,7 @@ export function GameMap(props: Props): ReactElement {
         <MapTileButtons
           {...tiles}
           tilesInView={props.tilesInView}
+          mapActions={props.mapActions}
           camera={camera}
           room={room}
           onChooseHex={chooseHexUnlessDragged}

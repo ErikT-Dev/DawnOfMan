@@ -23,11 +23,11 @@ function tilesOf({ unit, canUncover, canEnter }: ScoutingView): ReadonlyArray<Ti
     return canUncover.map((at) => uncoverTile(at, { type: "uncover", at }));
   }
   const moves = canEnter.map((at) =>
-    goldTile(at, { label: "Move here", action: null }, { type: "finish_scouting", moveTo: at }),
+    goldTile(at, { label: "Move", action: null }, { type: "finish_scouting", moveTo: at }),
   );
   const stay: TileToChoose = {
     at: unit,
-    label: "Stay here",
+    label: "Stay",
     action: null,
     tone: "pale",
     step: { kind: "send", intent: { type: "finish_scouting" } },
@@ -45,7 +45,7 @@ function sentenceOf(view: PlayerView, scouting: ScoutingView, unitName: string):
     return `${found}Click a tile you uncovered to move there, or stay where you are.`;
   }
   const tiles = scouting.opened.length === 1 ? "that tile" : "the tiles you uncovered";
-  return `${found}Your ${unitName} cannot enter ${tiles} now, so click “Stay here”.`;
+  return `${found}Your ${unitName} cannot enter ${tiles} now, so let it stay where it is.`;
 }
 
 function startChoice(view: PlayerView, unit: HexKey, unitName: string): ScoutingChoice | null {

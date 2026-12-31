@@ -4,6 +4,7 @@ import type { PlayerView } from "../../shared/PlayerView";
 import { TileButtons } from "../TileButtons";
 import type { TileChoosing } from "../TileChoosing";
 import type { TilesInView } from "../TilesInView";
+import type { UnitMapActions } from "../UnitMapActions";
 import { useScreenScale } from "../useScreenScale";
 import { CAMERA_TILT } from "./CAMERA_TILT";
 import { FOG_HEXES } from "./FOG_HEXES";
@@ -19,6 +20,7 @@ type Props = {
   readonly selected: HexKey | null;
   readonly tilesInView: TilesInView | null;
   readonly tileChoosing: TileChoosing;
+  readonly mapActions: Pick<UnitMapActions, "buttons" | "take">;
   readonly camera: MapCameraControl;
   readonly room: MapRoom | null;
   readonly onChooseHex: (at: HexKey) => void;
@@ -27,7 +29,7 @@ type Props = {
 const KEYBOARD_FOCUS = ":focus-visible";
 
 export function MapTileButtons(props: Props): ReactElement | null {
-  const { view, selected, tileChoosing, camera, room, onChooseHex } = props;
+  const { view, selected, tileChoosing, mapActions, camera, room, onChooseHex } = props;
   const screenScale = useScreenScale();
   const scene = room === null ? null : scenePlaceOf(FOG_HEXES, CAMERA_TILT, camera.camera, room);
   useTilesInView({
@@ -65,6 +67,10 @@ export function MapTileButtons(props: Props): ReactElement | null {
         take: () => {
           camera.unlessDragged(tileChoosing.take)(undefined);
         },
+      }}
+      mapActions={{
+        buttons: mapActions.buttons,
+        take: camera.unlessDragged(mapActions.take),
       }}
       placeOf={placeOf}
       onFocusTile={bringIntoView}

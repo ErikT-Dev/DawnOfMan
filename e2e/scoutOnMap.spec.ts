@@ -112,7 +112,7 @@ test("a player scouts on the map in three steps", async ({ page, browser, baseUR
   });
   await test.step("one click lets the unit move or stay, and the stormy tile says why it is closed", async () => {
     await showMadeUpView(page, lastStep);
-    await expect(tiles).toHaveText(["Move here", "Stay here"]);
+    await expect(tiles).toHaveText(["Move", "Stay"]);
     await expect(page.getByRole("list", { name: "Tiles that cannot be entered" })).toHaveText(
       "Storm: closed",
     );
@@ -124,7 +124,7 @@ test("a player scouts on the map in three steps", async ({ page, browser, baseUR
       await page.mouse.move(x, y);
       await page.mouse.down({ clickCount: 2 });
       await page.mouse.up({ clickCount: 2 });
-      await expect(tiles).toHaveText(["Move here", "Stay here"]);
+      await expect(tiles).toHaveText(["Move", "Stay"]);
     }
     for (const key of ["Enter", "Space"]) {
       await page.evaluate(() => {
@@ -136,13 +136,13 @@ test("a player scouts on the map in three steps", async ({ page, browser, baseUR
       await tiles.first().focus();
       await page.keyboard.down(key);
       await page.keyboard.up(key);
-      await expect(tiles).toHaveText(["Move here", "Stay here"]);
+      await expect(tiles).toHaveText(["Move", "Stay"]);
     }
     expect(finished()).toEqual([]);
     await tiles.last().press("Enter");
     await expect.poll(() => finished().map(({ moveTo }) => moveTo)).toEqual([undefined]);
     await page.reload();
-    await expect(tiles).toHaveText(["Move here", "Stay here"]);
+    await expect(tiles).toHaveText(["Move", "Stay"]);
     await tiles.first().click();
     await expect
       .poll(() => finished().map(({ moveTo }) => moveTo))

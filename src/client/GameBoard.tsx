@@ -4,6 +4,7 @@ import type { PlayerView } from "../shared/PlayerView";
 import type { RoomView } from "../shared/RoomView";
 import { AskedRematch } from "./AskedRematch";
 import { BottomBar } from "./BottomBar";
+import { ForageQuestion } from "./ForageQuestion";
 import type { GameChoices } from "./GameChoices";
 import { GameHud } from "./GameHud";
 import { GameLeftColumn } from "./GameLeftColumn";
@@ -48,9 +49,9 @@ type DrawnGame = Pick<GameMapProps, "view" | "selectedHexPicture"> & {
 };
 
 function mapPropsOf({ choices, found, ...drawn }: DrawnGame): GameMapProps {
-  const { selected, tileChoosing, tilesInView, pointed, chooseHex } = choices;
+  const { selected, tileChoosing, mapActions, tilesInView, pointed, chooseHex } = choices;
   const foundTiles = choices.scouting === null ? found : null;
-  const tiles = { selected, tileChoosing, tilesInView, pointed, foundTiles };
+  const tiles = { selected, tileChoosing, mapActions, tilesInView, pointed, foundTiles };
   return { ...drawn, ...tiles, onChooseHex: chooseHex };
 }
 
@@ -109,6 +110,7 @@ export function GameBoard(props: Props): ReactElement {
           {vote}
           <AskedRematch room={room} store={store} state={state} />
         </OpenGameWindow>
+        <ForageQuestion view={view} mapActions={choices.mapActions} />
       </GameHud>
     </section>
   );

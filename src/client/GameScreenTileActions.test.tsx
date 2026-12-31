@@ -11,7 +11,7 @@ import { tileButtonNames } from "./testing/tileButtonNames";
 import { viewWithMoves } from "./testing/viewWithMoves";
 import { withTileChoices } from "./testing/withTileChoices";
 
-const MOVE_HERE = "Move here: Meadows with grains";
+const MOVE_HERE = "Move: Meadows with grains";
 const EXHAUST_THIS = "Exhaust this: Meadows with grains";
 
 function viewWithExhausting(exhaust: ReadonlyArray<HexKey> = ["1,0"]): PlayerView {
