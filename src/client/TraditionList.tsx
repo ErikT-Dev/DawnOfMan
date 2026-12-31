@@ -14,7 +14,6 @@ import styles from "./TraditionsWindow.module.css";
 type Props = {
   readonly view: PlayerView;
   readonly tribe: TribeView;
-  readonly canAct: boolean;
   readonly onSend: (intent: GameIntent) => void;
   readonly onChooseTile: (action: TileAction) => void;
 };

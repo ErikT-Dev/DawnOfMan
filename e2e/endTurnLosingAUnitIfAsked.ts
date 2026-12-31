@@ -6,6 +6,6 @@ import type { Player } from "./Player";
 export async function endTurnLosingAUnitIfAsked(player: Player, next: Player): Promise<void> {
   if (await endTurnUntilChoiceOrNextTurn(player, next)) {
     await loseFirstUnit(player.page);
-    await expect(next.page.getByText("Your turn")).toBeVisible();
+    await expect(next.page.getByText("Your turn", { exact: true })).toBeVisible();
   }
 }

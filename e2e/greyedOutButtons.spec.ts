@@ -2,8 +2,11 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { viewFor } from "../src/rules/viewFor";
 import type { PlayerView } from "../src/shared/PlayerView";
 import { checkScreen } from "./checkScreen";
+import { closeGameWindow } from "./closeGameWindow";
 import { islandWithMissingFood } from "./islandWithMissingFood";
 import { islandWithTileActions } from "./islandWithTileActions";
+import { openDiscoveries } from "./openDiscoveries";
+import { ownBoard } from "./ownBoard";
 import { showMadeUpView } from "./showMadeUpView";
 import { startMatchOfTwo } from "./startMatchOfTwo";
 import { test } from "./test";
@@ -82,5 +85,29 @@ test("a greyed out button says why it cannot be used, by mouse and by keyboard",
     await expect(reason).toHaveText(NOT_YOUR_TURN);
     await expectWholeOnScreen(page, reason);
     await checkScreen(page, testInfo, "another-players-turn");
+  });
+  await test.step("the board's buttons stay there too", async () => {
+    const craft = ownBoard(page).getByRole("button", { name: "1 Influence: +1 craft" });
+    await craft.hover();
+    await expect(reason).toHaveText(NOT_YOUR_TURN);
+    await expectWholeOnScreen(page, reason);
+    await checkScreen(page, testInfo, "board-in-another-players-turn");
+  });
+  await test.step("Discoveries keeps Take and Master, greyed out", async () => {
+    await openDiscoveries(page);
+    const window = page.getByRole("dialog", { name: "Discoveries" });
+    await window.getByRole("button", { name: /^Take/u }).first().hover();
+    await expect(reason).toHaveText(NOT_YOUR_TURN);
+    await expectWholeOnScreen(page, reason);
+    await checkScreen(page, testInfo, "discoveries-in-another-players-turn");
+    await expect(button(page, "Master")).toHaveAccessibleDescription(NOT_YOUR_TURN);
+    await closeGameWindow(page);
+  });
+  await test.step("Traditions keeps Adopt and the spirit guidances, greyed out", async () => {
+    await button(page, "Traditions").click();
+    await button(page, "Adopt Better storage").hover();
+    await expect(reason).toHaveText(NOT_YOUR_TURN);
+    await expectWholeOnScreen(page, reason);
+    await checkScreen(page, testInfo, "traditions-in-another-players-turn");
   });
 });

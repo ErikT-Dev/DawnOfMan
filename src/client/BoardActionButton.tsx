@@ -1,29 +1,31 @@
 import type { ReactElement } from "react";
+import { ActionButton } from "./ActionButton";
 import { StatText } from "./icons/StatText";
 import stats from "./StatsPanel.module.css";
 
 type Props = {
   readonly cost: string;
   readonly gain: string;
-  readonly state: "open" | "too_expensive" | "used";
+  readonly whyNot: string | null;
+  readonly isUsed: boolean;
   readonly isWide: boolean;
   readonly onUse: () => void;
 };
 
-export function BoardActionButton({ cost, gain, state, isWide, onUse }: Props): ReactElement {
+export function BoardActionButton(props: Props): ReactElement {
+  const { cost, gain, whyNot, isUsed, isWide, onUse } = props;
   return (
-    <button
-      type="button"
+    <ActionButton
+      whyNot={whyNot}
       className={`${stats["boardAction"] ?? ""} ${isWide ? (stats["wideAction"] ?? "") : ""}`}
-      disabled={state !== "open"}
       onClick={onUse}
     >
       <span className={stats["actionCost"]}>
-        <StatText text={state === "used" ? "✓ used" : cost} tone="own-light" />:
+        <StatText text={isUsed ? "✓ used" : cost} tone="own-light" />:
       </span>{" "}
       <span className={stats["actionGain"]}>
         <StatText text={gain} tone="own-light" />
       </span>
-    </button>
+    </ActionButton>
   );
 }

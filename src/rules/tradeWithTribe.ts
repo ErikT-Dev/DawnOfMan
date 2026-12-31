@@ -10,9 +10,9 @@ import type { GameState } from "./GameState";
 import { hasDrawnThisTurn } from "./hasDrawnThisTurn";
 import { isInTradeRange } from "./isInTradeRange";
 import { isUnlocked } from "./isUnlocked";
-import { techEffectsOf } from "./techEffectsOf";
 import type { TradeAction } from "./TradeAction";
 import { TRADE_COST } from "./TRADE_COST";
+import { tradeInfluenceCostOf } from "./tradeInfluenceCostOf";
 import { tradeRewardsOf } from "./tradeRewardsOf";
 import type { Tribe } from "./Tribe";
 
@@ -24,22 +24,6 @@ function findPartnerRejection(state: GameState, trader: Tribe, partner: Tribe): 
     return "out_of_trade_range";
   }
   return trader.action < TRADE_COST.action ? "cannot_pay" : undefined;
-}
-
-function tradeInfluenceCostOf(trader: Tribe, resourcesTaken: number): number {
-  const effects = techEffectsOf(trader);
-  const freeTrades = effects.reduce(
-    (count, effect) => (effect.kind === "free_trades" ? count + effect.count : count),
-    0,
-  );
-  if (trader.tradedWith.length < freeTrades) {
-    return 0;
-  }
-  const less = effects.reduce(
-    (total, effect) => (effect.kind === "trade_cost_less" ? total + effect.amount : total),
-    0,
-  );
-  return Math.max(0, resourcesTaken - less);
 }
 
 function gainOfTrade(tribe: Tribe, gain: TradeGain): Tribe {

@@ -15,6 +15,9 @@ import { openDiscoveries } from "./testing/openDiscoveries";
 import { openGameScreen } from "./testing/openGameScreen";
 import { choicesIn } from "./testing/choicesIn";
 import { pressChoice } from "./testing/pressChoice";
+import { whyNotOf } from "./testing/whyNotOf";
+import { withActionsRefused } from "./testing/withActionsRefused";
+import { withPossibleActions } from "./testing/withPossibleActions";
 
 const FIRST_ACTION = v.parse(ACTION_ID_SCHEMA, "action-1");
 
@@ -26,10 +29,10 @@ function openWithView(view: PlayerView): FakeGameRooms {
 }
 
 function viewWithTribes(own: Partial<TribeView>, other: Partial<TribeView> = {}): PlayerView {
-  return {
+  return withPossibleActions({
     ...sampleView(1),
     tribes: [sampleTribe(1, ["0,0"], own), sampleTribe(2, ["1,0"], other)],
-  };
+  });
 }
 
 function reject(rooms: FakeGameRooms, reason: ReasonCode): void {
@@ -46,7 +49,7 @@ function reject(rooms: FakeGameRooms, reason: ReasonCode): void {
 function buttonNames(listName: string): ReadonlyArray<string> {
   return within(screen.getByRole("list", { name: listName }))
     .queryAllByRole("button")
-    .filter((button) => !button.matches(":disabled"))
+    .filter((button) => button.getAttribute("aria-disabled") !== "true")
     .map((button) => button.getAttribute("aria-label") ?? button.textContent)
     .filter((name) => !name.startsWith("Picture of "));
 }
@@ -74,22 +77,23 @@ describe("GameScreen discovery cards", () => {
     expect(screen.getByRole("alert").textContent).toContain(REASON_TEXTS.holding_places_full);
   });
 
-  it("offers no card controls in another player's turn", () => {
-    openWithView({
-      ...viewWithTribes(
-        { cards: [{ card: 25, discovered: ["Fire Control"], mastered: [], chosen: {} }] },
-        { cards: [{ card: 7, discovered: [], mastered: [], chosen: {} }] },
-      ),
-      turn: 2,
-    });
+  it("greys out every card button in another player's turn", () => {
+    const view = viewWithTribes(
+      { cards: [{ card: 25, discovered: ["Fire Control"], mastered: [], chosen: {} }] },
+      { cards: [{ card: 7, discovered: [], mastered: [], chosen: {} }] },
+    );
+    const priced = { ...view, own: { ...view.own, stealPrices: [{ card: 7, influence: 4 }] } };
+    openWithView(withActionsRefused({ ...withPossibleActions(priced), turn: 2 }, "not_your_turn"));
     openDiscoveries();
     expect(buttonNames("Card row")).toEqual([]);
     expect(buttonNames("Cards held")).toEqual([]);
     expect(screen.queryByRole("radio")).toBeNull();
-    expect(screen.queryByRole("list", { name: "Mastering" })).toBeNull();
+    for (const name of ["Take · -1 Influence, card 4", "Discover, card 25", "Master"]) {
+      expect(whyNotOf(name)).toBe("It is not your turn.");
+    }
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     fireEvent.click(screen.getByRole("button", { name: "Bob's board" }));
-    expect(buttonNames("Cards held")).toEqual([]);
+    expect(whyNotOf("Steal: 4 Influence, card 7")).toBe("It is not your turn.");
   });
 
   it("steals from another tribe only a card with a price, which its button shows in full", () => {
@@ -102,10 +106,12 @@ describe("GameScreen discovery cards", () => {
         ],
       },
     );
-    const rooms = openWithView({
-      ...view,
-      own: { ...view.own, stealPrices: [{ card: 7, influence: 4 }] },
-    });
+    const rooms = openWithView(
+      withPossibleActions({
+        ...view,
+        own: { ...view.own, stealPrices: [{ card: 7, influence: 4 }] },
+      }),
+    );
     fireEvent.click(screen.getByRole("button", { name: "Bob's board" }));
     expect(buttonNames("Cards held")).toEqual(["Steal: 4 Influence, card 7"]);
     fireEvent.click(screen.getByRole("button", { name: "Steal: 4 Influence, card 7" }));
@@ -127,7 +133,7 @@ describe("GameScreen discovery cards", () => {
       "Fire Cult",
       "Fire",
     ]);
-    expect(buttonNames("Cards held")).toEqual([]);
+    expect(whyNotOf("Discover, card 25")).toBe("Choose a discovery on this card first.");
     fireEvent.click(held.getByRole("radio", { name: "Fire" }));
     expect(choicesIn("Choice for Fire")).toEqual([
       "Health +1 Health",

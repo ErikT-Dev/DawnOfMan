@@ -76,13 +76,13 @@ async function startMatch(first: Player, second: Player, testInfo: TestInfo): Pr
 }
 
 async function inTurnOrder(start: MatchStart): Promise<readonly [Player, Player]> {
-  const isFirstToPlay = await start.first.page.getByText("Your turn").isVisible();
+  const isFirstToPlay = await start.first.page.getByText("Your turn", { exact: true }).isVisible();
   return isFirstToPlay ? [start.first, start.second] : [start.second, start.first];
 }
 
 async function endTurn(player: Player, next: Player): Promise<void> {
   await player.page.getByRole("button", { name: "End turn" }).click();
-  await expect(next.page.getByText("Your turn")).toBeVisible();
+  await expect(next.page.getByText("Your turn", { exact: true })).toBeVisible();
   await expect(player.page.getByText(`${next.username}'s turn`)).toBeVisible();
 }
 
@@ -135,7 +135,7 @@ test("two players play the first path through refresh and room restart", async (
   await test.step("the second player refreshes, zooms out, scouts, moves and ends the round", async () => {
     await secondToPlay.page.reload();
     await expect(secondToPlay.page.getByRole("heading", { name: "Round 1" })).toBeVisible();
-    await expect(secondToPlay.page.getByText("Your turn")).toBeVisible();
+    await expect(secondToPlay.page.getByText("Your turn", { exact: true })).toBeVisible();
     await showWholeFog(secondToPlay.page);
     const scouted = await scoutAndMove(secondToPlay.page, match);
     await expect.poll(() => areFaceUp(firstToPlay.traffic, scouted.turnedUp)).toBe(true);

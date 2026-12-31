@@ -7,6 +7,7 @@ import { ActionButton } from "./ActionButton";
 import buttons from "./Buttons.module.css";
 import styles from "./GameScreen.module.css";
 import { StatText } from "./icons/StatText";
+import { MATCH_OVER } from "./MATCH_OVER";
 import { playerName } from "./playerName";
 import type { ReasonTexts } from "./ReasonTexts";
 import { tradeIntent } from "./tradeIntent";
@@ -37,11 +38,14 @@ export function TradeChoices({ view, players, makeRoom, onSend }: Props): ReactE
       <h3 className={styles["panelHeading"]}>Trade</h3>
       <TradeRewardPicks offered={offered} taken={taken} onChange={setChosenRewards} />
       <ul className={styles["choices"]} aria-label="Trade">
-        {trades.flatMap(({ with: partner, check }) =>
+        {trades.flatMap(({ with: partner, checksByResourcesTaken }) =>
           TRADE_GAINS.map((gain) => (
             <li key={`${String(partner)}-${gain}`}>
               <ActionButton
-                whyNot={whyNotText(check, TRADE_REASONS)}
+                whyNot={whyNotText(
+                  checksByResourcesTaken[taken.length] ?? MATCH_OVER,
+                  TRADE_REASONS,
+                )}
                 className={styles["choice"]}
                 onClick={() => {
                   onSend(tradeIntent(partner, gain, taken, makeRoom));

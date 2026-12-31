@@ -9,10 +9,12 @@ type Props = {
   readonly label: string;
   readonly cards: ReadonlyArray<HeldCard>;
   readonly stealPrices: ReadonlyArray<StealPrice>;
+  readonly whyNotSteal: (card: number) => string | null;
   readonly onSteal: (card: number) => void;
 };
 
-export function HeldCards({ label, cards, stealPrices, onSteal }: Props): ReactElement | null {
+export function HeldCards(props: Props): ReactElement | null {
+  const { label, cards, stealPrices, whyNotSteal, onSteal } = props;
   if (cards.length === 0) {
     return null;
   }
@@ -27,7 +29,12 @@ export function HeldCards({ label, cards, stealPrices, onSteal }: Props): ReactE
             {stealPrices
               .filter(({ card }) => card === held.card)
               .map((price) => (
-                <StealButton key={price.card} price={price} onSteal={onSteal} />
+                <StealButton
+                  key={price.card}
+                  price={price}
+                  whyNot={whyNotSteal(price.card)}
+                  onSteal={onSteal}
+                />
               ))}
           </li>
         ))}

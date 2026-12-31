@@ -10,7 +10,6 @@ import { learningsOf } from "./learningsOf";
 import { namedTechEffectsOf } from "./namedTechEffectsOf";
 import { ownForageEffectOf } from "./ownForageEffectOf";
 import { ownPiecesOf } from "./ownPiecesOf";
-import { payableBoardActionsOf } from "./payableBoardActionsOf";
 import { scoutedHexCountOf } from "./scoutedHexCountOf";
 import { scoutingViewOf } from "./scoutingViewOf";
 import { stealPricesFor } from "./stealPricesFor";
@@ -45,7 +44,6 @@ export function ownViewOf(
     learnings: learningsOf(viewer, named),
     stealPrices: stealPricesFor(viewer.seat, state.tribes),
     foodPrices: foodPricesOf(state, viewer, named),
-    boardActions: payableBoardActionsOf(viewer),
     tileBonuses: tileBonusesOf(viewer, named, discoveredHexes, state.hexes),
     tileChoices,
     actionChecks: actionChecksOf(state, viewer, discovered, tileChoices, named),

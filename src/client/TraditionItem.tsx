@@ -4,26 +4,36 @@ import type { PlayerView } from "../shared/PlayerView";
 import type { Tradition } from "../shared/Tradition";
 import { TRADITION_TIMES } from "../shared/TRADITION_TIMES";
 import type { TribeView } from "../shared/TribeView";
+import { ActionButton } from "./ActionButton";
 import dialog from "./GameDialog.module.css";
 import { StatText } from "./icons/StatText";
+import { MATCH_OVER } from "./MATCH_OVER";
+import type { ReasonTexts } from "./ReasonTexts";
 import type { TileAction } from "./TileAction";
 import { traditionText } from "./traditionText";
 import styles from "./TraditionsWindow.module.css";
+import { whyNotText } from "./whyNotText";
 
 type Props = {
   readonly view: PlayerView;
   readonly tribe: TribeView;
   readonly tradition: Tradition;
-  readonly canAct: boolean;
   readonly onSend: (intent: GameIntent) => void;
   readonly onChooseTile: (action: TileAction) => void;
 };
 
+const TRADITION_REASONS: ReasonTexts = {
+  limit_reached: "Your tribe has adopted this as often as it can.",
+  no_target: "Your tribe has no Human whose tile can be its home terrain.",
+};
+
 export function TraditionItem(props: Props): ReactElement {
-  const { view, tribe, tradition, canAct, onSend, onChooseTile } = props;
+  const { view, tribe, tradition, onSend, onChooseTile } = props;
   const times = tribe.traditions[tradition];
   const isHomeTerrain = tradition === "Choose home terrain";
-  const hasTile = !isHomeTerrain || view.own.tileChoices.homeTerrain.length > 0;
+  const check = view.own.actionChecks.traditions.find(
+    (candidate) => candidate.tradition === tradition,
+  )?.check;
   return (
     <li className={styles["tradition"]}>
       <div className={styles["traditionText"]}>
@@ -38,11 +48,10 @@ export function TraditionItem(props: Props): ReactElement {
       <span className={styles["times"]}>
         {times} of {TRADITION_TIMES[tradition]}
       </span>
-      <button
-        type="button"
+      <ActionButton
+        whyNot={whyNotText(check ?? MATCH_OVER, TRADITION_REASONS)}
         className={dialog["button"]}
-        aria-label={`Adopt ${tradition}`}
-        disabled={!canAct || !hasTile || times >= TRADITION_TIMES[tradition]}
+        label={`Adopt ${tradition}`}
         onClick={() => {
           if (isHomeTerrain) {
             onChooseTile({ type: "home_terrain" });
@@ -52,7 +61,7 @@ export function TraditionItem(props: Props): ReactElement {
         }}
       >
         Adopt
-      </button>
+      </ActionButton>
     </li>
   );
 }

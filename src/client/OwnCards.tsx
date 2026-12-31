@@ -1,4 +1,5 @@
 import type { ReactElement } from "react";
+import type { ActionCheck } from "../shared/ActionCheck";
 import { cardTechsOf } from "../shared/cardTechsOf";
 import { DISCOVER_COST } from "../shared/DISCOVER_COST";
 import type { GameIntent } from "../shared/GameIntent";
@@ -17,7 +18,8 @@ import { useTechPicks } from "./useTechPicks";
 type Props = {
   readonly tribe: TribeView;
   readonly gatheringOptions: ReadonlyArray<string>;
-  readonly canAct: boolean;
+  readonly canPick: boolean;
+  readonly check: ActionCheck;
   readonly onSend: (intent: GameIntent) => void;
 };
 
@@ -27,7 +29,8 @@ function discoverNote(ideas: number): string {
   return `You hold ${String(ideas)} Idea · Discover: ${DISCOVER_PRICE}, 1 discovery`;
 }
 
-export function OwnCards({ tribe, gatheringOptions, canAct, onSend }: Props): ReactElement {
+export function OwnCards(props: Props): ReactElement {
+  const { tribe, gatheringOptions, canPick, check, onSend } = props;
   const picks = useTechPicks(tribe, gatheringOptions);
   const { cards, holdingPlaces, resources } = tribe;
   const freePlaces = Array.from(
@@ -60,7 +63,7 @@ export function OwnCards({ tribe, gatheringOptions, canAct, onSend }: Props): Re
               <DiscoverButton
                 held={held}
                 picked={picks.picked}
-                canAct={canAct}
+                check={check}
                 onDiscover={discover}
               />
             }
@@ -71,7 +74,7 @@ export function OwnCards({ tribe, gatheringOptions, canAct, onSend }: Props): Re
                 held={held}
                 tech={tech}
                 gatheringOptions={gatheringOptions}
-                canPick={canAct}
+                canPick={canPick}
                 picks={picks}
               />
             ))}

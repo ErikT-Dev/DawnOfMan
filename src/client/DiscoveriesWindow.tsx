@@ -19,7 +19,7 @@ type Props = {
 
 export function DiscoveriesWindow({ view, onSend, onClose, children }: Props): ReactElement {
   const tribe = view.tribes.find((candidate) => candidate.seat === view.seat);
-  const canAct = isFreeToAct(view);
+  const { discover, master } = view.own.actionChecks;
   return (
     <GameDialog title="Discoveries" size="wide" onClose={onClose}>
       <LargePictures>
@@ -29,10 +29,11 @@ export function DiscoveriesWindow({ view, onSend, onClose, children }: Props): R
             <OwnCards
               tribe={tribe}
               gatheringOptions={view.gatheringOptions}
-              canAct={canAct}
+              canPick={isFreeToAct(view)}
+              check={discover}
               onSend={onSend}
             />
-            {canAct ? <MasterControls tribe={tribe} onSend={onSend} /> : null}
+            <MasterControls tribe={tribe} check={master} onSend={onSend} />
             <CompleteCards complete={tribe.complete} />
           </>
         )}

@@ -127,7 +127,7 @@ test("a match closed by vote goes on in fresh windows from the same turn and clo
     const askedAt = Date.now();
     await acceptMatch([three, one]);
     const seenAt = Date.now();
-    await expect(one.page.getByText("Your turn")).toBeVisible();
+    await expect(one.page.getByText("Your turn", { exact: true })).toBeVisible();
     await expect(two.page.getByText(`${one.username}'s turn`)).toBeVisible();
     await expect(ownUnitOn(one.page, movedTo)).toBeVisible();
 
@@ -180,7 +180,7 @@ test("the others play on without a player who leaves, until the last one wins", 
   await leaveMatch(second.page);
   const farewell = second.page.getByRole("region", { name: "You left the match" });
   await expect(farewell.getByRole("button", { name: "Back to lobby" })).toBeVisible();
-  await expect(third.page.getByText("Your turn")).toBeVisible();
+  await expect(third.page.getByText("Your turn", { exact: true })).toBeVisible();
   for (const { page: window } of inOrder) {
     const tribe = window
       .getByRole("list", { name: "Tribes" })

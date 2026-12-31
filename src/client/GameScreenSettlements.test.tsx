@@ -12,6 +12,7 @@ import { openGameScreen } from "./testing/openGameScreen";
 import { pressButton } from "./testing/pressButton";
 import { pressInList } from "./testing/pressInList";
 import { usableButtonNames } from "./testing/usableButtonNames";
+import { withPossibleActions } from "./testing/withPossibleActions";
 import { withTileChoices } from "./testing/withTileChoices";
 import { pressChoice } from "./testing/pressChoice";
 
@@ -164,7 +165,7 @@ describe("GameScreen settlements, domestication and events", () => {
   });
 
   it("uses Permanent Home on a settlement hex the player chooses", () => {
-    const rooms = openWithView(
+    const view = withPossibleActions(
       viewWith({
         settlements: [
           { level: "village", at: "0,0" },
@@ -180,6 +181,7 @@ describe("GameScreen settlements, domestication and events", () => {
         ],
       }),
     );
+    const rooms = openWithView(view);
     expect(screen.queryByRole("group", { name: "Choice for Permanent Home" })).toBeNull();
     pressInList("Abilities", "Use Permanent Home");
     pressButton("Use this: Human and settlement in Meadows");

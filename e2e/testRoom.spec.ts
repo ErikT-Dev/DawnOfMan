@@ -25,7 +25,7 @@ test("a test room needs the site's secret and its bot takes its turns", async ({
   await page.getByLabel("The site's secret").fill(SITE_SECRET);
   await page.getByRole("button", { name: "Create test room" }).click();
 
-  const yourTurn = page.getByText("Your turn");
+  const yourTurn = page.getByText("Your turn", { exact: true });
   await expect(yourTurn).toBeVisible({ timeout: BOT_TURN_ENDS_WITHIN_MS });
   await expect(page.getByRole("list", { name: "Tribes" }).getByRole("listitem")).toHaveCount(2);
   await closeGameWindow(page);

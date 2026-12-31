@@ -62,11 +62,6 @@ function plainViewValues(view: PlayerView): Readonly<Record<string, unknown>> {
     free_moves: view.own.eventHints.freeMoves,
     plenty_adds: view.own.eventHints.plentyExtras,
     on_inhospitable: view.own.eventHints.onInhospitable,
-    board_actions: {
-      boxes: view.own.boardActions.boxes,
-      clear_marks: view.own.boardActions.clearMarks,
-      influence_to_craft: view.own.boardActions.influenceToCraft,
-    },
   };
 }
 

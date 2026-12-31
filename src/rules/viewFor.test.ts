@@ -196,7 +196,6 @@ describe("viewFor", () => {
         lasting: [],
       },
       stealPrices: [],
-      boardActions: { boxes: [], clearMarks: false, influenceToCraft: true },
       tileBonuses: [
         {
           hexes: "Berries",
@@ -242,7 +241,6 @@ describe("viewFor", () => {
         lasting: [],
       },
       stealPrices: [],
-      boardActions: { boxes: [], clearMarks: false, influenceToCraft: true },
       tileBonuses: [],
       tileChoices: NO_TILE_CHOICES,
       ...UNEVENTFUL,

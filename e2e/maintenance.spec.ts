@@ -115,7 +115,7 @@ test(
         await page.getByRole("button", { name: CONTINUE }).click();
       }
       await acceptMatch([ann, bob]);
-      await expect(second.page.getByText("Your turn")).toBeVisible();
+      await expect(second.page.getByText("Your turn", { exact: true })).toBeVisible();
       await expect(first.page.getByText(`${second.username}'s turn`)).toBeVisible();
     });
   },

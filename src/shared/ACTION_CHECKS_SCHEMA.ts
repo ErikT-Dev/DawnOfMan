@@ -58,7 +58,12 @@ export const ACTION_CHECKS_SCHEMA = v.object({
     v.object({ box: v.picklist(EXPERIENCE_BOXES), check: ACTION_CHECK_SCHEMA }),
   ),
   clearMarks: ACTION_CHECK_SCHEMA,
-  trades: v.array(v.object({ with: v.picklist(SEATS), check: ACTION_CHECK_SCHEMA })),
+  trades: v.array(
+    v.object({
+      with: v.picklist(SEATS),
+      checksByResourcesTaken: v.pipe(v.array(ACTION_CHECK_SCHEMA), v.minLength(1)),
+    }),
+  ),
   abilities: v.array(
     v.object({
       kind: v.picklist(["ability", "tap", "draw", "settlement_hex", "purchase", "later_choice"]),

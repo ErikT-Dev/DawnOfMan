@@ -89,6 +89,6 @@ export async function playUntil<Found>(
     await player.page.getByRole("button", { name: "Take it back" }).click();
   }
   const { player } = playerToAct(seated, last);
-  await expect(player.page.getByText("Your turn")).toBeVisible();
+  await expect(player.page.getByText("Your turn", { exact: true })).toBeVisible();
   return { player, found };
 }

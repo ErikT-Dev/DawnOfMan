@@ -15,7 +15,6 @@ import { learningsOf } from "../../src/rules/learningsOf.ts";
 import { namedTechEffectsOf } from "../../src/rules/namedTechEffectsOf.ts";
 import { ownForageEffectOf } from "../../src/rules/ownForageEffectOf.ts";
 import { ownPiecesOf } from "../../src/rules/ownPiecesOf.ts";
-import { payableBoardActionsOf } from "../../src/rules/payableBoardActionsOf.ts";
 import { scoutedHexCountOf } from "../../src/rules/scoutedHexCountOf.ts";
 import { scoutingViewOf } from "../../src/rules/scoutingViewOf.ts";
 import { seasonOf } from "../../src/rules/seasonOf.ts";
@@ -68,7 +67,6 @@ function ownInformation(room: RoomMatch, parts: SeatlessParts, viewer: Tribe | u
     learnings: learningsOf(viewer, named),
     stealPrices: stealPricesFor(viewer.seat, room.state.tribes),
     foodPrices: foodPricesOf(room.state, viewer, named),
-    boardActions: payableBoardActionsOf(viewer),
     tileBonuses: tileBonusesOf(viewer, named, discoveredHexes, room.state.hexes),
     tileChoices,
     actionChecks: actionChecksOf(room.state, viewer, discovered, tileChoices, named),

@@ -39,7 +39,7 @@ test("a turn left alone ends by itself, the next turn starts and the time bank s
   const bankAtStart = await bankSecondsOf(timeBankOf(second.page, first.username));
   await expect(turnEndsIn(first.page)).toHaveText(/^0:\d\d$/u);
 
-  await expect(second.page.getByText("Your turn")).toBeVisible({
+  await expect(second.page.getByText("Your turn", { exact: true })).toBeVisible({
     timeout: FIRST_TURN_ENDS_WITHIN_MS,
   });
   await expect(first.page.getByText(`${second.username}'s turn`)).toBeVisible();

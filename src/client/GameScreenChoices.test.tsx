@@ -15,7 +15,6 @@ import { pressButton } from "./testing/pressButton";
 import { tileButtonNames } from "./testing/tileButtonNames";
 import { whyNotOf } from "./testing/whyNotOf";
 import { withActionsRefused } from "./testing/withActionsRefused";
-import { withEveryBoardAction } from "./testing/withEveryBoardAction";
 import { withTileChoices } from "./testing/withTileChoices";
 
 const FIRST_ACTION = v.parse(ACTION_ID_SCHEMA, "action-1");
@@ -58,14 +57,16 @@ function hasNotice(notice: string): boolean {
 
 describe("GameScreen waiting choices", () => {
   it("asks the player to choose a unit to lose and sends the unit chosen", () => {
-    const rooms = openWithView(withEveryBoardAction(viewWithChoice({ kind: "lose_unit", by: 1 })));
+    const rooms = openWithView(viewWithChoice({ kind: "lose_unit", by: 1 }));
     expect(screen.getByRole("heading", { name: "Choose a unit to lose" })).toBeDefined();
     expect(tileButtonNames()).toEqual([
       "Lose this: Human in Forest",
       "Lose this: Human in Meadows",
     ]);
     expect(whyNotOf("End turn")).toBe("A scouting or a choice must be finished first.");
-    expect(screen.queryByRole("region", { name: "Spend experience" })).toBeNull();
+    expect(whyNotOf("1 Influence: +1 craft")).toBe(
+      "A scouting or a choice must be finished first.",
+    );
     pressButton("Lose this: Human in Meadows");
     expect(rooms.room.sentMessages()).toEqual([]);
     pressButton("Lose: Human in Meadows");

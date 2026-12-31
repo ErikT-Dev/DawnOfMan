@@ -76,7 +76,6 @@ const VIEW = {
       },
       { action: { type: "use_ability", tech: "Cheese" }, food: 1, health: 1, missingFood: 1 },
     ],
-    boardActions: { boxes: [3, 5], clearMarks: true, influenceToCraft: false },
     tileBonuses: [
       {
         hexes: "Health",
@@ -134,7 +133,9 @@ const VIEW = {
       influenceToCraft: { kind: "possible" },
       experienceBoxes: [{ box: 10, check: { kind: "unpaid", needs: { Experience: 10 } } }],
       clearMarks: { kind: "refused", reason: "no_target" },
-      trades: [{ with: 2, check: { kind: "refused", reason: "out_of_trade_range" } }],
+      trades: [
+        { with: 2, checksByResourcesTaken: [{ kind: "refused", reason: "out_of_trade_range" }] },
+      ],
       abilities: [{ kind: "draw", tech: "Trading", check: { kind: "possible" } }],
     },
     eventHints: {
@@ -232,17 +233,17 @@ describe("parseServerMessage", () => {
     expect(bonuses).toHaveLength(1);
   });
 
-  it("rejects a view with a price, a board action, a tile bonus, an action check or a scouting out of shape as malformed", () => {
+  it("rejects a view with a price, a tile bonus, an action check or a scouting out of shape as malformed", () => {
     const { own } = VIEW;
     const outOfShape = [
       { pieces: [{ kind: "unit", id: 0, unitKind: "Human", at: "0,0" }] },
       { stealPrices: [{ card: 5, influence: -1 }] },
       { foodPrices: own.foodPrices.map((price) => ({ ...price, health: -1 })) },
-      { boardActions: { ...own.boardActions, boxes: [2] } },
       { tileBonuses: own.tileBonuses.map((bonus) => ({ ...bonus, at: ["here"] })) },
       { tileChoices: { ...own.tileChoices, exhaust: ["here"] } },
       { actionChecks: { ...own.actionChecks, recover: { kind: "refused", reason: "rain" } } },
       { actionChecks: { ...own.actionChecks, master: { kind: "unpaid", needs: { Rain: 1 } } } },
+      { actionChecks: { ...own.actionChecks, trades: [{ with: 2, checksByResourcesTaken: [] }] } },
       { scouting: { ...own.scouting, opened: ["here"] } },
     ];
     expect(

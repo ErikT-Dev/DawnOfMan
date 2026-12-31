@@ -6,6 +6,8 @@ import { sampleTribe } from "../../shared/testing/sampleTribe";
 
 export function sampleView(stateVersion: number): PlayerView {
   const tribes = [sampleTribe(1, ["0,0"]), sampleTribe(2, [])];
+  const cards = sampleCardsView();
+  const { cardRow } = cards;
   return {
     seat: 1,
     stateVersion,
@@ -41,11 +43,11 @@ export function sampleView(stateVersion: number): PlayerView {
       },
     ],
     tribes,
-    ...sampleCardsView(),
+    ...cards,
     waitingChoice: null,
     own: {
       ...NO_OWN_VIEW,
-      actionChecks: sampleActionChecks({ seat: 1, tribes }),
+      actionChecks: sampleActionChecks({ seat: 1, tribes, cardRow, own: NO_OWN_VIEW }),
       hexes: [
         { at: "0,0", effect: { Food: 3 }, hasFoodTypeTech: false },
         { at: "1,0", effect: { Food: 3 }, hasFoodTypeTech: false },

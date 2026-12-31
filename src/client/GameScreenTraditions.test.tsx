@@ -1,6 +1,7 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { sampleView } from "../hosts/testing/sampleView";
+import { NO_ACTION_CHECKS } from "../shared/NO_ACTION_CHECKS";
 import type { PlayerView } from "../shared/PlayerView";
 import type { TribeView } from "../shared/TribeView";
 import { sampleTribe } from "../shared/testing/sampleTribe";
@@ -9,7 +10,8 @@ import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { openDiscoveries } from "./testing/openDiscoveries";
 import { openGameScreen } from "./testing/openGameScreen";
 import { pressButton } from "./testing/pressButton";
-import { withEveryBoardAction } from "./testing/withEveryBoardAction";
+import { withActionsRefused } from "./testing/withActionsRefused";
+import { withPossibleActions } from "./testing/withPossibleActions";
 import { withTileChoices } from "./testing/withTileChoices";
 
 const VICTORY_POINTS_PLACE = 2;
@@ -22,10 +24,10 @@ function openWithView(view: PlayerView): FakeGameRooms {
 }
 
 function viewWith(own: Partial<TribeView>, other: Partial<TribeView> = {}): PlayerView {
-  return {
+  return withPossibleActions({
     ...sampleView(1),
     tribes: [sampleTribe(1, ["0,0", "1,0"], own), sampleTribe(2, [], other)],
-  };
+  });
 }
 
 function openTraditions(): HTMLElement {
@@ -39,7 +41,7 @@ function buttonStates(window: HTMLElement, listName: string): Readonly<Record<st
       .getAllByRole("button")
       .map((button) => [
         button.getAttribute("aria-label") ?? button.textContent,
-        button.matches(":disabled") ? "greyed out" : "offered",
+        button.getAttribute("aria-disabled") === "true" ? "greyed out" : "offered",
       ]),
   );
 }
@@ -141,7 +143,7 @@ describe("GameScreen traditions, spirit guidance, points and the end", () => {
   });
 
   it("greys out every tradition and spirit guidance outside the player's turn", () => {
-    openWithView({ ...viewWith({}), turn: 2 });
+    openWithView(withActionsRefused({ ...viewWith({}), turn: 2 }, "not_your_turn"));
     const window = openTraditions();
     for (const listName of ["Traditions", "Spirit guidances"]) {
       expect(new Set(Object.values(buttonStates(window, listName)))).toEqual(
@@ -170,7 +172,12 @@ describe("GameScreen traditions, spirit guidance, points and the end", () => {
   });
 
   it("names the winner at the end of the match and removes the game controls", () => {
-    openWithView({ ...withEveryBoardAction(viewWith({})), winners: [2] });
+    const view = viewWith({});
+    openWithView({
+      ...view,
+      winners: [2],
+      own: { ...view.own, actionChecks: NO_ACTION_CHECKS },
+    });
     const notice = screen.getByRole("region", { name: "The match is over" });
     expect(notice.textContent).toContain("The winner is Bob.");
     expect(screen.queryByRole("button", { name: "End turn" })).toBeNull();
@@ -178,7 +185,7 @@ describe("GameScreen traditions, spirit guidance, points and the end", () => {
     openDiscoveries();
     expect(screen.getByRole("list", { name: "Card row" })).toBeDefined();
     for (const take of screen.getAllByRole("button", { name: /^Take /u })) {
-      expect(take.matches(":disabled")).toBe(true);
+      expect(take.getAttribute("aria-disabled")).toBe("true");
     }
     expect(screen.queryByRole("button", { name: "1 Influence: +1 craft" })).toBeNull();
     const window = openTraditions();

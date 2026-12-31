@@ -90,7 +90,7 @@ describe("why the view says an action of the tribe cannot be taken", () => {
       [checks.influenceToCraft, { type: "influence_to_craft" }],
       [checks.experienceBoxes[0]?.check, { type: "spend_experience", box: 1 }],
       [checks.clearMarks, { type: "clear_marks" }],
-      [checks.trades[0]?.check, { type: "trade", with: 2, gain: "Food" }],
+      [checks.trades[0]?.checksByResourcesTaken[0], { type: "trade", with: 2, gain: "Food" }],
     ];
     for (const [check, intent] of pairs) {
       expect([intent.type, check, isAccepted(state, intent)]).toEqual([
@@ -112,15 +112,44 @@ describe("why the view says an action of the tribe cannot be taken", () => {
       traditions,
       spiritGuidances,
       experienceBoxes,
-      trades,
       abilities,
     ];
     expect(units).toHaveLength(2);
     expect(
-      [...lists.flat().map(({ check }) => check), ...Object.values(single)].filter(
+      [
+        ...lists.flat().map(({ check }) => check),
+        ...trades.flatMap(({ checksByResourcesTaken }) => checksByResourcesTaken),
+        ...Object.values(single),
+      ].filter(
         (check) => JSON.stringify(check) !== JSON.stringify(NOT_YOUR_TURN),
       ),
     ).toEqual([]);
+  });
+
+  it("counts the Influence that each number of resources costs in a trade", () => {
+    const cards = [
+      ...holding("Obsidian Money"),
+      { card: 116, discovered: ["Bronze"], mastered: [], chosen: { Bronze: "Trade +1 Opportunity" } },
+    ];
+    const trader = { ...PAIR, unlocked: ["trade"], cards } as const;
+    function checksWith(change: Partial<GivenTribe>): unknown {
+      return checksOf(stateWith({ ...trader, ...change }, NEAR)).trades[0]?.checksByResourcesTaken;
+    }
+    expect(checksWith({ influence: 1 })).toEqual([
+      POSSIBLE,
+      POSSIBLE,
+      { kind: "unpaid", needs: { Influence: 2 } },
+    ]);
+    expect(checksWith({ influence: 0, action: 0 })).toEqual([
+      { kind: "unpaid", needs: { Action: 1 } },
+      { kind: "unpaid", needs: { Action: 1, Influence: 1 } },
+      { kind: "unpaid", needs: { Action: 1, Influence: 2 } },
+    ]);
+    expect(checksWith({ influence: 0, cards: [...cards, ...holding("Lighthouse")] })).toEqual([
+      POSSIBLE,
+      POSSIBLE,
+      POSSIBLE,
+    ]);
   });
 
   it("says how much experience a box and using all boxes again need", () => {

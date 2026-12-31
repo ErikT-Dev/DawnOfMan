@@ -8,11 +8,15 @@ import { useScreenScale } from "./useScreenScale";
 type Props = {
   readonly whyNot: string | null;
   readonly className: string | undefined;
+  readonly label?: string;
+  readonly explainedBy?: string;
+  readonly isWaiting?: boolean;
   readonly onClick: () => void;
   readonly children: ReactNode;
 };
 
-export function ActionButton({ whyNot, className, onClick, children }: Props): ReactElement {
+export function ActionButton(props: Props): ReactElement {
+  const { whyNot, className, label, explainedBy, isWaiting = false, onClick, children } = props;
   const reasonId = useId();
   const scale = useScreenScale();
   const { button, beside, show, hide } = useBesideWhilePointed();
@@ -23,8 +27,10 @@ export function ActionButton({ whyNot, className, onClick, children }: Props): R
         ref={button}
         type="button"
         className={className}
+        aria-label={label}
         aria-disabled={whyNot !== null}
-        aria-describedby={whyNot === null ? undefined : reasonId}
+        aria-describedby={whyNot === null ? explainedBy : reasonId}
+        disabled={isWaiting}
         onMouseEnter={show}
         onMouseLeave={hide}
         onFocus={show}

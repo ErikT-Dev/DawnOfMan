@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { cardTechsOf } from "../shared/cardTechsOf";
+import { ActionButton } from "./ActionButton";
 import { ButtonText } from "./ButtonText";
 import styles from "./DiscoveriesWindow.module.css";
 import { DiscoveryCard } from "./DiscoveryCard";
@@ -9,22 +10,21 @@ import dialog from "./GameDialog.module.css";
 type Props = {
   readonly card: number;
   readonly price: string;
-  readonly canTake: boolean;
+  readonly whyNot: string | null;
   readonly onTake: () => void;
 };
 
-export function RowCard({ card, price, canTake, onTake }: Props): ReactElement {
+export function RowCard({ card, price, whyNot, onTake }: Props): ReactElement {
   const takeText = `Take · ${price}`;
   const takeButton = (
-    <button
-      type="button"
+    <ActionButton
+      whyNot={whyNot}
       className={`${dialog["button"] ?? ""} ${styles["cardAction"] ?? ""}`}
-      aria-label={`${takeText}, card ${String(card)}`}
-      disabled={!canTake}
+      label={`${takeText}, card ${String(card)}`}
       onClick={onTake}
     >
       <ButtonText text={takeText} />
-    </button>
+    </ActionButton>
   );
   return (
     <DiscoveryCard card={card} look="paper" action={takeButton}>

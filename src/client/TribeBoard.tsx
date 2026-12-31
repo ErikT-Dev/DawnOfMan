@@ -5,7 +5,6 @@ import type { Seat } from "../shared/Seat";
 import { AbilityControls } from "./AbilityControls";
 import { BoardActions } from "./BoardActions";
 import styles from "./GameScreen.module.css";
-import { isFreeToAct } from "./isFreeToAct";
 import { isStillPlaying } from "./isStillPlaying";
 import { LearningsList } from "./LearningsList";
 import { playerName } from "./playerName";
@@ -43,8 +42,7 @@ export function TribeBoard(props: Props): ReactElement | null {
     return null;
   }
   const isOwnBoard = seat === view.seat;
-  const canActOnBoard = isOwnBoard && isStillPlaying(view) && view.waitingChoice?.by !== view.seat;
-  const canPlayCards = isFreeToAct(view);
+  const canActOnBoard = isOwnBoard && isStillPlaying(view);
   return (
     <section className={stats["board"]} aria-labelledby={headingId}>
       <h3 id={headingId} className={styles["panelTitle"]}>
@@ -70,15 +68,15 @@ export function TribeBoard(props: Props): ReactElement | null {
         />
       ) : null}
       {canActOnBoard ? (
-        <BoardActions tribe={tribe} payable={view.own.boardActions} onSend={onSend} />
+        <BoardActions tribe={tribe} checks={view.own.actionChecks} onSend={onSend} />
       ) : null}
       <TrackLines lines={trackLinesOf(tribe)} />
       {isOwnBoard ? (
         <LearningsList learnings={view.own.learnings} />
       ) : (
-        <StealableCards view={view} tribe={tribe} canSteal={canPlayCards} onSend={onSend} />
+        <StealableCards view={view} tribe={tribe} onSend={onSend} />
       )}
-      {canPlayCards && isOwnBoard ? (
+      {canActOnBoard ? (
         <AbilityControls view={view} tribe={tribe} onSend={onSend} onChooseTile={onChooseTile} />
       ) : null}
     </section>

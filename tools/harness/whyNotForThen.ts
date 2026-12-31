@@ -98,10 +98,12 @@ function tribeButtonsOf(checks: ActionChecks): ReadonlyArray<Button> {
       about: { action: "spend_experience", box },
       check,
     })),
-    ...checks.trades.map((trade) => ({
-      about: { action: "trade", with: trade.with },
-      check: trade.check,
-    })),
+    ...checks.trades.flatMap((trade) =>
+      trade.checksByResourcesTaken.map((check, taking) => ({
+        about: { action: "trade", with: trade.with, ...(taking === 0 ? {} : { taking }) },
+        check,
+      })),
+    ),
     ...checks.abilities.map(({ kind, tech, check }) => ({
       about: { action: abilityActionOf(kind), discovery: tech },
       check,

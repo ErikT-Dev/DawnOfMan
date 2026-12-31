@@ -3,5 +3,5 @@ import type { Seat } from "./Seat";
 
 export type TradeCheck = {
   readonly with: Seat;
-  readonly check: ActionCheck;
+  readonly checksByResourcesTaken: ReadonlyArray<ActionCheck>;
 };

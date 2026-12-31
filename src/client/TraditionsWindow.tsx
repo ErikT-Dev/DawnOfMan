@@ -3,7 +3,6 @@ import type { GameIntent } from "../shared/GameIntent";
 import type { PlayerView } from "../shared/PlayerView";
 import { GameDialog } from "./GameDialog";
 import dialog from "./GameDialog.module.css";
-import { isFreeToAct } from "./isFreeToAct";
 import { SpiritGuidanceList } from "./SpiritGuidanceList";
 import type { TileAction } from "./TileAction";
 import { TraditionList } from "./TraditionList";
@@ -23,21 +22,19 @@ export function TraditionsWindow(props: Props): ReactElement | null {
   if (tribe === undefined) {
     return null;
   }
-  const canAct = isFreeToAct(view);
   return (
     <GameDialog title="Traditions" size="medium" onClose={onClose}>
       <div className={styles["columns"]}>
         <TraditionList
           view={view}
           tribe={tribe}
-          canAct={canAct}
           onSend={onSend}
           onChooseTile={(action) => {
             onClose();
             onChooseTile(action);
           }}
         />
-        <SpiritGuidanceList view={view} tribe={tribe} canAct={canAct} onSend={onSend} />
+        <SpiritGuidanceList view={view} tribe={tribe} onSend={onSend} />
       </div>
       <div className={dialog["messages"]}>{children}</div>
     </GameDialog>

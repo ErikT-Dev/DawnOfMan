@@ -12,6 +12,7 @@ import { isFreeToAct } from "./isFreeToAct";
 import { ownGiveUp } from "./ownGiveUp";
 import { OwnGiveUpChoice } from "./OwnGiveUpChoice";
 import { RowCard } from "./RowCard";
+import { whyNotCard } from "./whyNotCard";
 
 type Props = {
   readonly view: PlayerView;
@@ -24,12 +25,11 @@ const STEAL_PRICE = hexEffectText({ Influence: -STEAL_CARD_COST.influence });
 export function CardRow({ view, onSend }: Props): ReactElement {
   const [chosenGiveUp, setChosenGiveUp] = useState<Resource | null>(null);
   const giveUp = ownGiveUp(view, chosenGiveUp);
-  const canTake = isFreeToAct(view);
   return (
     <section className={styles["part"]}>
       <div className={styles["partHeader"]}>
         <h3 className={dialog["label"]}>Card row</h3>
-        {canTake ? (
+        {isFreeToAct(view) ? (
           <div className={styles["giveUp"]}>
             <OwnGiveUpChoice
               view={view}
@@ -52,7 +52,7 @@ export function CardRow({ view, onSend }: Props): ReactElement {
             key={card}
             card={card}
             price={TAKE_PRICE}
-            canTake={canTake}
+            whyNot={whyNotCard(view.own.actionChecks.takeCards, card)}
             onTake={() => {
               onSend(
                 giveUp === null

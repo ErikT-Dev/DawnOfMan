@@ -4,14 +4,18 @@ import type { GameIntent } from "../shared/GameIntent";
 import type { PlayerView } from "../shared/PlayerView";
 import type { Resource } from "../shared/Resource";
 import type { TribeView } from "../shared/TribeView";
+import { ABILITY_REASON_TEXTS } from "./ABILITY_REASON_TEXTS";
+import { ActionButton } from "./ActionButton";
 import { ButtonText } from "./ButtonText";
 import { abilityIntent } from "./abilityIntent";
 import { cardText } from "./cardText";
 import controls from "./controls.module.css";
 import styles from "./GameScreen.module.css";
 import { StatText } from "./icons/StatText";
+import { MATCH_OVER } from "./MATCH_OVER";
 import { TechChoice } from "./TechChoice";
 import type { TileAction } from "./TileAction";
+import { whyNotText } from "./whyNotText";
 import { withMissingFoodPrice } from "./withMissingFoodPrice";
 
 type Props = {
@@ -53,6 +57,9 @@ export function AbilityControl({
 }: Props): ReactElement {
   const [picked, setPicked] = useState<string | null>(null);
   const chosen = options.find((option) => option === picked) ?? options[0] ?? null;
+  const check = view.own.actionChecks.abilities.find(
+    ({ kind, tech }) => kind === ability.kind && tech === ability.tech,
+  )?.check;
   const isUsedOnATile = ability.kind === "tap" || ability.kind === "settlement_hex";
   return (
     <li className={styles["controls"]}>
@@ -62,8 +69,8 @@ export function AbilityControl({
       {chosen === null || isUsedOnATile ? null : (
         <TechChoice tech={ability.tech} options={options} chosen={chosen} onChoose={setPicked} />
       )}
-      <button
-        type="button"
+      <ActionButton
+        whyNot={whyNotText(check ?? MATCH_OVER, ABILITY_REASON_TEXTS[ability.kind])}
         className={controls["button"]}
         onClick={() => {
           if (isUsedOnATile) {
@@ -74,7 +81,7 @@ export function AbilityControl({
         }}
       >
         <ButtonText text={buttonText(view, ability)} />
-      </button>
+      </ActionButton>
     </li>
   );
 }

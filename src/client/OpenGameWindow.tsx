@@ -12,6 +12,7 @@ import { MatchMenuItems } from "./MatchMenuItems";
 import { MatchRecordWindow } from "./MatchRecordWindow";
 import type { TileAction } from "./TileAction";
 import { TraditionsWindow } from "./TraditionsWindow";
+import { whyNoCloseVote } from "./whyNoCloseVote";
 
 type Props = {
   readonly view: PlayerView;
@@ -48,7 +49,7 @@ export function OpenGameWindow(props: Props): ReactElement | null {
           matchItems={
             isStillPlaying(view) ? (
               <MatchMenuItems
-                isVoteOpen={room.closeVote !== null}
+                whyNoVote={whyNoCloseVote(room, view.round)}
                 isSending={steps.isSending}
                 onCloseMatch={() => {
                   onClose();

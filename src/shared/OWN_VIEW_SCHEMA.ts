@@ -3,7 +3,6 @@ import { ACTION_CHECKS_SCHEMA } from "./ACTION_CHECKS_SCHEMA";
 import { CARD_NUMBER_SCHEMA } from "./CARD_NUMBER_SCHEMA";
 import { CLOSED_TILE_REASONS } from "./CLOSED_TILE_REASONS";
 import { EVENT_HINTS_SCHEMA } from "./EVENT_HINTS_SCHEMA";
-import { EXPERIENCE_BOXES } from "./EXPERIENCE_BOXES";
 import { FOOD_PRICE_SCHEMA } from "./FOOD_PRICE_SCHEMA";
 import { HEX_EFFECT_SCHEMA } from "./HEX_EFFECT_SCHEMA";
 import { HEX_KEY_SCHEMA } from "./HEX_KEY_SCHEMA";
@@ -25,11 +24,6 @@ export const OWN_VIEW_SCHEMA = v.object({
   learnings: LEARNINGS_SCHEMA,
   stealPrices: v.array(v.object({ card: CARD_NUMBER_SCHEMA, influence: COUNT_SCHEMA })),
   foodPrices: v.array(FOOD_PRICE_SCHEMA),
-  boardActions: v.object({
-    boxes: v.array(v.picklist(EXPERIENCE_BOXES)),
-    clearMarks: v.boolean(),
-    influenceToCraft: v.boolean(),
-  }),
   tileBonuses: v.array(
     v.object({
       hexes: v.string(),

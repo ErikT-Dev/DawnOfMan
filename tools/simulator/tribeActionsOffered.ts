@@ -2,6 +2,7 @@ import { techChoiceOptionsOf } from "../../src/rules/techChoiceOptionsOf.ts";
 import { techsLeftOn } from "../../src/rules/techsLeftOn.ts";
 import type { GameIntent } from "../../src/shared/GameIntent.ts";
 import type { PlayerView } from "../../src/shared/PlayerView.ts";
+import type { Resource } from "../../src/shared/Resource.ts";
 import type { TribeView } from "../../src/shared/TribeView.ts";
 import { abilityIntentsOf } from "./abilityIntentsOf.ts";
 import type { OfferedAction } from "./OfferedAction.ts";
@@ -72,7 +73,19 @@ function traditionActionsOffered(view: PlayerView, tribe: TribeView): ReadonlyAr
   ];
 }
 
-function boardActionsOffered(view: PlayerView): ReadonlyArray<OfferedAction> {
+function subsetsOf(
+  resources: ReadonlyArray<Resource>,
+  size: number,
+): ReadonlyArray<ReadonlyArray<Resource>> {
+  return resources
+    .reduce<ReadonlyArray<ReadonlyArray<Resource>>>(
+      (subsets, resource) => [...subsets, ...subsets.map((subset) => [...subset, resource])],
+      [[]],
+    )
+    .filter(({ length }) => length === size);
+}
+
+function boardActionsOffered(view: PlayerView, tribe: TribeView): ReadonlyArray<OfferedAction> {
   const { endTurn, influenceToCraft, experienceBoxes, clearMarks, trades } = view.own.actionChecks;
   return [
     { name: "end_turn", check: endTurn, intents: [{ type: "end_turn" }] },
@@ -87,11 +100,15 @@ function boardActionsOffered(view: PlayerView): ReadonlyArray<OfferedAction> {
       check,
       intents: [{ type: "spend_experience", box } as const],
     })),
-    ...trades.map(({ with: partner, check }) => ({
-      name: `trade with seat ${String(partner)}`,
-      check,
-      intents: [{ type: "trade", with: partner, gain: "Food" } as const],
-    })),
+    ...trades.flatMap(({ with: partner, checksByResourcesTaken }) =>
+      checksByResourcesTaken.map((check, count) => ({
+        name: `trade with seat ${String(partner)} taking ${String(count)} resources`,
+        check,
+        intents: subsetsOf(tribe.tradeResources, count).map(
+          (resources) => ({ type: "trade", with: partner, gain: "Food", resources }) as const,
+        ),
+      })),
+    ),
   ];
 }
 
@@ -103,6 +120,6 @@ export function tribeActionsOffered(view: PlayerView): ReadonlyArray<OfferedActi
         ...hexActionsOffered(view),
         ...cardActionsOffered(view, tribe),
         ...traditionActionsOffered(view, tribe),
-        ...boardActionsOffered(view),
+        ...boardActionsOffered(view, tribe),
       ];
 }

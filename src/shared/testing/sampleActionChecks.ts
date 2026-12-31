@@ -1,13 +1,12 @@
 import type { ActionCheck } from "../ActionCheck";
 import type { ActionChecks } from "../ActionChecks";
-import { NO_ACTION_CHECKS } from "../NO_ACTION_CHECKS";
-import { NO_TILE_CHOICES } from "../NO_TILE_CHOICES";
-import type { PlayerView } from "../PlayerView";
-import type { TileChoices } from "../TileChoices";
+import { EXPERIENCE_BOXES } from "../EXPERIENCE_BOXES";
+import { SPIRIT_GUIDANCES } from "../SPIRIT_GUIDANCES";
+import { TRADITION_TIMES } from "../TRADITION_TIMES";
+import { TRADITIONS } from "../TRADITIONS";
+import type { ActionCheckedView } from "./ActionCheckedView";
 import type { UnitActionCheck } from "../UnitActionCheck";
 import type { UnitTileChoices } from "../UnitTileChoices";
-
-type SeatedTribes = Pick<PlayerView, "seat" | "tribes">;
 
 const POSSIBLE: ActionCheck = { kind: "possible" };
 
@@ -15,8 +14,12 @@ function checkOfTiles(tiles: ReadonlyArray<unknown> = []): ActionCheck {
   return tiles.length > 0 ? POSSIBLE : { kind: "refused", reason: "no_target" };
 }
 
+function checkOfLimit(isReached: boolean): ActionCheck {
+  return isReached ? { kind: "refused", reason: "limit_reached" } : POSSIBLE;
+}
+
 function attackChecksOf(
-  { seat, tribes }: SeatedTribes,
+  { seat, tribes }: ActionCheckedView,
   attack: UnitTileChoices["attack"],
 ): ReadonlyArray<UnitActionCheck> {
   const settled = tribes
@@ -32,7 +35,7 @@ function attackChecksOf(
 }
 
 function unitActionsOf(
-  view: SeatedTribes,
+  view: ActionCheckedView,
   tiles: UnitTileChoices | undefined,
 ): ReadonlyArray<UnitActionCheck> {
   const rebuild = tiles?.rebuild ?? [];
@@ -53,14 +56,12 @@ function unitActionsOf(
   ];
 }
 
-export function sampleActionChecks(
-  view: SeatedTribes,
-  tileChoices: TileChoices = NO_TILE_CHOICES,
-): ActionChecks {
-  const units = view.tribes.find(({ seat }) => seat === view.seat)?.units ?? [];
+export function sampleActionChecks(view: ActionCheckedView): ActionChecks {
+  const { stealPrices, tileChoices } = view.own;
+  const tribe = view.tribes.find(({ seat }) => seat === view.seat);
+  const { units = [], abilities = [], masterTargets = [], tradeResources = [] } = tribe ?? {};
   const partners = view.tribes.filter(({ seat }) => seat !== view.seat);
   return {
-    ...NO_ACTION_CHECKS,
     units: units.map(({ at }) => ({
       unit: at,
       canAct: true,
@@ -72,6 +73,28 @@ export function sampleActionChecks(
     exhaust: checkOfTiles(tileChoices.exhaust),
     recover: checkOfTiles(tileChoices.recover),
     endTurn: POSSIBLE,
-    trades: partners.map(({ seat }) => ({ with: seat, check: POSSIBLE })),
+    takeCards: view.cardRow.map((card) => ({ card, check: POSSIBLE })),
+    stealCards: stealPrices.map(({ card }) => ({ card, check: POSSIBLE })),
+    discover: POSSIBLE,
+    master: checkOfTiles(masterTargets),
+    traditions: TRADITIONS.map((tradition) => ({
+      tradition,
+      check:
+        tradition === "Choose home terrain"
+          ? checkOfTiles(tileChoices.homeTerrain)
+          : checkOfLimit(tribe?.traditions[tradition] === TRADITION_TIMES[tradition]),
+    })),
+    spiritGuidances: SPIRIT_GUIDANCES.map((number) => ({
+      number,
+      check: checkOfLimit(tribe?.spiritGuidance.includes(number) ?? false),
+    })),
+    influenceToCraft: POSSIBLE,
+    experienceBoxes: EXPERIENCE_BOXES.map((box) => ({ box, check: POSSIBLE })),
+    clearMarks: POSSIBLE,
+    trades: partners.map(({ seat }) => ({
+      with: seat,
+      checksByResourcesTaken: [POSSIBLE, ...tradeResources.map(() => POSSIBLE)],
+    })),
+    abilities: abilities.map(({ kind, tech }) => ({ kind, tech, check: POSSIBLE })),
   };
 }
