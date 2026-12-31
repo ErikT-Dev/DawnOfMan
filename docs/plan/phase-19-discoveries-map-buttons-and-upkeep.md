@@ -500,6 +500,7 @@ For the finisher, besides `phase-helpers.md`: tick off the 10 points of the note
 | Builder 9.1 | 25.8 | 188 k | 27 | done |
 | Builder 9.2 | 25.8 | 170 k | 33 | done |
 | Builder 16 and 14.1 | 50.4 | 219 k | 59 | partial: 14.1 waits for a check within its time |
+| Fixer, check time and 14.1 | 115.8 | 366 k | 96 | done |
 
 ## Report
 
