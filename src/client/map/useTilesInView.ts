@@ -1,9 +1,11 @@
 import { useEffect, useEffectEvent } from "react";
 import type { TilesInView } from "../TilesInView";
 import { CAMERA_TILT } from "./CAMERA_TILT";
+import { FOG_HEXES } from "./FOG_HEXES";
 import type { MapCameraControl } from "./MapCameraControl";
 import type { MapRoom } from "./MapRoom";
 import type { ScenePlace } from "./ScenePlace";
+import { TILE_HALF_SIZE } from "./TILE_HALF_SIZE";
 import { tilePlaceOf } from "./tilePlaceOf";
 
 type ShownPlace = {
@@ -19,8 +21,6 @@ type Span = {
   readonly half: number;
 };
 
-const RADII_AROUND_A_TILE = 1.1;
-
 function spanOf(values: ReadonlyArray<number>): Span {
   const least = Math.min(...values);
   const most = Math.max(...values);
@@ -29,19 +29,19 @@ function spanOf(values: ReadonlyArray<number>): Span {
 
 export function useTilesInView({ inView, room, screenScale, camera, scene }: ShownPlace): void {
   const bringIntoView = useEffectEvent((): void => {
-    if (inView === null || inView.tiles.length === 0 || room === null || scene === null) {
+    const tiles = inView?.tiles.filter((at) => FOG_HEXES.includes(at)) ?? [];
+    if (inView === null || tiles.length === 0 || room === null || scene === null) {
       return;
     }
-    const places = inView.tiles.map((at) => tilePlaceOf(scene, CAMERA_TILT, at));
+    const places = tiles.map((at) => tilePlaceOf(scene, CAMERA_TILT, at));
     const across = spanOf(places.map(({ x }) => x));
     const down = spanOf(places.map(({ y }) => y));
     const covered = inView.coveredHeight * screenScale;
-    const margin = scene.scale * RADII_AROUND_A_TILE;
     camera.bringIntoView(
       { x: across.middle - room.offset.x, y: down.middle - room.offset.y - covered / 2 },
       {
-        x: room.width / 2 - across.half - margin,
-        y: (room.height - covered) / 2 - down.half - margin,
+        x: room.width / 2 - across.half - scene.scale * TILE_HALF_SIZE.x,
+        y: (room.height - covered) / 2 - down.half - scene.scale * TILE_HALF_SIZE.y,
       },
     );
   });

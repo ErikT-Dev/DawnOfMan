@@ -2,6 +2,7 @@ import { hexCentre } from "../../hexCentre";
 import { CAMERA_TILT } from "../CAMERA_TILT";
 import type { ScreenOffset } from "../ScreenOffset";
 import type { ScreenSize } from "../ScreenSize";
+import { TILE_HALF_SIZE } from "../TILE_HALF_SIZE";
 import { CORNER_TILES } from "./CORNER_TILES";
 import { hullOf } from "./hullOf";
 import { MOST_OUTSIDE_SHARE } from "./MOST_OUTSIDE_SHARE";
@@ -18,7 +19,6 @@ type ShownMap = {
 const MIDDLE: ScreenOffset = { x: 0, y: 0 };
 const DIRECTIONS_IN_A_QUARTER = 24;
 const HALVINGS = 16;
-const TILE_HALF_WIDTH = Math.sqrt(3) / 2;
 const QUARTER = Array.from(
   Array(DIRECTIONS_IN_A_QUARTER + 1).keys(),
   (step) => (step / DIRECTIONS_IN_A_QUARTER) * (Math.PI / 2),
@@ -44,7 +44,7 @@ function pansShowingCornerTiles({ scale, room }: ShownMap): Places {
   return CORNER_TILES.map((at) => {
     const [x, z] = hexCentre(at);
     return {
-      x: Math.max(0, Math.abs(x) * scale - Math.max(0, room.width / 2 - TILE_HALF_WIDTH * scale)),
+      x: Math.max(0, Math.abs(x) * scale - Math.max(0, room.width / 2 - TILE_HALF_SIZE.x * scale)),
       y: Math.max(
         0,
         Math.abs(z) * scale * Math.cos(CAMERA_TILT) - Math.max(0, room.height / 2 - scale),

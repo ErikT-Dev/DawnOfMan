@@ -225,6 +225,27 @@ describe("the map camera", () => {
     expect(Number(shown().split(" ")[4])).toBeCloseTo(atTheEdge - 120, 0);
   });
 
+  it("opens inside the limit, and a drag starts from there", () => {
+    render(<CameraProbe room={ROOM} openingCamera={{ zoom: 2, panX: 0, panY: 2000 }} />);
+    const opened = Number(shown().split(" ")[4]);
+    expect(opened).toBeLessThan(500);
+    const map = screen.getByRole("img", { name: "Map" });
+    fireEvent.pointerDown(map, { button: 0, clientX: 100, clientY: 100 });
+    fireEvent.pointerMove(map, { clientX: 100, clientY: 60 });
+    expect(Number(shown().split(" ")[4])).toBeCloseTo(opened - 40, 0);
+  });
+
+  it("moves back in when the window becomes smaller", () => {
+    const { rerender } = render(<CameraProbe room={ROOM} openingCamera={NEAR} />);
+    drag(screen.getByRole("img", { name: "Map" }), 2000);
+    const across = Number(shown().split(" ")[3]);
+    const smaller = { ...ROOM, width: 350, height: 250 };
+    rerender(<CameraProbe room={smaller} openingCamera={NEAR} />);
+    const acrossSmaller = Number(shown().split(" ")[3]);
+    expect(acrossSmaller).toBeGreaterThan(0);
+    expect(acrossSmaller).toBeLessThan(across * 0.6);
+  });
+
   it("moves back in when it zooms out near the edge", () => {
     render(<CameraProbe room={ROOM} openingCamera={NEAR} />);
     drag(screen.getByRole("img", { name: "Map" }), -2000);

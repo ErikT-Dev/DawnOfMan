@@ -10,6 +10,7 @@ import { FOG_HEXES } from "./FOG_HEXES";
 import type { MapCameraControl } from "./MapCameraControl";
 import type { MapRoom } from "./MapRoom";
 import { scenePlaceOf } from "./scenePlaceOf";
+import { TILE_HALF_SIZE } from "./TILE_HALF_SIZE";
 import { tilePlaceOf } from "./tilePlaceOf";
 import { useTilesInView } from "./useTilesInView";
 
@@ -48,7 +49,10 @@ export function MapTileButtons(props: Props): ReactElement | null {
     const { x, y, hexRadius } = placeOf(at);
     camera.bringIntoView(
       { x: x - offset.x, y: y - offset.y },
-      { x: width / 2 - hexRadius, y: height / 2 - hexRadius },
+      {
+        x: width / 2 - hexRadius * TILE_HALF_SIZE.x,
+        y: height / 2 - hexRadius * TILE_HALF_SIZE.y,
+      },
     );
   }
   return (

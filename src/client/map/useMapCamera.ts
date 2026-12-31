@@ -1,9 +1,11 @@
 import { useCallback, useRef, useState, type RefObject, type WheelEvent } from "react";
+import { cameraShowing } from "./cameraShowing";
 import { keepMapInView } from "./limit/keepMapInView";
 import type { MapCamera } from "./MapCamera";
 import type { MapCameraControl } from "./MapCameraControl";
 import type { MapPointerHandlers } from "./MapPointerHandlers";
 import type { MapRoom } from "./MapRoom";
+import { panCamera } from "./panCamera";
 import type { ScreenOffset } from "./ScreenOffset";
 import { zoomCamera } from "./zoomCamera";
 
@@ -34,15 +36,6 @@ function offsetFromRoomCentre(
     x: event.clientX - area.left - area.width / 2 - roomCentre.x,
     y: event.clientY - area.top - area.height / 2 - roomCentre.y,
   };
-}
-
-function panCamera(camera: MapCamera, x: number, y: number): MapCamera {
-  return { ...camera, panX: camera.panX + x, panY: camera.panY + y };
-}
-
-function stepInside(value: number, reach: number): number {
-  const most = Math.max(0, reach);
-  return Math.min(most, Math.max(-most, value)) - value;
 }
 
 function pointerHandlersOf({
@@ -90,7 +83,10 @@ function pointerHandlersOf({
 
 export function useMapCamera(room: MapRoom | null, openingCamera: MapCamera): MapCameraControl {
   const [movedCamera, setMovedCamera] = useState<MapCamera | null>(null);
-  const camera = movedCamera ?? openingCamera;
+  function limited(unlimited: MapCamera): MapCamera {
+    return room === null ? unlimited : keepMapInView(unlimited, room);
+  }
+  const camera = limited(movedCamera ?? openingCamera);
   const dragStart = useRef<DragStart | null>(null);
   const hasDragged = useRef(false);
   const unlessDragged = useCallback<MapCameraControl["unlessDragged"]>(
@@ -102,10 +98,7 @@ export function useMapCamera(room: MapRoom | null, openingCamera: MapCamera): Ma
     [],
   );
   function changeCamera(change: (current: MapCamera) => MapCamera): void {
-    setMovedCamera((current) => {
-      const changed = change(current ?? openingCamera);
-      return room === null ? changed : keepMapInView(changed, room);
-    });
+    setMovedCamera((current) => limited(change(limited(current ?? openingCamera))));
   }
   return {
     camera,
@@ -128,10 +121,9 @@ export function useMapCamera(room: MapRoom | null, openingCamera: MapCamera): Ma
       changeCamera((current) => panCamera(current, -PAN_STEP, 0));
     },
     bringIntoView: (place, reach) => {
-      const x = stepInside(place.x, reach.x);
-      const y = stepInside(place.y, reach.y);
-      if (x !== 0 || y !== 0) {
-        setMovedCamera(panCamera(camera, x, y));
+      const shown = cameraShowing(camera, { place, reach, limited });
+      if (shown !== camera) {
+        setMovedCamera(shown);
       }
     },
     unlessDragged,

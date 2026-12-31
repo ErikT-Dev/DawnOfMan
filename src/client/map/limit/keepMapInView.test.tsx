@@ -6,6 +6,7 @@ import type { MapCamera } from "../MapCamera";
 import type { MapRoom } from "../MapRoom";
 import { scenePlaceOf } from "../scenePlaceOf";
 import type { ScreenOffset } from "../ScreenOffset";
+import { TILE_HALF_SIZE } from "../TILE_HALF_SIZE";
 import { tilePlaceOf } from "../tilePlaceOf";
 import { WHOLE_FOG_CAMERA } from "../WHOLE_FOG_CAMERA";
 import { keepMapInView } from "./keepMapInView";
@@ -23,7 +24,6 @@ const TILES = new Set(FOG_HEXES);
 const FAR_AWAY = 100_000;
 const SAMPLES_ACROSS = 60;
 const ZOOM_THAT_FILLS_EVERY_ROOM = 1.8;
-const HEX_HALF_WIDTH = Math.sqrt(3) / 2;
 
 type Case = { readonly room: MapRoom; readonly zoom: number };
 
@@ -77,7 +77,7 @@ function stepFromTheMiddle(place: number, reach: number): number {
 
 function sizeOfATile({ room, zoom }: Case): ScreenOffset {
   const { scale } = scenePlaceOf(FOG_HEXES, CAMERA_TILT, { zoom, panX: 0, panY: 0 }, room);
-  return { x: HEX_HALF_WIDTH * scale, y: Math.cos(CAMERA_TILT) * scale };
+  return { x: TILE_HALF_SIZE.x * scale, y: TILE_HALF_SIZE.y * scale };
 }
 
 function hiddenTiles({ room, zoom }: Case): ReadonlyArray<HexKey> {
