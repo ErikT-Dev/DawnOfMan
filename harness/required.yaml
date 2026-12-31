@@ -1043,6 +1043,7 @@ scenarios:
       - "Without a hex to act on that is the reason"
       - "Nothing to recover, rebuild or learn is a missing target"
       - "A player out of trade range is the reason"
+      - "A trade that takes more resources than Influence pays for says how much Influence it needs"
       - "The hex a unit stands on is the reason when nothing can be done there"
       - "On an Inhospitable hex a unit can neither forage nor hunt"
       - "From age 2 a Human cannot hunt and that is the reason"

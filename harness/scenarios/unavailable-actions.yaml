@@ -354,6 +354,32 @@
         why_not:
           - { action: trade, with: 2, reason: out_of_trade_range }
 
+- name: A trade that takes more resources than Influence pays for says how much Influence it needs
+  covers: [UI2.12, TR1.5]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        unlocked: [trade]
+        influence: 1
+        cards:
+          - { card: 123, discovered: [Obsidian Money] }
+          - card: 116
+            discovered: [Bronze]
+            chosen: { Bronze: "Trade +1 Opportunity" }
+      "2":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "7,0" }
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: trade, with: 2, reason: none }
+          - { action: trade, with: 2, taking: 1, reason: none }
+          - { action: trade, with: 2, taking: 2, reason: cannot_pay, needs: { Influence: 2 } }
+
 - name: The hex a unit stands on is the reason when nothing can be done there
   covers: [UI2.12, W4.2, C5.1]
   given:

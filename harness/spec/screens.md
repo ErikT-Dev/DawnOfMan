@@ -223,6 +223,8 @@ disagree, this file wins.
   - "Rebuild" stands there once for each level that can be rebuilt, and once, greyed out, when there
     is none. The two buttons for attacking a settlement, to conquer or to destroy it, stand there
     only beside another tribe's settlement.
+  - A trade is greyed out also when the resources ticked for it cost more Influence than the tribe
+    has (TR1.5).
   - After the match, and for a player who has left it, there are no action buttons.
 - **UI2.6** **The stats panel** shows the player's own tribe, or another tribe the player chooses in
   the tribes panel, in this order. Its heading, such as "Your board", has the painted square in the
@@ -306,6 +308,9 @@ disagree, this file wins.
   large. The 3 discoveries of a card are on 3 different kinds of rock, and no two discoveries have
   the same main scene. A steal button shows the full price ("Steal: 4 Influence", D4.1).
   **Traditions** opens a window with the traditions and the spirit guidances.
+  - "Master" stands there once for each thing that can be mastered, and once, greyed out, when there
+    is nothing to master. "Discover" is greyed out until a discovery is chosen on its card.
+  - After the match, and for a player who has left it, the buttons in both windows are greyed out.
 - **UI2.9** Every resource has its own icon, drawn on the board game's motifs, in its own colour;
   Health is orange and Strength is red. The 11 food and extra types have full-colour icons with a
   dark outline.
