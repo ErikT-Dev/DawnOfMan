@@ -7246,3 +7246,12 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   5. **What "+1" says.** "Foraging here gives 1 Food more", with the tile's own forage type; where the player chooses, "Foraging here also gives 1 Food, Health, Opportunity or Culture, as you choose"; and "Hunting here gives 1 Food more". The sketch names no words. Option: none.
   6. **Far zoomed out,** where labels have no words, a free move has a mark in the event's colour. Its name and its explanation still say that it is free. Option: the gold mark.
 - **Where:** `src/client/MapLabel.tsx`, `moveChoiceOf.ts`, `plentyHintOf.ts`, `unitButtonLayoutOf.ts`, `unitButtonStyle.ts`, `TileButtons.module.css`; `art/map/pieces/label.mjs`.
+
+## Q242. The upkeep button and the stripes (phase 19, item 15.1)
+
+- **From:** the builder of item 15.1 (2027-01-01).
+- **Questions and solutions.** All easy to undo.
+  1. **The longest total at 1280x720.** The board is too narrow there for Food, Culture and Opportunity on 2 lines beside "Upkeep (level 15)" in the approved letter sizes, so they stand on 3 lines. This happens only from level 14 on; at 1920x1080 and above it is 2 lines, as in the approved picture. Option: smaller letters.
+  2. **The warning on another tribe's board.** "You will lose a unit" would be about the wrong tribe there, so it says "Will lose a unit". UI2.6 now says so. Option: with the player's name, for which there is no room at 1280x720.
+  3. **Words for screen readers.** After the amount they hear "4 would be lost if the turn ended now" in place of "−4". Option: only the number.
+- **Where:** `src/client/UpkeepButton.tsx`, `upkeepTotalText.ts`, `trackMetersOf.ts`, `MeterAmounts.tsx`, `MeterBar.tsx`, `TrackMeters.module.css`; UI2.6 in `harness/spec/screens.md`.

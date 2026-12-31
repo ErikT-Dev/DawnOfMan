@@ -244,7 +244,8 @@ disagree, this file wins.
        before upkeep. Food gained after upkeep is not taken off. While the tribe chooses the unit it
        loses during these steps, the stripes show what the steps still to come would take.
      - When Health would reach 0, all of it is striped, and "You will lose a unit" stands beside it
-       if the tribe has more than 1 unit (TB3.3).
+       if the tribe has more than 1 unit (TB3.3). On another tribe's board it says "Will lose a
+       unit".
      - Outside the tribe's own turn the stripes count from what it has now, without the past-tense
        effects (T4.1) of its last turn. After the match, and for a tribe that has left, there are
        none.
