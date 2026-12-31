@@ -1,7 +1,9 @@
 import { useCallback, useRef, useState, type RefObject, type WheelEvent } from "react";
+import { keepMapInView } from "./limit/keepMapInView";
 import type { MapCamera } from "./MapCamera";
 import type { MapCameraControl } from "./MapCameraControl";
 import type { MapPointerHandlers } from "./MapPointerHandlers";
+import type { MapRoom } from "./MapRoom";
 import type { ScreenOffset } from "./ScreenOffset";
 import { zoomCamera } from "./zoomCamera";
 
@@ -86,7 +88,7 @@ function pointerHandlersOf({
   };
 }
 
-export function useMapCamera(roomCentre: ScreenOffset, openingCamera: MapCamera): MapCameraControl {
+export function useMapCamera(room: MapRoom | null, openingCamera: MapCamera): MapCameraControl {
   const [movedCamera, setMovedCamera] = useState<MapCamera | null>(null);
   const camera = movedCamera ?? openingCamera;
   const dragStart = useRef<DragStart | null>(null);
@@ -100,7 +102,10 @@ export function useMapCamera(roomCentre: ScreenOffset, openingCamera: MapCamera)
     [],
   );
   function changeCamera(change: (current: MapCamera) => MapCamera): void {
-    setMovedCamera((current) => change(current ?? openingCamera));
+    setMovedCamera((current) => {
+      const changed = change(current ?? openingCamera);
+      return room === null ? changed : keepMapInView(changed, room);
+    });
   }
   return {
     camera,
@@ -130,6 +135,12 @@ export function useMapCamera(roomCentre: ScreenOffset, openingCamera: MapCamera)
       }
     },
     unlessDragged,
-    pointerHandlers: pointerHandlersOf({ camera, roomCentre, changeCamera, dragStart, hasDragged }),
+    pointerHandlers: pointerHandlersOf({
+      camera,
+      roomCentre: room?.offset ?? CENTRE,
+      changeCamera,
+      dragStart,
+      hasDragged,
+    }),
   };
 }

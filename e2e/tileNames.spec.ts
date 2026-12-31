@@ -6,6 +6,7 @@ import { differingPixels } from "./differingPixels";
 import { expectNoTechNamed } from "./expectNoTechNamed";
 import { expectNoTileNumbers } from "./expectNoTileNumbers";
 import { islandWithTileActions } from "./islandWithTileActions";
+import { mapViewButtons } from "./mapViewButtons";
 import { ownBoard } from "./ownBoard";
 import { selectedTilePanel } from "./selectedTilePanel";
 import { showMadeUpView } from "./showMadeUpView";
@@ -18,6 +19,7 @@ import { tilesToChoose } from "./tilesToChoose";
 
 const PIXELS_OF_A_LIT_TILE = 500;
 const STEPS_OUT_OF_VIEW = 40;
+const STEPS_TO_THE_CLOSEST_ZOOM = 7;
 
 const PAGE_WITH_TILE_NUMBERS = `
   <title>Tile 4</title>
@@ -166,6 +168,10 @@ test("a unit in a list lights up on the map and comes into view when it is click
   await test.step("a click brings it into view", async () => {
     await unit.first().click();
     await expect.poll(async () => tilesInTheWindow(page)).toBeGreaterThan(0);
+    const zoomIn = mapViewButtons(page).getByRole("button", { name: "Zoom in" });
+    for (let step = 0; step < STEPS_TO_THE_CLOSEST_ZOOM; step += 1) {
+      await zoomIn.click();
+    }
     for (let step = 0; step < STEPS_OUT_OF_VIEW; step += 1) {
       await page.keyboard.press("ArrowRight");
     }
