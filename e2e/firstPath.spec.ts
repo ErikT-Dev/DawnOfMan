@@ -6,6 +6,7 @@ import { checkScreen } from "./checkScreen";
 import { expectMatchStarted } from "./expectMatchStarted";
 import { expectNoLeaks } from "./expectNoLeaks";
 import type { ListedUnit } from "./ListedUnit";
+import { mapViewButtons } from "./mapViewButtons";
 import { moveIfPossible } from "./moveIfPossible";
 import { onlineStatusOf } from "./onlineStatusOf";
 import { ownUnitOn } from "./ownUnitOn";
@@ -22,6 +23,7 @@ import { waitingRequestsPerMinute } from "./waitingRequestsPerMinute";
 import { WorkerTraffic } from "./WorkerTraffic";
 
 const FRIEND_JOINS_AFTER_MS = 15_000;
+const STEPS_TO_READABLE_LABELS = 3;
 
 type Player = {
   readonly page: Page;
@@ -81,6 +83,13 @@ async function inTurnOrder(start: MatchStart): Promise<readonly [Player, Player]
   return isFirstToPlay ? [start.first, start.second] : [start.second, start.first];
 }
 
+async function zoomInOn(page: Page): Promise<void> {
+  const zoomIn = mapViewButtons(page).getByRole("button", { name: "Zoom in" });
+  for (let step = 0; step < STEPS_TO_READABLE_LABELS; step += 1) {
+    await zoomIn.click();
+  }
+}
+
 async function endTurn(player: Player, next: Player): Promise<void> {
   await player.page.getByRole("button", { name: "End turn" }).click();
   await expect(next.page.getByText("Your turn", { exact: true })).toBeVisible();
@@ -133,11 +142,12 @@ test("two players play the first path through refresh and room restart", async (
     await expect(ownUnitOn(firstToPlay.page, movedTo)).toBeVisible();
     await endTurn(firstToPlay, secondToPlay);
   });
-  await test.step("the second player refreshes, zooms out, scouts, moves and ends the round", async () => {
+  await test.step("the second player refreshes, zooms out and in, scouts, moves and ends the round", async () => {
     await secondToPlay.page.reload();
     await expect(secondToPlay.page.getByRole("heading", { name: "Round 1" })).toBeVisible();
     await expect(secondToPlay.page.getByText("Your turn", { exact: true })).toBeVisible();
     await showWholeFog(secondToPlay.page);
+    await zoomInOn(secondToPlay.page);
     const scouted = await scoutAndMove(secondToPlay.page, match);
     await expect.poll(() => areFaceUp(firstToPlay.traffic, scouted.turnedUp)).toBe(true);
     await endTurn(secondToPlay, firstToPlay);

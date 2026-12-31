@@ -1,4 +1,5 @@
 import { expect, type APIRequestContext, type Page } from "@playwright/test";
+import { hexCentre } from "../src/client/hexCentre";
 import { pieceText } from "../src/client/pieceText";
 import { unitTilesAt } from "../src/client/unitTilesAt";
 import { findEntryRejection } from "../src/rules/findEntryRejection";
@@ -36,6 +37,10 @@ type ScoutingPlan = {
   readonly lastStep: "Move" | "Stay";
 };
 
+function rowOf(at: HexKey): number {
+  return hexCentre(at)[1];
+}
+
 function plannedScouting(state: GameState): ScoutingPlan {
   const tribe = seatTribeOf(state, state.turn);
   const before = viewFor(state, tribe.seat, FIRST_VERSION);
@@ -49,13 +54,14 @@ function plannedScouting(state: GameState): ScoutingPlan {
         from: { place: listedAt, name: pieceText(before, kind, unit) },
         fogTiles: fog.length,
         first: { at, place },
-        second: fog.find((other) => other !== at),
+        second: fog.findLast((other) => other !== at),
         to: { place: listedAt, name: pieceText(view, kind, isEntered ? at : unit) },
         lastStep: isEntered ? "Move" : "Stay",
       };
     });
   });
-  const plan = plans.find(({ lastStep }) => lastStep === "Move") ?? plans[0];
+  const lowestFirst = plans.toSorted((one, other) => rowOf(other.first.at) - rowOf(one.first.at));
+  const plan = lowestFirst.find(({ lastStep }) => lastStep === "Move") ?? lowestFirst[0];
   if (plan === undefined) {
     throw new Error("no unit has a face-down hex next to it");
   }
@@ -71,12 +77,12 @@ export async function scoutAndMove(
   const currentStep = page.getByRole("list", { name: "Steps" }).locator("[aria-current=step]");
   const tiles = tilesToChoose(page);
   await selectInList(ownUnitOn(page, from));
-  await page.getByRole("button", { name: /^Scout\b/u }).click();
+  await page.getByRole("button", { name: /^Scout(?!,)/u }).click();
   await expect(tiles).toHaveCount(fogTiles);
   await tiles.nth(first.place).click();
   if (second !== undefined) {
     await expect(currentStep).toHaveText(/Uncover a second tile$/u);
-    await tiles.first().click();
+    await tiles.last().click();
   }
   await expect(currentStep).toHaveText(/Move or stay$/u);
   await tiles
