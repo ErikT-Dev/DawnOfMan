@@ -212,6 +212,11 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - **When your turn begins, the first unit's panel takes the place of "Find on the map",** so the first player of a match does not see Find until they press its button. An open chat stays. Option: an open Find stays too. (Q237.1)
 - **A choice the game asks for in the morning comes first,** and the first unit is selected after it. A tile you looked at during another player's turn gives way to that unit. Option: the tile stays. (Q237.2, Q237.3)
 - **The keyboard focus stays on the button it is on when the game selects a unit.** Option: it goes to the first glowing tile, as when you select a unit yourself. (Q237.4)
+- **"Forage" on the map asks what to give up only where foraging could give more resources than fit,** and on a Plenty tile that needs a choice. Option: always when the pool is full. (Q238.1)
+- **What missing Food costs stands on a small dark tag above "Forage" on the map.** Option: icons with numbers on the button. (Q238.2)
+- **When the map is small, the words "Forage" and "Hunt" get smaller, down to 10 px,** so that they cover no "Move" label. This is so in the opening view at 1280x720. Option: hide them there. (Q238.3)
+- **Forage and Hunt on the map are gone while an action waits for its answer,** and the window they open has "Cancel" where others have "Close". (Q238.4, Q238.5)
+- **When a scouting unit can enter no uncovered tile, the sentence at the top says "so let it stay where it is",** in place of "so click “Stay here”". Option: "so click “Stay”". (Q238.6)
 
 **Events on the map**
 
@@ -280,6 +285,8 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - `package.json`: ESLint runs as two steps side by side, `lint:source` and `lint:others`, both named in `check`; together they look at the same files with the same rules. (Q232.3)
 - `tools/harness/SITE_SCENARIO_SERVERS.ts`: 4 local servers for the site scenarios instead of 5. (Q232.4)
 - `tools/simulator/` (`isSameData.ts` new, the 5 files that compare with it, `findStepProblems.ts`, `findShorelineLeaks.ts`, `simulateInParallel.ts`): the same checks after every step with less computing, and the longest matches first. (Q232.2, Q232.4)
+- `harness/required.yaml`: 2 new scenarios of `event-hints.yaml`, about resources that do not all fit, with phase 19. (item 12.1)
+- `tools/harness/viewsForThen.ts` and `tools/simulator/findViewProblems.ts`: they read where foraging gives more than fits. (item 12.1)
 
 ## Waiting for the owner
 
@@ -511,8 +518,16 @@ Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 
   - **How it works:** `tileSelectionAfter.ts` decides it from the views. A unit the game picked holds `pickedInVersion`; a new one brings its tile into view (`useListedTile.ts`) and closes a Find over a tile. `shouldFocusTiles.ts` decides whether the keyboard goes to the first glowing tile.
   - **For later items, tests:** on the player's own turn a unit is already selected when the page opens. In the browser select with `selectInList.ts` or `selectByKeyboard.ts`, and start from nothing with `clearSelection.ts`; `tabTo.ts` presses Tab until a part has the focus. In component tests use `selectInTribe.ts` and `selectOnMap.ts`, or a view with `turn: 2`.
   - **For 12.2, and for the finisher:** `firstPath.spec.ts` can fail by chance: it zooms out to the whole fog and scouts, and when the unit stands at the top of the map, the card with the scouting steps covers the tiles to click (Q230.1; the map cannot move at that zoom). Not fixed here; scouting straight from the map changes these clicks.
-- [ ] **12.1 "Move", "Stay", Forage and Hunt on the map** (large). Point 3; UI2.2, UI2.5, UI2.11, Q213.9, Q214.5. `moveChoiceOf.ts`, `scoutingChoiceOf.ts`; new labels beside `TileChoiceButtons.tsx`, with its `SMALLEST_RADIUS_WITH_TEXT`, `ignoreHeldKey`, `useRepeatedClick.ts` and
+- [x] **12.1 "Move", "Stay", Forage and Hunt on the map** (large). Point 3; UI2.2, UI2.5, UI2.11, Q213.9, Q214.5. `moveChoiceOf.ts`, `scoutingChoiceOf.ts`; new labels beside `TileChoiceButtons.tsx`, with its `SMALLEST_RADIUS_WITH_TEXT`, `ignoreHeldKey`, `useRepeatedClick.ts` and
   `unlessDragged`, and the places of `APPROVED.md`. Health for missing Food on the button (`withMissingFoodPrice.ts`). They must not cover a Move label at any zoom.
+  - **Done (2026-12-31).** "Forage" and "Hunt" stand beside the selected unit and act with one click (`GameScreenMapActions.test.tsx`, Q238); a small window asks first where there is something to choose. "Move" and "Stay" are the labels. The new `mapActions.spec.ts` measures at every zoom that the two buttons
+    cover no label and stay 24 px high; it passes at all three sizes. `chooseOnMap`, `scoutOnMap`, `unitActions` and `clickTargets` pass at all three sizes, `turnFlow`, `actOnMap`, `greyedOutButtons` and `sharedPlace` at 1280x720 and 2560x1440, and `eventSpots`, `tileNames`, `yourTribe`,
+    `firstPath`, `mapView`, `island`, `undiscoveredMap` and `tribeOrder` at 1280x720 only. `check-time` 3.94 of 5 minutes, `game-screen-code` 443 of 600 KB, `initial-download` 170 of 200 KB.
+  - **Also fixed:** `turnFlow.spec.ts` failed when the player's Health reached 0 at the end of the turn and a unit had to be chosen; the test now chooses one.
+  - **New in the view:** `own.overflowingForages`, the tiles where foraging could give more resources than fit (`forage_overflows` in scenarios).
+  - **For 12.2:** add "scout" to `UnitMapButton.ts` and `unitMapButtonsOf.ts`; `useUnitMapActions.ts` already hides the buttons during other choices and ignores double clicks, and `UnitMapButtons.tsx` leaves them out at small zooms. `unitButtonStyle.ts` places by action, so Scout needs the middle of its own tile.
+    A button's `price` stands on a dark tag above it. Add `start_scouting` to `UNIT_INTENTS` if the buttons should be gone while it waits.
+  - **For 13.2:** at 1280x720 the opening view has hexes of about 42 px radius, where Forage and the Move label at its left are less than 2 px apart. "Forage +1" is wider and has no room there at the present size. `mapActions.spec.ts` measures it at every zoom.
 - [ ] **12.2 Scout on the map** (small). One click sends `start_scouting` with the unit and the tile, which pays and uncovers in one step already. Names that tell the buttons apart by direction ("Scout, north-east of Human in Meadows"), never by number (`expectNoTileNumbers.ts`). `scoutOnMap.spec.ts`.
 - [ ] **13.1 The red mark** (small). Point 7. On every Inhospitable tile with own units, reachable by keyboard, with its explanation; at any zoom where the board can be read.
 - [ ] **13.2 "Move (free)", "Forage +1", "Hunt +1"** (large). Point 7. A painted label for each event colour (`art/`, beside `label-action.webp`), the explanation box, the longer labels at every zoom. `eventSpots.spec.ts`.

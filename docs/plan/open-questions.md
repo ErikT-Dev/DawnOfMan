@@ -7203,3 +7203,15 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   3. **What was selected before the turn.** A tile the player looked at during another player's turn gives way to the first unit. Option: it stays.
   4. **The keyboard.** When the game selects a unit, the keyboard focus stays where it is, on a button too. Only when it was on something that is gone, and no window is open, does it go to the first glowing tile. Option: always the first glowing tile, as after a selection by the player.
 - **Where:** `src/client/tileSelectionAfter.ts`, `firstUnitOfTurn.ts`, `useSelectedHex.ts`, `useListedTile.ts`, `usePlaceUnderTribes.ts`, `shouldFocusTiles.ts`; UI2.7 and UI2.10 in `harness/spec/screens.md`.
+
+## Q238. Forage and Hunt on the map (phase 19, item 12.1)
+
+- **From:** the builder of item 12.1 (2026-12-31).
+- **Questions and solutions.** All easy to undo.
+  1. **When the window opens.** The page cannot work out by itself whether the resources fit (FE-02), so the view names the tiles where foraging could give more than fits (`own.overflowingForages`). On a Plenty tile it looks at every choice, so there the window may offer to give something up that a choice of Food does not need. A second Idea is no question, since no room can be made for it (TB1.3). Option: the window opens whenever the pool is full.
+  2. **The price for missing Food** (UI2.11) stands on a small dark tag just above "Forage", since "-3 Food -2 Health" beside the word would cover the Move label of the next tile. It covers the lower edge of the tile above. Option: icons with numbers only, on the button.
+  3. **Small zooms.** The approved picture is for the default zoom at 1920x1080. Where hexes are smaller, down to the zoom at which labels lose their words, the text of the two buttons shrinks from 13 to 10 px and their sides get narrower, or they would cover the Move labels at the left and right. They stay at least 24 px high. Option: hide them at such zooms, which at 1280x720 would hide them in the opening view.
+  4. **While an answer is awaited** for a move, a forage or a hunt, the two buttons are gone, as the Move labels are; they come back when the action is refused. Option: they stay, and a second click would be refused.
+  5. **The window's buttons.** "Cancel" stands at the top right, where other windows have "Close". The window closes by itself when the unit can no longer forage. Option: "Cancel" beside "Forage", with "Close" as well.
+  6. **A sentence of the scouting steps** said "so click “Stay here”.". It now says "so let it stay where it is.", since the label is only "Stay". The check of the painted font's letters also took this sentence for the text of a button and refused its quotation marks. Option: "so click “Stay”.", with that check made more exact.
+- **Where:** `src/rules/overflowingForagesOf.ts`; `src/client/useUnitMapActions.ts`, `unitMapButtonsOf.ts`, `UnitMapButtons.tsx`, `unitButtonStyle.ts`, `ForageWindow.tsx`.
