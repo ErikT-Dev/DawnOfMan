@@ -13,6 +13,7 @@ export const NO_OWN_VIEW: OwnView = {
   tileBonuses: [],
   tileChoices: NO_TILE_CHOICES,
   actionChecks: NO_ACTION_CHECKS,
+  overflowingForages: [],
   eventHints: NO_EVENT_HINTS,
   hexesPerScouting: 0,
   scouting: null,

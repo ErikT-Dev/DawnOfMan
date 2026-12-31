@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NO_EVENT_HINTS } from "../shared/NO_EVENT_HINTS";
+import { NO_OWN_VIEW } from "../shared/NO_OWN_VIEW";
 import { NO_TILE_CHOICES } from "../shared/NO_TILE_CHOICES";
 import { createMatch } from "./createMatch";
 import { createStateFromGiven } from "./createStateFromGiven";
@@ -9,7 +9,8 @@ import { START_FOOD_PRICES } from "./testing/START_FOOD_PRICES";
 import { upkeepPartsOf } from "./upkeepPartsOf";
 import { viewFor } from "./viewFor";
 
-const UNEVENTFUL = { eventHints: NO_EVENT_HINTS, hexesPerScouting: 2, scouting: null } as const;
+const { overflowingForages, eventHints, scouting } = NO_OWN_VIEW;
+const UNEVENTFUL = { overflowingForages, eventHints, scouting, hexesPerScouting: 2 };
 const STATE = createStateFromGiven({
   round: 2,
   turn: 2,

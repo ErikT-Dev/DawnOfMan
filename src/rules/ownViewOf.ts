@@ -8,6 +8,7 @@ import type { GameState } from "./GameState";
 import { hasFoodTypeTech } from "./hasFoodTypeTech";
 import { learningsOf } from "./learningsOf";
 import { namedTechEffectsOf } from "./namedTechEffectsOf";
+import { overflowingForagesOf } from "./overflowingForagesOf";
 import { ownForageEffectOf } from "./ownForageEffectOf";
 import { ownPiecesOf } from "./ownPiecesOf";
 import { scoutedHexCountOf } from "./scoutedHexCountOf";
@@ -35,6 +36,7 @@ export function ownViewOf(
   });
   const discovered = discoveredHexes.map(({ at }) => at);
   const tileChoices = tileChoicesOf(state, viewer, discovered);
+  const actionChecks = actionChecksOf(state, viewer, discovered, tileChoices, named);
   return {
     hexes: discoveredHexes.map((hex) => ({
       at: hex.at,
@@ -47,7 +49,8 @@ export function ownViewOf(
     foodPrices: foodPricesOf(state, viewer, named),
     tileBonuses: tileBonusesOf(viewer, named, discoveredHexes, state.hexes),
     tileChoices,
-    actionChecks: actionChecksOf(state, viewer, discovered, tileChoices, named),
+    actionChecks,
+    overflowingForages: overflowingForagesOf(state, viewer, actionChecks),
     eventHints: eventHintsOf(state, viewer, tileChoices),
     hexesPerScouting: scoutedHexCountOf(viewer),
     scouting: scoutingViewOf(state, viewer),

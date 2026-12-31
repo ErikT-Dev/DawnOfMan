@@ -35,6 +35,7 @@ export const OWN_VIEW_SCHEMA = v.object({
   ),
   tileChoices: TILE_CHOICES_SCHEMA,
   actionChecks: ACTION_CHECKS_SCHEMA,
+  overflowingForages: v.array(HEX_KEY_SCHEMA),
   eventHints: EVENT_HINTS_SCHEMA,
   hexesPerScouting: COUNT_SCHEMA,
   scouting: v.nullable(

@@ -12,6 +12,7 @@ import { hexForagedBy } from "../../src/rules/hexForagedBy.ts";
 import { isPlentyChoiceHex } from "../../src/rules/isPlentyChoiceHex.ts";
 import { learningsOf } from "../../src/rules/learningsOf.ts";
 import { namedTechEffectsOf } from "../../src/rules/namedTechEffectsOf.ts";
+import { overflowingForagesOf } from "../../src/rules/overflowingForagesOf.ts";
 import { ownForageEffectOf } from "../../src/rules/ownForageEffectOf.ts";
 import { ownPiecesOf } from "../../src/rules/ownPiecesOf.ts";
 import { scoutedHexCountOf } from "../../src/rules/scoutedHexCountOf.ts";
@@ -58,6 +59,7 @@ function ownInformation(room: RoomMatch, parts: SeatlessParts, viewer: Tribe | u
   const discoveredHexes = parts.hexesInPlaceOrder.filter(({ isFaceUp }) => isFaceUp);
   const discovered = discoveredHexes.map(({ at }) => at);
   const tileChoices = tileChoicesOf(room.state, viewer, discovered);
+  const actionChecks = actionChecksOf(room.state, viewer, discovered, tileChoices, named);
   return {
     hexes: discoveredHexes.map((mapHex) => ({
       at: mapHex.at,
@@ -70,7 +72,8 @@ function ownInformation(room: RoomMatch, parts: SeatlessParts, viewer: Tribe | u
     foodPrices: foodPricesOf(room.state, viewer, named),
     tileBonuses: tileBonusesOf(viewer, named, discoveredHexes, room.state.hexes),
     tileChoices,
-    actionChecks: actionChecksOf(room.state, viewer, discovered, tileChoices, named),
+    actionChecks,
+    overflowingForages: overflowingForagesOf(room.state, viewer, actionChecks),
     eventHints: eventHintsOf(room.state, viewer, tileChoices),
     hexesPerScouting: scoutedHexCountOf(viewer),
     scouting: scoutingViewOf(room.state, viewer),

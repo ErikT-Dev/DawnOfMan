@@ -138,6 +138,7 @@ const VIEW = {
       ],
       abilities: [{ kind: "draw", tech: "Trading", check: { kind: "possible" } }],
     },
+    overflowingForages: ["0,0"],
     eventHints: {
       freeMoves: [{ from: "0,0", to: "1,0" }],
       plentyExtras: [{ at: "0,0", forage: 1, hunt: 0 }],

@@ -6,6 +6,7 @@ import type { Seat } from "../shared/Seat";
 import { changeTribe } from "./changeTribe";
 import type { ForageChoices } from "./ForageChoices";
 import { forageEffectOf } from "./forageEffectOf";
+import { forageGainsOf } from "./forageGainsOf";
 import { gainHexEffects } from "./gainHexEffects";
 import type { GameState } from "./GameState";
 import { hexForagedBy } from "./hexForagedBy";
@@ -13,13 +14,12 @@ import { isHexForageable } from "./isHexForageable";
 import type { MissingFoodRule } from "./MissingFoodRule";
 import { payHexCost } from "./payHexCost";
 import { plentyGainOf } from "./plentyGainOf";
-import { techForageGainsOf } from "./techForageGainsOf";
 import type { Tribe } from "./Tribe";
 
 function foragedTribe(
   tribe: Tribe,
   effect: HexEffect,
-  otherGains: ReadonlyArray<HexEffect>,
+  gains: ReadonlyArray<HexEffect>,
   choices: ForageChoices,
   missingFoodRule: MissingFoodRule,
 ): Result<Tribe, ReasonCode> {
@@ -27,7 +27,7 @@ function foragedTribe(
   if (!paidTribe.ok) {
     return paidTribe;
   }
-  return gainHexEffects(paidTribe.value, [effect, ...otherGains], choices.makeRoom);
+  return gainHexEffects(paidTribe.value, gains, choices.makeRoom);
 }
 
 export function forageHexForTribe(
@@ -52,7 +52,7 @@ export function forageHexForTribe(
     foragedTribe(
       tribe,
       forageEffectOf(tribe, hex),
-      [...techForageGainsOf(tribe, hex, state.hexes), plentyGain.value],
+      forageGainsOf(tribe, hex, state.hexes, plentyGain.value),
       choices,
       missingFoodRule,
     ),
