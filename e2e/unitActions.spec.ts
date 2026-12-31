@@ -12,6 +12,7 @@ import { ownUnitOn } from "./ownUnitOn";
 import type { Player } from "./Player";
 import { playerOn } from "./playerOn";
 import { secondWindow } from "./secondWindow";
+import { selectInList } from "./selectInList";
 import { showMadeUpView } from "./showMadeUpView";
 import { startMatch } from "./startMatch";
 import { startMatchOfTwo } from "./startMatchOfTwo";
@@ -66,9 +67,7 @@ async function forageAndSeeTheUnitTapped({ player, unit }: Forager): Promise<voi
     await letTheGainGo.click();
   }
   await expect(tapped).toBeVisible();
-  if (!(await player.page.getByLabel("Hex board").isVisible())) {
-    await tapped.click();
-  }
+  await selectInList(tapped);
   await expect(player.page.getByLabel("Hex board")).not.toContainText("Exhaustion");
 }
 

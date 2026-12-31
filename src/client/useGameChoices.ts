@@ -12,6 +12,7 @@ import type { TileCover } from "./TileCover";
 import type { TileStep } from "./TileStep";
 import { useEscapeKey } from "./useEscapeKey";
 import { useListedTile } from "./useListedTile";
+import { useRepeatedClick } from "./useRepeatedClick";
 import { useScouting } from "./useScouting";
 import { useSelectedHex } from "./useSelectedHex";
 import { useTileAction } from "./useTileAction";
@@ -24,7 +25,7 @@ export function useGameChoices(
   pending: ReadonlyArray<PendingAction>,
   cover: TileCover,
 ): GameChoices {
-  const { selected, selectedUnit, setSelected, openTile } = useSelectedHex(view, cover);
+  const { selected, selectedUnit, openTile } = useSelectedHex(view, cover);
   const { scouting, scoutFrom } = useScouting(view, pending);
   const tileAction = useTileAction(view);
   const isChoosingForAction = tileAction.choice !== null;
@@ -32,7 +33,6 @@ export function useGameChoices(
   function send(intent: GameIntent): void {
     store.sendIntent(intent);
     if (intent.type !== "start_scouting") {
-      setSelected(null);
       scoutFrom(null);
       tileAction.start(null);
     }
@@ -44,7 +44,8 @@ export function useGameChoices(
       tileAction.start(step.action);
     }
   }
-  const choice = scouting?.choice ?? asked ?? moveChoiceOf(view, selectedUnit);
+  const isMoving = pending.some(({ intent }) => intent.type === "move");
+  const choice = scouting?.choice ?? asked ?? (isMoving ? null : moveChoiceOf(view, selectedUnit));
   const tileChoosing = useTileChoosing(choice, takeStep);
   function chooseTileFor(action: TileAction | null): void {
     tileChoosing.letGo();
@@ -56,7 +57,8 @@ export function useGameChoices(
     openTile(at);
   }
   const listed = useListedTile(view, tilesInViewOf(scouting, asked));
-  const clicked = { view, selected, scouting, isChoosingForAction, tileChoosing };
+  const isRepeatedClick = useRepeatedClick();
+  const clicked = { view, isRepeatedClick, selected, scouting, isChoosingForAction, tileChoosing };
   const { chooseHex, selectListed } = hexClicksOf({ ...clicked, select, show: listed.show });
   const shownAsSelected = scouting?.unit ?? selected;
   return {

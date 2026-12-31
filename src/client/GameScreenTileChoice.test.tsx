@@ -45,7 +45,8 @@ describe("choosing a tile on the map", () => {
       expect.objectContaining({ type: "move", from: "0,0", to: "1,0" }),
     ]);
     expect(tileButtonNames()).toEqual([]);
-    expect(screen.getByRole("status").textContent).toBe("Moving the unit.");
+    const message = screen.getByRole("status");
+    expect(message.textContent).toBe("Moving the unit.");
     act(() => {
       rooms.room.deliver({
         type: "accepted",
@@ -53,7 +54,7 @@ describe("choosing a tile on the map", () => {
         actionId: FIRST_ACTION,
       });
     });
-    expect(screen.getByRole("status").textContent).toBe("");
+    expect(message.textContent).toBe("");
   });
 
   it("moves a unit with one click on the label of a glowing tile", () => {

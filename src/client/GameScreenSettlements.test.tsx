@@ -67,7 +67,6 @@ describe("GameScreen settlements, domestication and events", () => {
     selectUnit(FOREST_UNIT);
     expect(usableButtonNames(TILE_ACTIONS)).toEqual(["Build a settlement", "Rebuild a village"]);
     chooseTile("Build a settlement", "Helper: Human in Meadows", "Build: Human in Meadows");
-    selectUnit(FOREST_UNIT);
     chooseTile("Rebuild a village", "Helper: Human in Meadows", "Rebuild: Human in Meadows");
     expect(rooms.room.sentMessages()).toEqual([
       expect.objectContaining({ type: "build", at: "0,0", helper: "1,0" }),
@@ -118,7 +117,6 @@ describe("GameScreen settlements, domestication and events", () => {
     ]);
     const label = "Attack here: Settlement in Meadows";
     chooseTile("Attack and take the settlement", label, "Take: Settlement in Meadows");
-    selectUnit(FOREST_UNIT);
     chooseTile("Attack and destroy the settlement", label, "Destroy: Settlement in Meadows");
     expect(rooms.room.sentMessages()).toEqual([
       expect.objectContaining({ type: "attack", from: "0,0", to: "1,0", settlement: "take" }),
@@ -136,7 +134,6 @@ describe("GameScreen settlements, domestication and events", () => {
     selectUnit(FOREST_UNIT);
     pressChoice("Plenty's choice", "Culture");
     pressInList("Unit actions", "Forage the land");
-    selectUnit(FOREST_UNIT);
     pressChoice("Plenty's choice", "Health");
     chooseTile(
       "Attack and take the settlement",
@@ -147,7 +144,6 @@ describe("GameScreen settlements, domestication and events", () => {
     expect(forage).toEqual(expect.objectContaining({ type: "forage", choice: "Culture" }));
     expect(attack).toEqual(expect.objectContaining({ type: "attack", choice: "Health" }));
     deliverView(rooms, withTileChoices(viewWith({}, {}, ["0,0"]), {}));
-    selectUnit(FOREST_UNIT);
     expect(screen.queryByRole("group", { name: "Plenty's choice" })).toBeNull();
     pressInList("Unit actions", "Forage the land");
     expect(rooms.room.sentMessages().at(-1)).not.toHaveProperty("choice");

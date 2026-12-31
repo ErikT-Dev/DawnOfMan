@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from "react";
+import type { ReactElement } from "react";
 import type { GameIntent } from "../shared/GameIntent";
 import type { HexKey } from "../shared/HexKey";
 import type { PlayerView } from "../shared/PlayerView";
@@ -16,6 +16,8 @@ import { TradeChoices } from "./TradeChoices";
 import { unitIntentsOf } from "./unitIntentsOf";
 import { unitTileActionsOf } from "./unitTileActionsOf";
 import { unitTilesAt } from "./unitTilesAt";
+import { useRepeatedClick } from "./useRepeatedClick";
+import { useStateUntilNextVersion } from "./useStateUntilNextVersion";
 
 type Props = {
   readonly view: PlayerView;
@@ -28,8 +30,15 @@ type Props = {
 const FIRST_PLENTY_CHOICE: PlentyChoice = "Food";
 
 export function UnitActions({ view, at, players, onSend, onChooseTile }: Props): ReactElement {
-  const [chosenGiveUp, setChosenGiveUp] = useState<Resource | null>(null);
-  const [plentyChoice, setPlentyChoice] = useState<PlentyChoice>(FIRST_PLENTY_CHOICE);
+  const isRepeatedClick = useRepeatedClick();
+  const [chosenGiveUp, setChosenGiveUp] = useStateUntilNextVersion<Resource | null>(
+    null,
+    view.stateVersion,
+  );
+  const [plentyChoice, setPlentyChoice] = useStateUntilNextVersion(
+    FIRST_PLENTY_CHOICE,
+    view.stateVersion,
+  );
   const tribe = view.tribes.find((candidate) => candidate.seat === view.seat);
   const held = tribe === undefined ? [] : heldResources(tribe);
   const giveUp = held.find((resource) => resource === chosenGiveUp) ?? null;
@@ -37,6 +46,11 @@ export function UnitActions({ view, at, players, onSend, onChooseTile }: Props):
   const needsPlentyField = [at, ...(unitTilesAt(view, at)?.attack ?? [])].some((place) =>
     needsPlentyChoice(view, place),
   );
+  function sendOnce(intent: GameIntent): void {
+    if (!isRepeatedClick.current) {
+      onSend(intent);
+    }
+  }
   return (
     <>
       <h3 className={styles["panelHeading"]}>Unit actions</h3>
@@ -52,10 +66,10 @@ export function UnitActions({ view, at, players, onSend, onChooseTile }: Props):
       <IntentButtonList
         label="Unit actions"
         buttons={unitIntentsOf(view, at, options)}
-        onSend={onSend}
+        onSend={sendOnce}
       />
       <TileActionList buttons={unitTileActionsOf(view, at, options)} onChooseTile={onChooseTile} />
-      <TradeChoices view={view} players={players} makeRoom={giveUp} onSend={onSend} />
+      <TradeChoices view={view} players={players} makeRoom={giveUp} onSend={sendOnce} />
     </>
   );
 }

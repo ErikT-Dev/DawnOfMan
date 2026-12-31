@@ -117,6 +117,6 @@ describe("choosing a tile for an action", () => {
     deliverView(rooms, { ...viewWithMoves([]), stateVersion: 2, turn: 2 });
     expect(tileButtonNames()).toEqual([]);
     deliverView(rooms, { ...viewWithExhausting(), stateVersion: 3 });
-    expect(tileButtonNames()).toEqual([MOVE_HERE]);
+    expect(tileButtonNames()).toEqual([]);
   });
 });

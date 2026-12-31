@@ -13,6 +13,7 @@ import { restartRoomOf } from "./restartRoomOf";
 import { scoutAndMove } from "./scoutAndMove";
 import { screenshot } from "./screenshot";
 import { secondWindow } from "./secondWindow";
+import { selectInList } from "./selectInList";
 import { showWholeFog } from "./showWholeFog";
 import { test } from "./test";
 import { tilesToChoose } from "./tilesToChoose";
@@ -45,7 +46,7 @@ function playerOn(page: Page, name: string): Player {
 }
 
 async function seeNoMoveLeftAndTrainingGreyedOut(page: Page, unit: ListedUnit): Promise<void> {
-  await ownUnitOn(page, unit).click();
+  await selectInList(ownUnitOn(page, unit));
   const train = page.getByRole("button", { name: "Train the unit" });
   await expect(train).toHaveAttribute("aria-disabled", "true");
   await expect(tilesToChoose(page)).toHaveCount(0);

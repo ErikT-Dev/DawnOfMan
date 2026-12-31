@@ -1,5 +1,6 @@
 import { useId, type ReactElement, type ReactNode } from "react";
 import { ButtonTooltip } from "./ButtonTooltip";
+import { ignoreHeldKey } from "./ignoreHeldKey";
 import { useBesideWhilePointed } from "./useBesideWhilePointed";
 
 type Props = {
@@ -30,6 +31,7 @@ export function ActionButton(props: Props): ReactElement {
         onMouseLeave={hide}
         onFocus={show}
         onBlur={hide}
+        onKeyDown={ignoreHeldKey}
         onClick={whyNot === null ? onClick : undefined}
       >
         {children}

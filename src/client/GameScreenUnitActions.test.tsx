@@ -89,12 +89,9 @@ describe("GameScreen unit actions", () => {
     ]);
     fireEvent.click(screen.getByRole("button", { name: "Forage the land" }));
     expect(screen.getByRole("status").textContent).toBe("Foraging the hex.");
-    selectUnitOnForest();
     pressChoice("Give up when foraging fills the pool", "Culture");
     fireEvent.click(screen.getByRole("button", { name: "Forage the land" }));
-    selectUnitOnForest();
     fireEvent.click(screen.getByRole("button", { name: "Hunt on this hex" }));
-    selectUnitOnForest();
     fireEvent.click(screen.getByRole("button", { name: "Train the unit" }));
     const [forage, forageMakingRoom, hunt, train] = rooms.room.sentMessages();
     expect(forage).toEqual(expect.objectContaining({ type: "forage", at: "0,0" }));
@@ -133,7 +130,6 @@ describe("GameScreen unit actions", () => {
     pressButton("Exhaust this: Meadows with herds");
     pressButton("Exhaust: Meadows with herds");
     expect(screen.getByRole("status").textContent).toBe("Exhausting the hex.");
-    selectUnitOnForest();
     pressInList("Choose a tile for", "Recover a tile");
     pressButton("Recover this: Human in Forest");
     pressButton("Recover: Human in Forest");

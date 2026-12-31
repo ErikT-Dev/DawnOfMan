@@ -11,6 +11,7 @@ import type { HexKey } from "../src/shared/HexKey";
 import { readRoomState } from "./readRoomState";
 import type { ListedUnit } from "./ListedUnit";
 import { ownUnitOn } from "./ownUnitOn";
+import { selectInList } from "./selectInList";
 import { tilesToChoose } from "./tilesToChoose";
 
 const FIRST_VERSION = 0;
@@ -69,7 +70,7 @@ export async function scoutAndMove(
   const { from, fogTiles, first, second, to, lastStep } = plannedScouting(state);
   const currentStep = page.getByRole("list", { name: "Steps" }).locator("[aria-current=step]");
   const tiles = tilesToChoose(page);
-  await ownUnitOn(page, from).click();
+  await selectInList(ownUnitOn(page, from));
   await page.getByRole("button", { name: /^Scout\b/u }).click();
   await expect(tiles).toHaveCount(fogTiles);
   await tiles.nth(first.place).click();

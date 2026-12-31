@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from "react";
+import type { ReactElement } from "react";
 import type { GameIntent } from "../shared/GameIntent";
 import type { PlayerView } from "../shared/PlayerView";
 import type { Resource } from "../shared/Resource";
@@ -12,6 +12,7 @@ import { playerName } from "./playerName";
 import type { ReasonTexts } from "./ReasonTexts";
 import { tradeIntent } from "./tradeIntent";
 import { TradeRewardPicks } from "./TradeRewardPicks";
+import { useStateUntilNextVersion } from "./useStateUntilNextVersion";
 import { whyNotText } from "./whyNotText";
 
 type Props = {
@@ -26,7 +27,10 @@ const TRADE_REASONS: ReasonTexts = {
 };
 
 export function TradeChoices({ view, players, makeRoom, onSend }: Props): ReactElement | null {
-  const [chosenRewards, setChosenRewards] = useState<ReadonlyArray<Resource>>([]);
+  const [chosenRewards, setChosenRewards] = useStateUntilNextVersion<ReadonlyArray<Resource>>(
+    [],
+    view.stateVersion,
+  );
   const { trades } = view.own.actionChecks;
   if (trades.length === 0) {
     return null;

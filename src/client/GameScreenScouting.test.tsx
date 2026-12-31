@@ -272,8 +272,9 @@ describe("scouting on the game screen", () => {
     pressButton("Scout");
     deliverView(rooms, viewWithFogButNoScouting({ turn: 2 }));
     expect(screen.queryByRole("region", { name: "Scouting" })).toBeNull();
-    expect(whyNotOf("Scout")).toBe(NOTHING_TO_SCOUT);
+    expect(screen.queryByRole("button", { name: "Scout" })).toBeNull();
     deliverView(rooms, viewWithFog(["-1,0"]));
+    pressInList("Your tribe", UNIT);
     expect(screen.queryByRole("region", { name: "Scouting" })).toBeNull();
   });
 
