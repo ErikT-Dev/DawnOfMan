@@ -16,6 +16,8 @@ import { steadyMapPicture } from "./steadyMapPicture";
 import { test } from "./test";
 import { tileNumbersIn } from "./tileNumbersIn";
 import { tilesToChoose } from "./tilesToChoose";
+import { ownUnits } from "./ownUnits";
+import { tribeList } from "./tribeList";
 
 const PIXELS_OF_A_LIT_TILE = 500;
 const STEPS_OUT_OF_VIEW = 40;
@@ -45,7 +47,9 @@ async function expectNoTileNumbersFromEachPiece(page: Page, list: Locator): Prom
   await expect(piecesIn(list)).not.toHaveCount(0);
   const pieces = await piecesIn(list).all();
   for (const piece of pieces) {
-    await expect(piece).toHaveText(/^(?:Human|Warrior|Leader|Settlement|Village|City) in /u);
+    await expect(piece).toHaveAccessibleName(
+      /^(?:\d+, )?(?:Human|Warrior|Leader|Settlement|Village|City) in /u,
+    );
     await piece.hover();
     await piece.click();
     await expect(selectedTilePanel(page)).toBeVisible();
@@ -89,15 +93,10 @@ test("no part of the game screen names a tile by its number or coordinate", asyn
   await startMatchOfTwo(browser, page, baseURL);
   const state = islandWithTileActions();
   await showMadeUpView(page, viewFor(state, state.turn, 0));
-  const units = page.getByRole("list", { name: "Your units", exact: true });
-  const unit = piecesIn(units).first();
+  const unit = ownUnits(page).first();
 
   await test.step("the lists of units and settlements of both tribes", async () => {
-    await expectNoTileNumbersFromEachPiece(page, units);
-    await expectNoTileNumbersFromEachPiece(
-      page,
-      page.getByRole("list", { name: "Your settlements", exact: true }),
-    );
+    await expectNoTileNumbersFromEachPiece(page, tribeList(page));
     await page.getByRole("button", { name: "'s board" }).click();
     const board = page.getByRole("region", { name: "'s board" });
     for (const name of ["Units", "Settlements"]) {
@@ -152,7 +151,7 @@ test("a unit in a list lights up on the map and comes into view when it is click
   await startMatchOfTwo(browser, page, baseURL);
   const state = islandWithTileActions();
   await showMadeUpView(page, viewFor(state, state.turn, 0));
-  const unit = page.getByRole("list", { name: "Your units", exact: true }).getByRole("button");
+  const unit = ownUnits(page);
 
   await test.step("its tile lights up while it is pointed at", async () => {
     const dark = await steadyMapPicture(page);

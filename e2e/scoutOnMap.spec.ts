@@ -20,6 +20,7 @@ import { test } from "./test";
 import { tileBelow } from "./tileBelow";
 import { tilesToChoose } from "./tilesToChoose";
 import { tilesToChooseUnder } from "./tilesToChooseUnder";
+import { ownUnits } from "./ownUnits";
 
 const ISLAND_SEED = 11;
 
@@ -87,14 +88,11 @@ test("a player scouts on the map in three steps", async ({ page, browser, baseUR
 
   await test.step("the tiles in the fog next to the unit glow", async () => {
     await showMadeUpView(page, before);
-    const units = page.getByRole("list", { name: "Your units", exact: true });
+    const units = ownUnits(page);
     const place = before.tribes
       .find(({ seat }) => seat === before.seat)
       ?.units.findIndex(({ at }) => at === halfway.own.scouting?.unit);
-    await units
-      .getByRole("button")
-      .nth(place ?? 0)
-      .click();
+    await units.nth(place ?? 0).click();
     await page.getByRole("button", { name: "Scout", exact: true }).click();
     expect(await currentStepOf(page)).toBe("Uncover a tile");
     await expect(tiles.first()).toHaveText("Uncover");

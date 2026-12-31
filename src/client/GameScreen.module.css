@@ -492,12 +492,7 @@
   composes: hide from "./Buttons.module.css";
 }
 
-.pieceChoice {
-  composes: plain from "./Buttons.module.css";
-}
-
-.choice,
-.pieceChoice {
+.choice {
   --button-edge-width: var(--button-edge-width-small);
 
   box-sizing: border-box;
@@ -711,31 +706,12 @@
   font-size: var(--font-size-body);
 }
 
-.pieceRows {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-self: stretch;
-  justify-content: safe center;
-  gap: var(--space-tiny);
-  min-width: 0;
-  overflow-y: auto;
-}
-
-.pieceRow {
-  display: flex;
-  flex: none;
-  align-items: baseline;
-  gap: var(--space-small);
-}
-
 .barActions .choices {
   flex-flow: row wrap;
   gap: var(--space-tiny);
 }
 
 .barActions .choice,
-.barActions .pieceChoice,
 .barActions .controls > button {
   width: auto;
   min-height: 26px;
@@ -819,8 +795,7 @@
     padding: 0 12px;
   }
 
-  .barActions .choice,
-  .barActions .pieceChoice {
+  .barActions .choice {
     min-height: 24px;
     padding: 0 7px;
   }
@@ -892,14 +867,6 @@
 }
 
 @media (width < 1600px) {
-  .barActions .pieceChoice {
-    padding: 0 5px;
-  }
-
-  .pieceRow {
-    gap: var(--space-tiny);
-  }
-
   .barButton,
   .endTurn {
     gap: var(--space-tiny);

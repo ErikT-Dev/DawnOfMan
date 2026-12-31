@@ -20,6 +20,7 @@ import { startMatch } from "./startMatch";
 import { startMatchOfTwo } from "./startMatchOfTwo";
 import { steadyMapPicture } from "./steadyMapPicture";
 import { test } from "./test";
+import { ownUnits } from "./ownUnits";
 
 const ARROW_KEYS = ["ArrowUp", "ArrowLeft", "ArrowRight", "ArrowDown"] as const;
 const MIDDLE_OF_THE_FOG = "0,0";
@@ -99,11 +100,7 @@ async function boardRows(panel: Locator): Promise<Readonly<Record<string, string
 }
 
 async function expectBoardsOnTheMapMatchTheSelectedHex(page: Page): Promise<void> {
-  await page
-    .getByRole("list", { name: "Your units", exact: true })
-    .getByRole("button")
-    .first()
-    .click();
+  await ownUnits(page).first().click();
   const panel = selectedTilePanel(page);
   const hexName = (await panel.getByRole("heading", { level: 2 }).innerText()).trim();
   const rows = await boardRows(panel);

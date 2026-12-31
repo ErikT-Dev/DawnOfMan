@@ -38,7 +38,7 @@ function openWithPrices(foodPrices: ReadonlyArray<FoodPrice>): void {
   const rooms = new FakeGameRooms();
   openGameScreen(rooms);
   deliverView(rooms, withTileChoices(priced, { units: { "0,0": { scout: ["-1,0"] } } }));
-  pressInList("Your units", "Human in Forest");
+  pressInList("Your tribe", "Human in Forest");
 }
 
 function spiritGuidance4(): string | null {

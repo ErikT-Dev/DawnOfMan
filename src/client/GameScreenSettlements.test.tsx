@@ -42,7 +42,7 @@ function withHexes(view: PlayerView, change: (hex: HexView) => HexView): PlayerV
 }
 
 function selectUnit(name: string): void {
-  pressInList("Your units", name);
+  pressInList("Your tribe", name);
 }
 
 function chooseTile(actionName: string, label: string, button: string): void {

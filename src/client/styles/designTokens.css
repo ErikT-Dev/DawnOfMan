@@ -44,6 +44,8 @@
   --colour-button-words-chosen: #ffd684;
   --colour-button-words-off: #ab9a80;
   --colour-button-off-shade: rgba(28, 24, 21, 0.72);
+  --colour-button-tapped: #36424c;
+  --colour-button-tapped-shade: rgba(10, 16, 24, 0.12);
   --colour-button-focus: #fff3c4;
   --colour-away: #e8907d;
   --colour-selection: #fff3c4;

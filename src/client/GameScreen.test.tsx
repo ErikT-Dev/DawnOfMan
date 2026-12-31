@@ -39,7 +39,7 @@ describe("GameScreen", () => {
       "Ann (you) · blue · Playing · Influence 1, Strength 0, Victory points 0 (+0), Age 0 · 1 unit · 0 settlements · Time bank 15:00",
       "Bob · red · Waiting · Influence 3, Strength 4, Victory points 2 (+0), Age 1 · 0 units · 0 settlements · Time bank 15:00",
     ]);
-    expect(screen.getByRole("list", { name: "Your units" }).textContent).toBe("Human in Forest");
+    expect(screen.getByRole("list", { name: "Your tribe" }).textContent).toBe("1Human in Forest");
     deliverView(rooms, { ...sampleView(2), round: 2, season: "winter", turn: 2 });
     expect(screen.getByText("Winter")).toBeDefined();
     expect(screen.getByText("Bob's turn")).toBeDefined();

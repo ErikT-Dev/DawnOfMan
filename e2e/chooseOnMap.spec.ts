@@ -14,6 +14,7 @@ import { steadyMapPicture } from "./steadyMapPicture";
 import { test } from "./test";
 import { tileBelow } from "./tileBelow";
 import { tilesToChoose } from "./tilesToChoose";
+import { ownUnits } from "./ownUnits";
 
 const DRAG_BY = { x: -40, y: 30 } as const;
 
@@ -24,7 +25,7 @@ function viewWithTilesToChoose(): PlayerView {
 }
 
 function firstUnit(page: Page): Locator {
-  return page.getByRole("list", { name: "Your units", exact: true }).getByRole("button").first();
+  return ownUnits(page).first();
 }
 
 async function dragMapFrom(page: Page, { x, y }: ScreenPlace): Promise<void> {

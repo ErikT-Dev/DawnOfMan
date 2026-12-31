@@ -59,7 +59,7 @@ function buttonNames(listName: string): ReadonlyArray<string> {
 }
 
 function selectUnitOnForest(): void {
-  pressInList("Your units", "Human in Forest");
+  pressInList("Your tribe", "Human in Forest");
 }
 
 describe("GameScreen unit actions", () => {
@@ -72,7 +72,7 @@ describe("GameScreen unit actions", () => {
     expect(within(hex).getByLabelText("Hex board").textContent).toBe(
       "Food or extra typeMushroomsForage typeFoodForaging gives+3 Food",
     );
-    pressInList("Your units", "Human in Forest", 1);
+    pressInList("Your tribe", "Human in Forest", 1);
     const other = screen.getByRole("region", { name: "Human in Forest" });
     expect(within(other).getByLabelText("Hex board").textContent).toBe(
       "Food or extra typeHerdsForage typeSkillForaging gives-1 Health, +2 Skill",
@@ -142,12 +142,12 @@ describe("GameScreen unit actions", () => {
       expect.objectContaining({ type: "exhaust", at: "0,1" }),
       expect.objectContaining({ type: "recover", at: "1,-1" }),
     ]);
-    pressInList("Your units", "Human in Forest", 1);
+    pressInList("Your tribe", "Human in Forest", 1);
     expect(
       within(screen.getByRole("region", { name: "Human in Forest" })).getByLabelText("Hex board")
         .textContent,
     ).toContain("ExhaustionBob's counter");
-    pressInList("Your units", "Human in Meadows");
+    pressInList("Your tribe", "Human in Meadows");
     expect(
       within(screen.getByRole("region", { name: "Human in Meadows" })).getByLabelText("Hex board")
         .textContent,
@@ -213,7 +213,7 @@ describe("GameScreen unit actions", () => {
     expect(rooms.room.sentMessages()).toEqual([]);
     pressButton("New Human: Meadows with herds");
     pressButton("Create: Meadows with herds");
-    pressInList("Your units", "Human in Meadows");
+    pressInList("Your tribe", "Human in Meadows");
     pressInList("Choose a tile for", "Create a Human");
     pressButton("New Human: Meadows with herds");
     pressButton("Create: Meadows with herds");
@@ -266,7 +266,7 @@ describe("GameScreen unit actions", () => {
     const rooms = openWithView(
       withTileChoices({ ...sampleView(1), tribes: [{ ...tribe, units }, sampleTribe(2, [])] }, {}),
     );
-    expect(buttonNames("Your units")).toEqual(["Human in Forest, tapped", "Human in Meadows, new"]);
+    expect(buttonNames("Your tribe")).toEqual(["Human in Forest", "Human in Meadows, new"]);
     const board = screen.getByRole("region", { name: "Your board" });
     expect(within(board).getByRole("list", { name: "Units" }).textContent).toBe(
       "Human in Forest, tappedHuman in Meadows, new",
@@ -274,7 +274,7 @@ describe("GameScreen unit actions", () => {
     expect(within(board).getByLabelText("Tracks").textContent).toContain(
       "Hex upgrades1 Influence, 2 Action",
     );
-    pressInList("Your units", "Human in Meadows, new");
+    pressInList("Your tribe", "Human in Meadows, new");
     fireEvent.click(screen.getByRole("button", { name: "Forage the land" }));
     act(() => {
       rooms.room.deliver({

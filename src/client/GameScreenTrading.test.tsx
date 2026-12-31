@@ -30,11 +30,7 @@ function viewOfATrader(): PlayerView {
 describe("trading on the game screen", () => {
   it("trades taking the tech rewards ticked and giving up the resource chosen", () => {
     const rooms = openWithView(viewOfATrader());
-    fireEvent.click(
-      within(screen.getByRole("list", { name: "Your units" })).getByRole("button", {
-        name: "Human in Forest",
-      }),
-    );
+    pressInList("Your tribe", "Human in Forest");
     const rewards = screen.getByRole("group", { name: "Trade rewards to take" });
     expect(
       within(rewards)
@@ -67,7 +63,7 @@ describe("trading on the game screen", () => {
       trades: [{ with: 2, checksByResourcesTaken }] as const,
     };
     const rooms = openWithView({ ...view, own: { ...view.own, actionChecks } });
-    pressInList("Your units", "Human in Forest");
+    pressInList("Your tribe", "Human in Forest");
     fireEvent.click(screen.getByRole("checkbox", { name: "Take Skill" }));
     expect(whyNotOf("Trade with Bob for Food")).toBeNull();
     fireEvent.click(screen.getByRole("checkbox", { name: "Take Culture" }));

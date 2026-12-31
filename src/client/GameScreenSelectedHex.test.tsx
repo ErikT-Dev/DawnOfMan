@@ -6,6 +6,7 @@ import { sampleTribe } from "../shared/testing/sampleTribe";
 import { deliverView } from "./testing/deliverView";
 import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { openGameScreen } from "./testing/openGameScreen";
+import { pressInList } from "./testing/pressInList";
 
 function openWithView(view: PlayerView): void {
   const rooms = new FakeGameRooms();
@@ -14,11 +15,7 @@ function openWithView(view: PlayerView): void {
 }
 
 function selectUnitOnForest(): void {
-  fireEvent.click(
-    within(screen.getByRole("list", { name: "Your units" })).getByRole("button", {
-      name: "Human in Forest",
-    }),
-  );
+  pressInList("Your tribe", "Human in Forest");
 }
 
 function bottomBar(): HTMLElement {
@@ -89,8 +86,7 @@ describe("GameScreen selected hex panel and bottom bar", () => {
         sampleTribe(2, []),
       ],
     });
-    const settlements = within(bottomBar()).getByRole("list", { name: "Your settlements" });
-    fireEvent.click(within(settlements).getByRole("button", { name: "Village in Meadows" }));
+    pressInList("Your tribe", "Village in Meadows");
     expect(bottomBar().textContent).toContain("SelectedVillage in Meadows");
     const hex = screen.getByRole("region", { name: "Village in Meadows" });
     expect(

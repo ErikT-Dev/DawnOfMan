@@ -10,6 +10,7 @@ import { steadyMapPicture } from "./steadyMapPicture";
 import { test } from "./test";
 import { tilesToChoose } from "./tilesToChoose";
 import { tilesToChooseUnder } from "./tilesToChooseUnder";
+import { ownUnits } from "./ownUnits";
 
 function withEscape(view: PlayerView, by: PlayerView["seat"]): PlayerView {
   const [mover] = view.own.tileChoices.units.filter(({ move }) => move.length > 1);
@@ -46,11 +47,7 @@ test("a player chooses tiles on the map for actions, a tradition and an escape",
 
   await test.step("the tiles to exhaust glow, and the button on one takes the action", async () => {
     await showMadeUpView(page, view);
-    await page
-      .getByRole("list", { name: "Your units", exact: true })
-      .getByRole("button")
-      .first()
-      .click();
+    await ownUnits(page).first().click();
     await checkScreen(page, testInfo, "actions-with-a-tile");
     await page.getByRole("button", { name: "Exhaust a tile" }).click();
     await expect(tiles).toHaveCount(view.own.tileChoices.exhaust.length);

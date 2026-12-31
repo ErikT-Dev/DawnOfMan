@@ -24,8 +24,8 @@ function openWithView(view: PlayerView): FakeGameRooms {
   return rooms;
 }
 
-function pieceIn(listName: string): HTMLElement {
-  return within(screen.getByRole("list", { name: listName })).getByRole("button");
+function pieceIn(listName: string, name: string): HTMLElement {
+  return within(screen.getByRole("list", { name: listName })).getByRole("button", { name });
 }
 
 function litUp(): string {
@@ -39,22 +39,27 @@ function broughtIntoView(): string {
 describe("units and settlements in lists", () => {
   it("lights up the tile of the piece pointed at, by mouse and by keyboard", () => {
     openWithView(SETTLED_VIEW);
-    const places = { "Your units": "0,0", "Your settlements": "1,0", Settlements: "1,0" };
-    for (const [listName, at] of Object.entries(places)) {
-      fireEvent.mouseEnter(pieceIn(listName));
+    const places = [
+      ["Your tribe", "1, Human in Forest", "0,0"],
+      ["Your tribe", "2, Village in Meadows", "1,0"],
+      ["Settlements", "Village in Meadows", "1,0"],
+    ] as const;
+    for (const [listName, name, at] of places) {
+      const piece = pieceIn(listName, name);
+      fireEvent.mouseEnter(piece);
       expect(litUp()).toBe(at);
-      fireEvent.mouseLeave(pieceIn(listName));
+      fireEvent.mouseLeave(piece);
       expect(litUp()).toBe("");
-      fireEvent.focus(pieceIn(listName));
+      fireEvent.focus(piece);
       expect(litUp()).toBe(at);
-      fireEvent.blur(pieceIn(listName));
+      fireEvent.blur(piece);
       expect(litUp()).toBe("");
     }
   });
 
   it("goes dark when the piece pointed at has left its tile", () => {
     const rooms = openWithView(SETTLED_VIEW);
-    fireEvent.mouseEnter(pieceIn("Your units"));
+    fireEvent.mouseEnter(pieceIn("Your tribe", "1, Human in Forest"));
     deliverView(rooms, {
       ...SETTLED_VIEW,
       tribes: [sampleTribe(1, ["1,0"]), sampleTribe(2, ["2,0"])],
@@ -72,9 +77,9 @@ describe("units and settlements in lists", () => {
 
   it("selects the player's own pieces and brings each into view", () => {
     openWithView(SETTLED_VIEW);
-    pressInList("Your units", "Human in Forest");
+    pressInList("Your tribe", "Human in Forest");
     expect(broughtIntoView()).toBe("0,0");
-    pressInList("Your settlements", "Village in Meadows");
+    pressInList("Your tribe", "Village in Meadows");
     expect(broughtIntoView()).toBe("1,0");
     expect(screen.getByRole("region", { name: "Village in Meadows" })).toBeDefined();
   });

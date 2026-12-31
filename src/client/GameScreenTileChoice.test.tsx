@@ -82,7 +82,7 @@ describe("choosing a tile on the map", () => {
       tribes: [sampleTribe(1, ["0,0"], { settlements }), sampleTribe(2, [])],
     });
     pressButton("Map hex 0,0");
-    pressInList("Your settlements", "Village in Meadows");
+    pressInList("Your tribe", "Village in Meadows");
     expect(screen.getByRole("region", { name: "Village in Meadows" })).toBeDefined();
     expect(tileButtonNames()).toEqual([]);
     pressButton("Map hex 0,0");
@@ -100,7 +100,7 @@ describe("choosing a tile on the map", () => {
 
   it("goes to the first glowing tile when a unit is selected by keyboard", () => {
     openWithView(viewWithMoves(["1,0", "2,0"]));
-    const unit = within(screen.getByRole("list", { name: "Your units" })).getByRole("button");
+    const unit = within(screen.getByRole("list", { name: "Your tribe" })).getByRole("button");
     unit.focus();
     fireEvent.click(unit);
     const first = screen.getByRole("button", { name: TO_MEADOWS });

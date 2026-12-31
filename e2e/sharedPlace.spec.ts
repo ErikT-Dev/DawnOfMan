@@ -12,6 +12,7 @@ import { steadyMapPicture } from "./steadyMapPicture";
 import { test } from "./test";
 import { tilesToChoose } from "./tilesToChoose";
 import { withFourTribes } from "./withFourTribes";
+import { ownUnits } from "./ownUnits";
 
 const SHARE_OF_LIT_TILES = 0.05;
 const SHARE_OF_PANEL_SHADOWS = 0.02;
@@ -104,7 +105,7 @@ test("Find, the chat and the selected tile share the place under the tribes", as
     await checkAccountScreen(page, testInfo, "chat-during-a-search");
   });
   await test.step("a selected tile takes the place of the chat, and Find comes back after it", async () => {
-    const unit = page.getByRole("list", { name: "Your units", exact: true }).getByRole("button");
+    const unit = ownUnits(page);
     await unit.first().click();
     await expect(chatPanel(page)).toHaveCount(0);
     await expectWithinTheColumn(page, selectedTilePanel(page));

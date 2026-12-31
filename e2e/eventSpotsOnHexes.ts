@@ -2,12 +2,9 @@ import { expect, type Page } from "@playwright/test";
 import { EVENT_SPOT_NAMES } from "../src/shared/EVENT_SPOT_NAMES";
 import type { ListedUnit } from "./ListedUnit";
 import { ownUnitOn } from "./ownUnitOn";
+import { ownUnitNames } from "./ownUnitNames";
 
 const UNIT_LAND = / in (?<land>[^,]+)/u;
-
-function unitList(page: Page): ReturnType<Page["getByRole"]> {
-  return page.getByRole("list", { name: "Your units", exact: true });
-}
 
 async function boardRows(page: Page): Promise<ReadonlyArray<readonly [string, string]>> {
   const board = page.getByLabel("Hex board");
@@ -34,7 +31,7 @@ async function expectedEvents(page: Page, unit: string): Promise<ReadonlyArray<s
 
 async function eventHexUnit(page: Page): Promise<ListedUnit | null> {
   let found: ListedUnit | null = null;
-  const names = await unitList(page).getByRole("button").allInnerTexts();
+  const names = await ownUnitNames(page);
   for (const [place, name] of names.entries()) {
     const unit = { place, name };
     await ownUnitOn(page, unit).click();

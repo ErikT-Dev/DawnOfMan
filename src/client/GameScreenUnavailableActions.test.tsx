@@ -23,7 +23,7 @@ function openWithView(view: PlayerView): FakeGameRooms {
   const rooms = new FakeGameRooms();
   openGameScreen(rooms);
   deliverView(rooms, view);
-  pressInList("Your units", "Human in Forest");
+  pressInList("Your tribe", "Human in Forest");
   return rooms;
 }
 

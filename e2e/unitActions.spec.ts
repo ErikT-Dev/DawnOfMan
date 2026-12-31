@@ -16,6 +16,8 @@ import { showMadeUpView } from "./showMadeUpView";
 import { startMatch } from "./startMatch";
 import { startMatchOfTwo } from "./startMatchOfTwo";
 import { test } from "./test";
+import { ownUnitNames } from "./ownUnitNames";
+import { ownUnits } from "./ownUnits";
 
 const FORAGING_GIVES = /Foraging gives(?<effect>.*?)(?:Exhaustion|Settlement|Event|$)/u;
 const COST = /-\d+ (?<resource>\w+)/gu;
@@ -26,10 +28,6 @@ type Forager = {
   readonly player: Player;
   readonly unit: ListedUnit;
 };
-
-function unitList(page: Page): ReturnType<Page["getByRole"]> {
-  return page.getByRole("list", { name: "Your units", exact: true });
-}
 
 async function hexBoardText(page: Page): Promise<string> {
   return (await page.getByLabel("Hex board").textContent()) ?? "";
@@ -47,7 +45,7 @@ async function isForageableByANewTribe(page: Page): Promise<boolean> {
 }
 
 async function forageableUnit(player: Player): Promise<Forager | null> {
-  const names = await unitList(player.page).getByRole("button").allInnerTexts();
+  const names = await ownUnitNames(player.page);
   for (const [place, name] of names.entries()) {
     const unit = { place, name };
     await ownUnitOn(player.page, unit).click();
@@ -134,7 +132,7 @@ test("a player short of Food sees on each button what they would pay in Food and
 
   await test.step("with 1 Food, Health pays the rest", async () => {
     await showMadeUpView(page, viewOfThePlayerWithFood(1));
-    await unitList(page).getByRole("button").first().click();
+    await ownUnits(page).first().click();
     await expect(page.getByRole("button", { name: "Scout", exact: true })).toBeVisible();
     await forage.scrollIntoViewIfNeeded();
     await ability.scrollIntoViewIfNeeded();
@@ -150,7 +148,7 @@ test("a player short of Food sees on each button what they would pay in Food and
   });
   await test.step("without Food, scouting costs Health", async () => {
     await showMadeUpView(page, viewOfThePlayerWithFood(0));
-    await unitList(page).getByRole("button").first().click();
+    await ownUnits(page).first().click();
     await expect(page.getByRole("button", { name: "Scout: -1 Health", exact: true })).toBeVisible();
     await checkScreen(page, testInfo, "missing-food-scouting");
   });

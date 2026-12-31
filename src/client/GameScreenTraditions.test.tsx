@@ -181,7 +181,7 @@ describe("GameScreen traditions, spirit guidance, points and the end", () => {
     const notice = screen.getByRole("region", { name: "The match is over" });
     expect(notice.textContent).toContain("The winner is Bob.");
     expect(screen.queryByRole("button", { name: "End turn" })).toBeNull();
-    expect(screen.queryByRole("list", { name: "Your units" })).toBeNull();
+    expect(screen.queryByRole("list", { name: "Your tribe" })).toBeNull();
     openDiscoveries();
     expect(screen.getByRole("list", { name: "Card row" })).toBeDefined();
     for (const take of screen.getAllByRole("button", { name: /^Take /u })) {

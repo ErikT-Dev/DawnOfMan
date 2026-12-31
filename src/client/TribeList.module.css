@@ -1,0 +1,130 @@
+.tribeList {
+  --entry-height: 26px;
+  --room-for-outlines: 8px;
+
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.heading {
+  flex: none;
+  margin: 0;
+  font-family: var(--font-painted);
+  font-size: var(--font-size-small);
+  line-height: var(--entry-height);
+  color: var(--colour-heading);
+  white-space: nowrap;
+}
+
+.room {
+  flex: 1;
+  min-width: 0;
+}
+
+.entries {
+  position: relative;
+  display: flex;
+  flex-flow: row wrap;
+  gap: var(--space-tiny) 9px;
+  box-sizing: border-box;
+  max-height: calc(2 * (var(--entry-height) + var(--room-for-outlines)) + var(--space-tiny));
+  margin: calc(-1 * var(--room-for-outlines)) calc(-1 * var(--room-for-outlines))
+    calc(-1 * var(--room-for-outlines)) 0;
+  padding: var(--room-for-outlines);
+  overflow-y: auto;
+  list-style: none;
+}
+
+.entry,
+.tappedEntry {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+}
+
+.number {
+  font-size: var(--font-size-detail);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--entry-height);
+  color: var(--colour-text-muted);
+}
+
+.tappedEntry .number {
+  opacity: 0.8;
+}
+
+.number:has(+ [aria-pressed="true"]) {
+  color: var(--colour-heading);
+}
+
+.piece,
+.tappedPiece {
+  composes: plain from "./Buttons.module.css";
+}
+
+.piece,
+.tappedPiece {
+  --button-edge-width: var(--button-edge-width-small);
+
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--entry-height);
+  padding: 1px 8px 1px 7px;
+  font-size: var(--font-size-small);
+  white-space: nowrap;
+}
+
+.tappedPiece {
+  --button-shade: var(--colour-button-tapped-shade);
+
+  background:
+    linear-gradient(var(--button-shade) 0 0),
+    linear-gradient(var(--colour-button-tapped) 0 0),
+    url("/button-panels/hide.webp") 0 0 / 240px var(--colour-button-hide);
+  background-blend-mode: normal, color, normal;
+}
+
+.grip {
+  flex: none;
+  width: 7px;
+  height: 12px;
+  background: radial-gradient(circle, currentColor 1.2px, transparent 1.5px) 0 0 / 3.5px 4px;
+  opacity: 0.6;
+}
+
+.icon {
+  display: none;
+  font-size: var(--font-size-label);
+}
+
+.tick {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.entries:not([data-shown="everything"]) .tile,
+.entries:is([data-shown="no_grip"], [data-shown="icon"]) .grip,
+.entries[data-shown="icon"] .words {
+  display: none;
+}
+
+.entries[data-shown="icon"] .icon {
+  display: inline-flex;
+}
+
+@media (width < 1920px) {
+  .tribeList {
+    --entry-height: 24px;
+  }
+}

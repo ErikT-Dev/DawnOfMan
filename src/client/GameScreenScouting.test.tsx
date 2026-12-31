@@ -95,7 +95,7 @@ function lastSent(rooms: FakeGameRooms): unknown {
 describe("scouting on the game screen", () => {
   it("uncovers two tiles with one click each and then moves with the button on the tile", () => {
     const rooms = openWithView(viewWithFog(["0,-1", "-1,0", "-2,0"]));
-    pressInList("Your units", UNIT);
+    pressInList("Your tribe", UNIT);
     pressButton("Scout");
     expect(steps()).toEqual(["now: Uncover a tile", "Uncover a second tile", "Move or stay"]);
     expect(sentence()).toBe(FIRST_SENTENCE);
@@ -196,7 +196,7 @@ describe("scouting on the game screen", () => {
 
   it("shows one step more for a tech that adds a hex, and no more steps than tiles in the fog", () => {
     const rooms = openWithView(viewWithFog(["0,-1", "-1,0", "-1,1"], 3));
-    pressInList("Your units", UNIT);
+    pressInList("Your tribe", UNIT);
     pressButton("Scout");
     expect(steps()).toEqual([
       "now: Uncover a tile",
@@ -215,7 +215,7 @@ describe("scouting on the game screen", () => {
     for (const name of ["End turn", "Scout"]) {
       expect(whyNotOf(name)).toBe("A scouting or a choice must be finished first.");
     }
-    expect(screen.queryByRole("list", { name: "Your units" })).toBeNull();
+    expect(screen.queryByRole("list", { name: "Your tribe" })).toBeNull();
     fireEvent.keyDown(document.body, { key: "Escape" });
     pressInList("Units", UNIT);
     expect(screen.getByRole("region", { name: "Scouting" })).toBeDefined();
@@ -224,7 +224,7 @@ describe("scouting on the game screen", () => {
 
   it("greys out Scout away from the fog and cancels before the first tile, by button or Escape", () => {
     const rooms = openWithView(sampleView(1));
-    pressInList("Your units", UNIT);
+    pressInList("Your tribe", UNIT);
     expect(whyNotOf("Scout")).toBe(NOTHING_TO_SCOUT);
     deliverView(rooms, viewWithFog(["-1,0"]));
     const ways = [
@@ -244,7 +244,7 @@ describe("scouting on the game screen", () => {
 
   it("greys out Scout next to the fog while the view says the unit cannot scout", () => {
     const rooms = openWithView(viewWithFogButNoScouting());
-    pressInList("Your units", UNIT);
+    pressInList("Your tribe", UNIT);
     pressButton("Scout");
     expect(screen.queryByRole("region", { name: "Scouting" })).toBeNull();
     expect(whyNotOf("Scout")).toBe(NOTHING_TO_SCOUT);
@@ -258,7 +258,7 @@ describe("scouting on the game screen", () => {
 
   it("says in words why a scouting is refused and lets the player try again", () => {
     const rooms = openWithView(viewWithFog(["-1,0"]));
-    pressInList("Your units", UNIT);
+    pressInList("Your tribe", UNIT);
     pressButton("Scout");
     pressButton(UNCOVER);
     answerFirstAction(rooms, "cannot_pay");
@@ -268,7 +268,7 @@ describe("scouting on the game screen", () => {
 
   it("does not start again by itself when the turn ends before the first tile", () => {
     const rooms = openWithView(viewWithFog(["-1,0"]));
-    pressInList("Your units", UNIT);
+    pressInList("Your tribe", UNIT);
     pressButton("Scout");
     deliverView(rooms, viewWithFogButNoScouting({ turn: 2 }));
     expect(screen.queryByRole("region", { name: "Scouting" })).toBeNull();
@@ -279,7 +279,7 @@ describe("scouting on the game screen", () => {
 
   it("keeps the keyboard on the tiles from step to step", () => {
     const rooms = openWithView(viewWithFog(["0,-1", "-1,0"]));
-    pressInList("Your units", UNIT);
+    pressInList("Your tribe", UNIT);
     const scout = screen.getByRole("button", { name: "Scout" });
     scout.focus();
     fireEvent.keyDown(scout, { key: "Enter" });

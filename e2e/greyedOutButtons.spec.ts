@@ -10,6 +10,7 @@ import { ownBoard } from "./ownBoard";
 import { showMadeUpView } from "./showMadeUpView";
 import { startMatchOfTwo } from "./startMatchOfTwo";
 import { test } from "./test";
+import { ownUnits } from "./ownUnits";
 
 const FOOD_FOR_SCOUTING = 6;
 const NOT_YOUR_TURN = "It is not your turn.";
@@ -31,8 +32,7 @@ function button(page: Page, name: string): Locator {
 }
 
 async function selectFirstUnit(page: Page): Promise<void> {
-  const units = page.getByRole("list", { name: "Your units", exact: true });
-  await units.getByRole("button").first().click();
+  await ownUnits(page).first().click();
 }
 
 async function expectWholeOnScreen(page: Page, shown: Locator): Promise<void> {

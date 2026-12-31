@@ -1,9 +1,6 @@
 import { useId, type ReactElement, type ReactNode } from "react";
-import styles from "./ActionButton.module.css";
-import { StatText } from "./icons/StatText";
-import { tooltipPlace } from "./tooltipPlace";
+import { ButtonTooltip } from "./ButtonTooltip";
 import { useBesideWhilePointed } from "./useBesideWhilePointed";
-import { useScreenScale } from "./useScreenScale";
 
 type Props = {
   readonly whyNot: string | null;
@@ -18,9 +15,7 @@ type Props = {
 export function ActionButton(props: Props): ReactElement {
   const { whyNot, className, label, explainedBy, isWaiting = false, onClick, children } = props;
   const reasonId = useId();
-  const scale = useScreenScale();
   const { button, beside, show, hide } = useBesideWhilePointed();
-  const screen = { width: window.innerWidth, height: window.innerHeight, scale };
   return (
     <>
       <button
@@ -39,17 +34,7 @@ export function ActionButton(props: Props): ReactElement {
       >
         {children}
       </button>
-      {whyNot === null ? null : (
-        <span
-          id={reasonId}
-          role="tooltip"
-          className={styles["whyNot"]}
-          hidden={beside === null}
-          style={beside === null ? undefined : tooltipPlace(beside, screen)}
-        >
-          <StatText text={whyNot} tone="own-light" />
-        </span>
-      )}
+      {whyNot === null ? null : <ButtonTooltip id={reasonId} text={whyNot} beside={beside} />}
     </>
   );
 }
