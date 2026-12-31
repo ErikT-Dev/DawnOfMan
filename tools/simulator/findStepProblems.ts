@@ -1,13 +1,25 @@
-import { isDeepStrictEqual } from "node:util";
 import type { SharedView } from "../../src/rules/SharedView.ts";
 import { sharedViewOf } from "../../src/rules/sharedViewOf.ts";
 import { viewFor } from "../../src/rules/viewFor.ts";
 import type { RoomMatch } from "../../src/server/RoomMatch.ts";
 import { findScoringProblems } from "./findScoringProblems.ts";
 import type { InvariantFinding } from "./InvariantFinding.ts";
+import { isSameData } from "./isSameData.ts";
 
 function withoutHexes(shared: SharedView): SharedView {
   return { ...shared, hexes: [] };
+}
+
+function isPlainlyChanged({ state: before }: RoomMatch, { state: after }: RoomMatch): boolean {
+  return (
+    before.turn !== after.turn ||
+    before.tribes.some((tribe, index) => {
+      const later = after.tribes[index];
+      return (
+        later?.seat === tribe.seat && (later.action !== tribe.action || later.food !== tribe.food)
+      );
+    })
+  );
 }
 
 function versionsWithoutChange(
@@ -18,17 +30,17 @@ function versionsWithoutChange(
     ({ seat, stateVersion }) =>
       before.players.find((player) => player.seat === seat)?.stateVersion !== stateVersion,
   );
-  if (moved.length === 0) {
+  if (moved.length === 0 || isPlainlyChanged(before, after)) {
     return [];
   }
   const sharedBefore = sharedViewOf(before.state);
   const sharedAfter = sharedViewOf(after.state);
-  if (!isDeepStrictEqual(withoutHexes(sharedBefore), withoutHexes(sharedAfter))) {
+  if (!isSameData(withoutHexes(sharedBefore), withoutHexes(sharedAfter))) {
     return [];
   }
   return moved.flatMap(({ seat, stateVersion }) => {
     const earlier = before.players.find((player) => player.seat === seat)?.stateVersion;
-    const isSeenChange = !isDeepStrictEqual(
+    const isSeenChange = !isSameData(
       viewFor(before.state, seat, 0, sharedBefore),
       viewFor(after.state, seat, 0, sharedAfter),
     );
@@ -52,8 +64,7 @@ function changesByRejectedStep(
   after: RoomMatch,
 ): ReadonlyArray<InvariantFinding> {
   const isUnchanged =
-    isDeepStrictEqual(before.state, after.state) &&
-    isDeepStrictEqual(versionsOf(before), versionsOf(after));
+    isSameData(before.state, after.state) && isSameData(versionsOf(before), versionsOf(after));
   return isUnchanged
     ? []
     : [

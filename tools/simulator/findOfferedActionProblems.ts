@@ -1,4 +1,3 @@
-import { isDeepStrictEqual } from "node:util";
 import { apply } from "../../src/rules/apply.ts";
 import type { GameState } from "../../src/rules/GameState.ts";
 import { hexDistance } from "../../src/rules/hexDistance.ts";
@@ -9,6 +8,7 @@ import type { GameIntent } from "../../src/shared/GameIntent.ts";
 import type { PlayerView } from "../../src/shared/PlayerView.ts";
 import type { UnitChecks } from "../../src/shared/UnitChecks.ts";
 import type { InvariantFinding } from "./InvariantFinding.ts";
+import { isSameData } from "./isSameData.ts";
 import type { OfferedAction } from "./OfferedAction.ts";
 import { tribeActionsOffered } from "./tribeActionsOffered.ts";
 import { unitActionsOffered } from "./unitActionsOffered.ts";
@@ -64,7 +64,7 @@ function withFaceDownHexesMoved(hexes: ReadonlyArray<MapHex>): ReadonlyArray<Map
 function reasonsFromHiddenHexes(state: GameState, view: PlayerView): ReadonlyArray<string> {
   const moved = { ...state, hexes: withFaceDownHexesMoved(state.hexes) };
   const { actionChecks } = viewFor(moved, view.seat, view.stateVersion).own;
-  return isDeepStrictEqual(actionChecks, view.own.actionChecks)
+  return isSameData(actionChecks, view.own.actionChecks)
     ? []
     : ["a reason depends on what lies under a face-down hex"];
 }

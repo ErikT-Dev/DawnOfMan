@@ -31,10 +31,18 @@ function simulateOn(worker: Worker, options: SimulationOptions): Promise<Simulat
   });
 }
 
+function byMostWorkFirst(first: SimulationOptions, second: SimulationOptions): number {
+  return first.maxSteps === second.maxSteps
+    ? second.players - first.players
+    : second.maxSteps - first.maxSteps;
+}
+
 export async function simulateInParallel(
   optionsList: ReadonlyArray<SimulationOptions>,
 ): Promise<ReadonlyArray<PlayedMatch>> {
-  const waiting = optionsList.entries();
+  const waiting = [...optionsList.entries()]
+    .sort(([, first], [, second]) => byMostWorkFirst(first, second))
+    .values();
   const played: Array<PlayedMatch> = [];
 
   async function playWaiting(): Promise<void> {

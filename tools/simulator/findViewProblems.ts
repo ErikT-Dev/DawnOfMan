@@ -1,4 +1,3 @@
-import { isDeepStrictEqual } from "node:util";
 import { actionChecksOf } from "../../src/rules/actionChecksOf.ts";
 import { clockViewOf } from "../../src/rules/clockViewOf.ts";
 import { comparePlaces } from "../../src/rules/comparePlaces.ts";
@@ -31,6 +30,7 @@ import { NO_OWN_VIEW } from "../../src/shared/NO_OWN_VIEW.ts";
 import type { PlayerView } from "../../src/shared/PlayerView.ts";
 import type { Seat } from "../../src/shared/Seat.ts";
 import type { InvariantFinding } from "./InvariantFinding.ts";
+import { isSameData } from "./isSameData.ts";
 
 const ID = "views-show-open-information";
 
@@ -54,14 +54,15 @@ function ownInformation(room: RoomMatch, parts: SeatlessParts, viewer: Tribe | u
   }
   const named = namedTechEffectsOf(viewer);
   const effects = named.map(({ effect }) => effect);
+  const forageEffects = effects.filter(({ kind }) => kind === "forage_bonus");
   const discoveredHexes = parts.hexesInPlaceOrder.filter(({ isFaceUp }) => isFaceUp);
   const discovered = discoveredHexes.map(({ at }) => at);
   const tileChoices = tileChoicesOf(room.state, viewer, discovered);
   return {
     hexes: discoveredHexes.map((mapHex) => ({
       at: mapHex.at,
-      effect: ownForageEffectOf(viewer, mapHex, room.state.hexes, effects),
-      hasFoodTypeTech: hasFoodTypeTech(effects, mapHex),
+      effect: ownForageEffectOf(viewer, mapHex, room.state.hexes, forageEffects),
+      hasFoodTypeTech: hasFoodTypeTech(forageEffects, mapHex),
     })),
     pieces: ownPiecesOf(viewer),
     learnings: learningsOf(viewer, named),
@@ -135,7 +136,7 @@ export function findViewProblems(
     if (held === undefined) {
       return [{ id: ID, problem: `seat ${String(seat)} holds no view` }];
     }
-    return isDeepStrictEqual(held, openInformation(room, parts, seat, stateVersion))
+    return isSameData(held, openInformation(room, parts, seat, stateVersion))
       ? []
       : [{ id: ID, problem: `seat ${String(seat)}'s view differs from the match` }];
   });

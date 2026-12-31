@@ -2,7 +2,7 @@ import { hexNeighbours } from "../../src/rules/hexNeighbours.ts";
 import type { GameState } from "../../src/rules/GameState.ts";
 import type { ServerMessage } from "../../src/shared/ServerMessage.ts";
 
-const QUOTED_PLACE = /"(-?\d+,-?\d+)"/gu;
+const QUOTED_PLACE = /"-?\d+,-?\d+"/gu;
 
 export function findShorelineLeaks(
   message: ServerMessage,
@@ -17,8 +17,8 @@ export function findShorelineLeaks(
       ? message.view.hexes.filter(({ kind }) => kind === "face_up").map(({ at }) => at)
       : state.hexes.filter(({ isFaceUp }) => isFaceUp).map(({ at }) => at);
   const inSight = new Set<string>([...faceUpPlaces, ...faceUpPlaces.flatMap(hexNeighbours)]);
-  const named = [...text.matchAll(QUOTED_PLACE)].flatMap(([, at]) => at ?? []);
-  return [...new Set(named)]
+  return [...new Set(text.match(QUOTED_PLACE))]
+    .map((quoted) => quoted.slice(1, -1))
     .filter((at) => !inSight.has(at))
     .map((at) => `the place ${at}, which is out of sight`);
 }

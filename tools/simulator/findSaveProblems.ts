@@ -1,8 +1,8 @@
-import { isDeepStrictEqual } from "node:util";
 import { loadSavedMatch } from "../../src/server/loadSavedMatch.ts";
 import type { RoomMatch } from "../../src/server/RoomMatch.ts";
 import type { RoomSql } from "../../src/server/RoomSql.ts";
 import type { InvariantFinding } from "./InvariantFinding.ts";
+import { isSameData } from "./isSameData.ts";
 import { replayMatch } from "./replayMatch.ts";
 import type { SimulatedStart } from "./SimulatedStart.ts";
 
@@ -15,7 +15,7 @@ export function findSaveProblems(
   if (saved === null) {
     return [{ id: "saved-state-loads", problem: "the saved match does not load" }];
   }
-  const loads = isDeepStrictEqual(saved.state, {
+  const loads = isSameData(saved.state, {
     game: room.state,
     players: room.players,
     dayActions: room.dayActions,
@@ -26,7 +26,7 @@ export function findSaveProblems(
   if (!replayed.ok) {
     return [...loads, { id: "replay-is-exact", problem: `the replay fails: ${replayed.error}` }];
   }
-  const replays = isDeepStrictEqual(replayed.value, room.state)
+  const replays = isSameData(replayed.value, room.state)
     ? []
     : [
         {
