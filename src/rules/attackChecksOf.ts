@@ -37,7 +37,10 @@ function attackCheckOf(
   );
 }
 
-export function attackChecksOf(acting: UnitInMatch): ReadonlyArray<UnitActionCheck> {
+export function attackChecksOf(
+  acting: UnitInMatch,
+  turnRefusal: ActionCheck | undefined,
+): ReadonlyArray<UnitActionCheck> {
   const { state, tribe, unit } = acting;
   if (unit.kind === "Human") {
     return [];
@@ -46,12 +49,12 @@ export function attackChecksOf(acting: UnitInMatch): ReadonlyArray<UnitActionChe
     (at) => findOtherSettlementOwner(state, tribe.seat, at) !== undefined,
   );
   return [
-    { action: "attack", check: attackCheckOf(acting, {}) },
+    { action: "attack", check: turnRefusal ?? attackCheckOf(acting, {}) },
     ...(isBesideSettlement
       ? [
           {
             action: "attack_settlement",
-            check: attackCheckOf(acting, { settlement: "take" }),
+            check: turnRefusal ?? attackCheckOf(acting, { settlement: "take" }),
           } as const,
         ]
       : []),

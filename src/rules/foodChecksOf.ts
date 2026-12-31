@@ -30,9 +30,12 @@ function huntCheckOf({ state, tribe, unit }: UnitInMatch): ActionCheck {
   });
 }
 
-export function foodChecksOf(acting: UnitInMatch): ReadonlyArray<UnitActionCheck> {
-  const hunt = { action: "hunt", check: huntCheckOf(acting) } as const;
+export function foodChecksOf(
+  acting: UnitInMatch,
+  turnRefusal: ActionCheck | undefined,
+): ReadonlyArray<UnitActionCheck> {
+  const hunt = { action: "hunt", check: turnRefusal ?? huntCheckOf(acting) } as const;
   return acting.unit.kind === "Warrior"
     ? [hunt]
-    : [{ action: "forage", check: forageCheckOf(acting) }, hunt];
+    : [{ action: "forage", check: turnRefusal ?? forageCheckOf(acting) }, hunt];
 }

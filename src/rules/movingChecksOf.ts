@@ -51,9 +51,12 @@ function scoutCheckOf(acting: UnitInMatch): ActionCheck {
   );
 }
 
-export function movingChecksOf(acting: UnitInMatch): ReadonlyArray<UnitActionCheck> {
+export function movingChecksOf(
+  acting: UnitInMatch,
+  turnRefusal: ActionCheck | undefined,
+): ReadonlyArray<UnitActionCheck> {
   return [
-    { action: "move", check: moveCheckOf(acting) },
-    { action: "scout", check: scoutCheckOf(acting) },
+    { action: "move", check: turnRefusal ?? moveCheckOf(acting) },
+    { action: "scout", check: turnRefusal ?? scoutCheckOf(acting) },
   ];
 }

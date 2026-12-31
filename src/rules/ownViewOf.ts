@@ -27,6 +27,7 @@ export function ownViewOf(
   }
   const named = namedTechEffectsOf(viewer);
   const effects = named.map(({ effect }) => effect);
+  const forageEffects = effects.filter(({ kind }) => kind === "forage_bonus");
   const mapHexAt = new Map(state.hexes.map((hex) => [hex.at, hex]));
   const discoveredHexes = hexesInPlaceOrder.flatMap(({ kind, at }) => {
     const hex = mapHexAt.get(at);
@@ -37,8 +38,8 @@ export function ownViewOf(
   return {
     hexes: discoveredHexes.map((hex) => ({
       at: hex.at,
-      effect: ownForageEffectOf(viewer, hex, state.hexes, effects),
-      hasFoodTypeTech: hasFoodTypeTech(effects, hex),
+      effect: ownForageEffectOf(viewer, hex, state.hexes, forageEffects),
+      hasFoodTypeTech: hasFoodTypeTech(forageEffects, hex),
     })),
     pieces: ownPiecesOf(viewer),
     learnings: learningsOf(viewer, named),

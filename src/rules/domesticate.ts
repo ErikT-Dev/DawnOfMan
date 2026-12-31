@@ -17,7 +17,6 @@ function findDomesticationRejection(
   state: GameState,
   tribe: Tribe,
   action: DomesticateAction,
-  range: number,
 ): ReasonCode | undefined {
   if (!isUnlocked(tribe, "domestication")) {
     return "not_unlocked";
@@ -32,7 +31,8 @@ function findDomesticationRejection(
   if (domesticator.value.unit.kind !== "Human") {
     return "no_such_unit";
   }
-  if (hexDistance(action.unit, action.at) > range) {
+  const distance = hexDistance(action.unit, action.at);
+  if (distance > 0 && distance > domesticationBonusOf(tribe).range) {
     return "not_neighbouring";
   }
   if (isFaceDownAt(state, action.at)) {
@@ -47,8 +47,7 @@ function domesticatedTribe(
   tribe: Tribe,
   action: DomesticateAction,
 ): Result<Tribe, ReasonCode> {
-  const { range } = domesticationBonusOf(tribe);
-  const rejection = findDomesticationRejection(state, tribe, action, range);
+  const rejection = findDomesticationRejection(state, tribe, action);
   if (rejection !== undefined) {
     return { ok: false, error: rejection };
   }

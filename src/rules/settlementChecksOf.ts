@@ -54,27 +54,33 @@ function settlementCheckOf(
   );
 }
 
-function rebuildChecksOf(acting: UnitInMatch): ReadonlyArray<UnitActionCheck> {
+function rebuildChecksOf(
+  acting: UnitInMatch,
+  turnRefusal: ActionCheck | undefined,
+): ReadonlyArray<UnitActionCheck> {
   const { tribe, unit } = acting;
   const by = tribe.seat;
   if (tribe.lostSettlements.length === 0) {
-    const nothingLost = firstRefusalOf([
-      findActingRejection(acting),
-      findLockedRejection(tribe, SETTLEMENT_LEVELS),
-    ]) ?? { kind: "refused", reason: "no_target" };
+    const nothingLost = turnRefusal ??
+      firstRefusalOf([
+        findActingRejection(acting),
+        findLockedRejection(tribe, SETTLEMENT_LEVELS),
+      ]) ?? { kind: "refused", reason: "no_target" };
     return [{ action: "rebuild", level: null, check: nothingLost }];
   }
   return tribe.lostSettlements.map((level) => ({
     action: "rebuild",
     level,
-    check: settlementCheckOf(acting, (helper) => ({
-      type: "rebuild",
-      by,
-      receivedAt: 0,
-      at: unit.at,
-      helper,
-      level,
-    })),
+    check:
+      turnRefusal ??
+      settlementCheckOf(acting, (helper) => ({
+        type: "rebuild",
+        by,
+        receivedAt: 0,
+        at: unit.at,
+        helper,
+        level,
+      })),
   }));
 }
 
@@ -89,10 +95,13 @@ function buildingCheckOf(acting: UnitInMatch, type: "build" | "upgrade"): Action
   }));
 }
 
-export function settlementChecksOf(acting: UnitInMatch): ReadonlyArray<UnitActionCheck> {
+export function settlementChecksOf(
+  acting: UnitInMatch,
+  turnRefusal: ActionCheck | undefined,
+): ReadonlyArray<UnitActionCheck> {
   return [
-    { action: "build", check: buildingCheckOf(acting, "build") },
-    { action: "upgrade", check: buildingCheckOf(acting, "upgrade") },
-    ...rebuildChecksOf(acting),
+    { action: "build", check: turnRefusal ?? buildingCheckOf(acting, "build") },
+    { action: "upgrade", check: turnRefusal ?? buildingCheckOf(acting, "upgrade") },
+    ...rebuildChecksOf(acting, turnRefusal),
   ];
 }

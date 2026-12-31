@@ -1,3 +1,4 @@
+import type { ActionCheck } from "../shared/ActionCheck";
 import type { UnitActionCheck } from "../shared/UnitActionCheck";
 import { attackChecksOf } from "./attackChecksOf";
 import { createCheckOf } from "./createCheckOf";
@@ -10,26 +11,26 @@ import { settlementChecksOf } from "./settlementChecksOf";
 import { trainChecksOf } from "./trainChecksOf";
 import type { UnitInMatch } from "./UnitInMatch";
 
-function humanChecksOf(acting: UnitInMatch): ReadonlyArray<UnitActionCheck> {
+function humanChecksOf(
+  acting: UnitInMatch,
+  turnRefusal: ActionCheck | undefined,
+): ReadonlyArray<UnitActionCheck> {
   return acting.unit.kind === "Human"
     ? [
-        { action: "create", check: createCheckOf(acting) },
-        ...settlementChecksOf(acting),
-        { action: "domesticate", check: domesticateCheckOf(acting) },
+        { action: "create", check: turnRefusal ?? createCheckOf(acting) },
+        ...settlementChecksOf(acting, turnRefusal),
+        { action: "domesticate", check: turnRefusal ?? domesticateCheckOf(acting) },
       ]
     : [];
 }
 
 export function unitActionChecksOf(acting: UnitInMatch): ReadonlyArray<UnitActionCheck> {
-  const checks = [
-    ...movingChecksOf(acting),
-    ...foodChecksOf(acting),
-    ...attackChecksOf(acting),
-    ...trainChecksOf(acting),
-    ...humanChecksOf(acting),
-  ];
   const turnRefusal = firstRefusalOf([findTurnRejection(acting.state, acting.tribe.seat)]);
-  return turnRefusal === undefined
-    ? checks
-    : checks.map((check) => ({ ...check, check: turnRefusal }));
+  return [
+    ...movingChecksOf(acting, turnRefusal),
+    ...foodChecksOf(acting, turnRefusal),
+    ...attackChecksOf(acting, turnRefusal),
+    ...trainChecksOf(acting, turnRefusal),
+    ...humanChecksOf(acting, turnRefusal),
+  ];
 }
