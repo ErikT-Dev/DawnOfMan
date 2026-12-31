@@ -607,6 +607,7 @@ For the finisher, besides `phase-helpers.md`: tick off the 10 points of the note
 | Builder 11.2 | 55.2 | 285 k | 73 | done |
 | Builder 12.1 | 54.8 | 339 k | 76 | done |
 | Builder 12.2 and 13.1 | 50.1 | 260 k | 56 | done |
+| Builder 13.2 | 22.0 | 170 k | 39 | blocked: built; the full check waits for port 2049 |
 
 ## Report
 
