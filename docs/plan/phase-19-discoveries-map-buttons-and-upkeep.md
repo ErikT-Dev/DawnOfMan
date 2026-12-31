@@ -304,7 +304,9 @@ Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 
 - `tools/harness/`, `tools/simulator/`, `tools/rulebook/` and `harness/required.yaml` are protected (WF-04): one line each under For the owner's approval.
 - Browser tests locally: only your screen's spec files, `--workers=2`, nothing listening on 8787 first (CF-06). The finisher commits the screenshots.
 - **The full check takes about 4.0 to 4.1 of 5 minutes (Q232) and fills the processor:** run nothing beside it, and make code cheaper rather than more parallel.
-- `src/client/EndOfMatch.test.tsx` ("opens the match record in a window...") failed once in about six runs on a busy processor, probably its 1-second wait for a button.
+- `src/client/EndOfMatch.test.tsx` ("opens the match record in a window...") failed now and then in full checks: fixed (2026-12-31). The record and the history are parts loaded on demand, and the test's 1-second waits
+  included reading and compiling them, which a busy check can delay past a second. With 1.5 seconds added to that loading it failed every time. The test file now imports both parts at its start, as `openSiteAt.ts` does; what it asserts is unchanged.
+  A component test that opens a part loaded on demand (`Lazy...`) imports that part itself.
 
 ### The rules and the word
 
