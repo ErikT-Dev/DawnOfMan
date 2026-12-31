@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import type { HexKey } from "../shared/HexKey";
 import type { PlayerView } from "../shared/PlayerView";
 import { ClosedTileLabels } from "./ClosedTileLabels";
+import { InhospitableMarks } from "./InhospitableMarks";
 import { TileChoiceButtons } from "./TileChoiceButtons";
 import type { TileChoosing } from "./TileChoosing";
 import type { TilePlace } from "./TilePlace";
@@ -31,6 +32,7 @@ export function TileButtons({
   const { view, selected, placeOf, onFocusTile } = tiles;
   return (
     <>
+      <InhospitableMarks view={view} placeOf={placeOf} onFocusTile={onFocusTile} />
       <UnitMapButtons
         buttons={mapActions.buttons}
         placeOf={placeOf}

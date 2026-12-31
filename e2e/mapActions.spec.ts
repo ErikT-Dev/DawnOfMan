@@ -4,6 +4,7 @@ import type { GameState } from "../src/rules/GameState";
 import { viewFor } from "../src/rules/viewFor";
 import { checkScreen } from "./checkScreen";
 import { clickTargetsUnder24Pixels } from "./clickTargetsUnder24Pixels";
+import { coveredLabels } from "./coveredLabels";
 import { islandWithAUnitOn } from "./islandWithAUnitOn";
 import { mapViewButtons } from "./mapViewButtons";
 import { ownUnits } from "./ownUnits";
@@ -54,39 +55,11 @@ async function selectFirstUnitOf(page: Page, island: GameState): Promise<void> {
   await selectInList(ownUnits(page).first());
 }
 
-async function coveredLabels(page: Page): Promise<ReadonlyArray<string>> {
-  const places = await Promise.all(
-    [unitButtonsOnMap(page), tilesToChoose(page)].map((buttons) =>
-      buttons.evaluateAll((elements) =>
-        elements.flatMap((element) =>
-          [element, ...element.querySelectorAll("span")].map((painted) => {
-            const { left, right, top, bottom } = painted.getBoundingClientRect();
-            return { name: element.getAttribute("aria-label"), left, right, top, bottom };
-          }),
-        ),
-      ),
-    ),
-  );
-  const [ofUnit = [], ofTiles = []] = places;
-  return ofUnit.flatMap((button, index) =>
-    [...ofUnit.slice(index + 1), ...ofTiles]
-      .filter(
-        (other) =>
-          other.name !== button.name &&
-          button.left < other.right &&
-          other.left < button.right &&
-          button.top < other.bottom &&
-          other.top < button.bottom,
-      )
-      .map((other) => `${button.name ?? ""} covers ${other.name ?? ""}`),
-  );
-}
-
 async function expectNothingCoveredAtAnyZoom(page: Page): Promise<void> {
   const view = mapViewButtons(page);
   for (const direction of ["Zoom in", "Zoom out"]) {
     for (let step = 0; step < ZOOM_STEPS; step += 1) {
-      expect(await coveredLabels(page)).toEqual([]);
+      expect(await coveredLabels(unitButtonsOnMap(page), tilesToChoose(page))).toEqual([]);
       expect(await clickTargetsUnder24Pixels(page)).toEqual([]);
       await view.getByRole("button", { name: direction }).click();
     }
