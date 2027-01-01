@@ -1,6 +1,6 @@
 # Phase 19: Discoveries, map buttons and upkeep
 
-Status: ready to deploy
+Status: in progress
 
 ## Goal
 
@@ -676,6 +676,7 @@ The drafts for the match saved by version 9 (`v9-specs`) and the failure traces 
   - **fixed:** `e2e/endTurn.ts` now chooses a unit to lose when the game asks for one, and still expects the next player's "Your turn"; `endTurnLosingAUnitIfAsked.ts` did the same and is gone. Shown on real matches where the test's own moves take Health to 0 (about 7 in 100 islands): the old helper failed 4 of 4, the new one passed 7 of 7.
   - **Looked for the same kind of assumption** in the other browser tests of this phase that play on a random island. On 5000 islands in the engine: no other test's turns take Health to 0, every new tribe has a unit that can move and one to scout with, the last of the tribe is never the one selected first, and foraging and "no move left" go as the tests expect. On 120 islands in a browser (40 at each size): no tile that the tests click is covered, no click target is too small, and "Scout" shows after at most one zoom step. Nothing else needed a fix.
   - `npm run check` is green in 4.53 minutes. An earlier run passed every step but took 5.47 of 5 minutes; the commit before the fix also went over, 5.3 minutes, in the same half hour, while a browser on this computer used about one processor core.
+- **F7** (run 53148031292 on commit bb171073, job `check`, failed, and failed again when run again): `tools/harness/runProjectHarness.test.ts` passed its limit of 540 seconds (`vitest.harness.config.ts`), and `npm run check` took 9.29 and 9.36 minutes. GitHub runs it with the phase-end counts (`KIT_HARNESS_RUN` in `check.yml`). The same test took 334 seconds in run 53123304687 and 404 in run 53139463084 (`check` 7.07 and 8.17 minutes, job cut off at 20). Since run 53139463084 only browser tests and documents changed. Whether GitHub's computers were slower or the run is now at its limit is not known: the log prints no time per part. All 9 browser jobs passed on this commit, one of them on the second run: `e2e/mapView.spec.ts` line 186, "the map stops at its edge, also after the window has changed its size", at 2560x1440 failed once ("an arrow key in the smaller window leaves the map", 2341 pixels differ, under 20 expected) and passed when run again.
 
 **Phase review (2027-01-01): ready after small fixes, no blocker.**
 
@@ -738,7 +739,7 @@ Not reviewed: the bots, most of `tools/harness/`, the tally and hostile-step par
 
 ## Report
 
-2027-01-01. Status: **ready to deploy**. Nothing is merged or deployed yet; the live site is unchanged.
+2027-01-01. Status: **in progress**, waiting for the fix of F7 (under Finish). Nothing is merged or deployed yet; the live site is unchanged.
 
 ### What was built
 
