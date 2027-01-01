@@ -305,6 +305,7 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - `harness/required.yaml`: 2 new scenarios of `event-hints.yaml`, about resources that do not all fit, with phase 19. (item 12.1)
 - `tools/harness/viewsForThen.ts` and `tools/simulator/findViewProblems.ts`: they read where foraging gives more than fits. (item 12.1)
 - `tools/simulator/` (`findForecastProblems.ts`, `findTribeProblems.ts`): only the place they read the limits of the upkeep level from, which the window now uses too. (item 15.2)
+- `.github/workflows/check.yml`: the browser tests of every size run in 3 jobs in place of 2, because one job ran past its 20 minutes 3 times. The same tests and the same limit. (finding F5, Q244.2)
 
 ## Waiting for the owner
 

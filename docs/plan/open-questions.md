@@ -7265,3 +7265,11 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   3. **The words about another tribe:** "It pays now:", "Bob's tribe" on the trail and the column "Tribe" in place of "You". Option: the player's name everywhere, which can be too long for the one line of the sum and for the column.
   4. **At 1280x720 the parts of the window stand a little closer together,** so that all of it shows without scrolling. Option: the approved distances, with scrolling.
 - **Where:** `src/client/UpkeepWindow.tsx`, `UpkeepSumLine.tsx`, `UpkeepTrail.tsx`, `UpkeepTable.tsx`, `UPKEEP_ROW_TEXTS.ts`, `upkeepTextsFor.ts`, `GameDialog.tsx`; UI2.6 in `harness/spec/screens.md`.
+
+## Q244. The browser tests on GitHub (phase 19, findings F1 to F5)
+
+- **From:** the fixer of F1 and F2 (2027-01-01).
+- **Questions and solutions.** All easy to undo.
+  1. **Labels that touched on Linux only.** Chrome on Linux rounds the width of every letter to whole pixels, so "Forage" was 3 px wider there than on Windows and lay up to 0.2 px over the next label. The labels on the map now ask for exact letter widths (`text-rendering: geometricPrecision`), since they grow and shrink with the zoom. Nothing changes on Windows. Option: smaller words or other places for the two buttons.
+  2. **A third part for the browser tests.** The second part at 1920x1080 ran past its limit of 20 minutes 3 times in a row, with every test that ran passing: the phase has more tests, and GitHub's computers were up to 1.9 times as slow as the day before. Every size now runs in 3 jobs in place of 2. The tests and the limit stay the same; each extra job costs about 2 minutes to set up. Option: a limit of 30 minutes.
+- **Where:** `src/client/TileButtons.module.css`; `.github/workflows/check.yml`.
