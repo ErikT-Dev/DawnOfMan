@@ -1,4 +1,4 @@
-import { expect, type Browser, type Page } from "@playwright/test";
+import { expect, type Browser, type Locator, type Page } from "@playwright/test";
 import type { OwnPiece } from "../src/shared/OwnPiece";
 import type { PlayerView } from "../src/shared/PlayerView";
 import type { UnitActionType } from "../src/shared/UnitActionType";
@@ -7,6 +7,7 @@ import { endTurn } from "./endTurn";
 import { inTurnOrder } from "./inTurnOrder";
 import { latestViewIn } from "./latestViewIn";
 import { loseFirstUnit } from "./loseFirstUnit";
+import { mapViewButtons } from "./mapViewButtons";
 import { playerOn } from "./playerOn";
 import { secondWindow } from "./secondWindow";
 import { selectByKeyboard } from "./selectByKeyboard";
@@ -21,6 +22,8 @@ import { unitButtonsOnMap } from "./unitButtonsOnMap";
 import { unitToLoseOn } from "./unitToLoseOn";
 import type { WatchedPlayer } from "./WatchedPlayer";
 import { WorkerTraffic } from "./WorkerTraffic";
+
+const MOST_ZOOM_STEPS = 9;
 
 function watched(page: Page, name: string): WatchedPlayer {
   return { ...playerOn(page, name), traffic: new WorkerTraffic(page) };
@@ -83,18 +86,25 @@ async function expectTurnToBeginWithAUnit(player: WatchedPlayer): Promise<void> 
   await expectSelected(player, first);
 }
 
+async function zoomInUntilShown(page: Page, label: Locator): Promise<void> {
+  const zoomIn = mapViewButtons(page).getByRole("button", { name: "Zoom in" });
+  for (let step = 0; step < MOST_ZOOM_STEPS && !(await label.isVisible()); step += 1) {
+    await tabTo(page, zoomIn);
+    await page.keyboard.press("Enter");
+  }
+}
+
 async function scoutByKeyboard({ page, traffic }: WatchedPlayer): Promise<void> {
   async function pressEnterAndWait(): Promise<void> {
     const { stateVersion } = latestViewIn(traffic);
     await page.keyboard.press("Enter");
     await expect.poll(() => latestViewIn(traffic).stateVersion).toBeGreaterThan(stateVersion);
   }
-  await tabTo(
-    page,
-    unitButtonsOnMap(page)
-      .filter({ hasText: /^Scout/u })
-      .first(),
-  );
+  const scout = unitButtonsOnMap(page)
+    .filter({ hasText: /^Scout/u })
+    .first();
+  await zoomInUntilShown(page, scout);
+  await tabTo(page, scout);
   await pressEnterAndWait();
   while (latestViewIn(traffic).own.scouting !== null) {
     await expect(tilesToChoose(page).first()).toBeFocused();
