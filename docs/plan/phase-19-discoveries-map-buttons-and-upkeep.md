@@ -1,6 +1,6 @@
 # Phase 19: Discoveries, map buttons and upkeep
 
-Status: in progress
+Status: ready to deploy
 
 ## Goal
 
@@ -731,4 +731,70 @@ Not reviewed: the bots, most of `tools/harness/`, the tally and hostile-step par
 
 ## Report
 
-Written by the releaser.
+2027-01-01. Status: **ready to deploy**. Nothing is merged or deployed yet; the live site is unchanged.
+
+### What was built
+
+All 10 points of the note:
+
+1. Discovering costs 1 Idea and 1 Action and teaches 1 discovery.
+2. Every text a player reads says "discovery" instead of "tech".
+3. "Forage", "Hunt" and "Scout" are buttons on the map, and moving says "Move" and "Stay".
+4. A button that cannot be used is grey and says why.
+5. The 3 events at the top open a window that explains them, with larger pictures.
+6. "Your tribe" is one numbered list that you can reorder, and your turn goes through your units in that order.
+7. Units on an Inhospitable tile have a red mark, free moves say "Move (free)", and Plenty adds "+1" to "Forage" and "Hunt".
+8. "Upkeep (level X)" stands under Health, the Food and Health bars show what the end of the turn will take, and a window explains the level.
+9. The map stops at its edge.
+10. Your board, and every other tribe's board, shows the player's colour.
+
+### What to try
+
+A turn: the first unit is selected, forage and scout with one click on the map, and the next unit follows. Drag a unit to another place in "Your tribe". Point at a grey button. Click an event at the top, and "Upkeep (level X)" under Health. Stand on an Inhospitable tile, and beside an Easy going one. Drag the map to its edge. Learn one discovery with one Idea.
+
+### Differences from the note, the pictures and the plan
+
+Each has its line under **For the owner's approval**.
+
+- When both "Forage +1" and "Hunt +1" show, "Hunt +1" stands under "Forage +1", over the unit. The note says the buttons cover neither the unit nor its board. You see this in the opening view at 1280x720.
+- When the map is zoomed far out, as some islands already are when a match opens, "Forage", "Hunt" and "Scout" are not on the map until you zoom in. They are still in the tile's panel and the bottom bar.
+- The card with the scouting steps can cover a tile at the top edge of the map.
+- Small differences from the approved pictures in the Events window and the Upkeep window.
+- The browser tests on GitHub run in 3 groups per screen size instead of 2, because one group ran out of time. This is a change to a protected file.
+- The rulebook page was published again once, with your go-ahead, and already shows the new rules and words although the live game does not have them yet.
+
+Matches and saved games from the live version go on after the deploy. This is the one decision that is **hard to undo**: they can no longer be replayed from the beginning to look into a fault, and the older version of the site could not open them again. A match saved by the live version was played on the new code for more than 20 rounds without a rejected action or an error ("Hunt" was never possible in it, so it was not tried there).
+
+### Checks
+
+- `npm run check` on the finished code: green, 4.37 of 5 minutes. Only documents changed since.
+- The phase-end run of all checks (`npm run harness:phase-end`): green, 1006 of 1006 scenarios. A simulated match takes at most 281 of 400 rounds, and the server uses 3.23 of 10 ms for an action.
+- The first screen loads 174 of 200 KB, the game screen 449 of 600 KB.
+- GitHub's check on this report's commit is the one the deploy relies on.
+
+### How it went
+
+You stopped the first finisher, the helper that runs the final checks. By then it had compared the rulebook page, run the checks on this computer and on GitHub, made the screenshots at 1280x720 and found F1 and F2. A later finisher did the rest and found nothing new.
+
+Findings of the final checks, all fixed:
+
+| Finding | What was wrong | What happened |
+|---|---|---|
+| F1, F2 | On GitHub's computers 2 labels on the map overlapped by a fraction of a pixel | The labels now measure their letters exactly |
+| F3 | A browser test clicked the wrong label | The test looks for the right one |
+| F4 | A browser test found no "Scout" on islands that open zoomed far out | The test zooms in first |
+| F5 | One group of browser tests ran out of time on GitHub | 3 groups per screen size instead of 2 |
+
+Findings of the review (ready after small fixes, nothing that blocks), all fixed:
+
+| Finding | What was wrong | What happened |
+|---|---|---|
+| R1 | The grey "Attack" button could say there was no enemy beside you when there was one | It now gives the true reason in each case |
+| R2 | A check that offered actions really work ran only now and then | It runs after every step, for every player; it found no fault |
+| R3 | Some decisions had no line for your approval | The lines are added |
+| R4 | 2 approval lines left out what you would notice most | Both now say what you see |
+| R5 | Reordering your tribe while another action was still being sent could jump back | The new order now waits for the answer |
+
+### What the review did not look at
+
+The bots; most of the test tools in `tools/harness/`; the counting and hostile-move parts of the simulator; most unit tests; the style files except the meters; the event pictures; the approved pictures side by side; most scenario files; and the map's edge in a browser. The finishers did compare the screenshots with the approved pictures. The browser tests of the screens changed by the R fixes were run on this computer at 1280x720 only; GitHub's check runs all 3 sizes.
