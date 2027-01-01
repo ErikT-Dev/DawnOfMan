@@ -206,5 +206,18 @@
     "lastActivity": 1798647870401,
     "weeklyUsageAtStart": 32,
     "weeklyUsageAtEnd": 102
+  },
+  {
+    "phase": "19",
+    "name": "Discoveries, map buttons and upkeep",
+    "activeMinutes": 1503,
+    "helpers": 45,
+    "tokens": 266906643,
+    "cacheReadTokens": 248213178,
+    "outputTokens": 1702666,
+    "tokensByModel": { "opus": 238832970, "sonnet": 28073673 },
+    "lastActivity": 1798841563962,
+    "weeklyUsageAtStart": 106,
+    "weeklyUsageAtEnd": 178
   }
 ]

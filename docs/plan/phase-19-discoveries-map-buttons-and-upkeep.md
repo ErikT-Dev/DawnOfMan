@@ -619,7 +619,7 @@ Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 
 
 ### Finish
 
-Weekly usage at the start: 53 % (shown in a 2x week)
+Weekly usage at the start: 53 % (shown in a 2x week). At the end: 89 % shown. This week allows twice the usual usage, so the 36 points count as 72 in the statistics (106 → 178).
 
 For the finisher, besides `phase-helpers.md`: tick off the 10 points of the note here, put every sketched part beside its approved picture, and play one match saved by the live version (9) on the branch's code.
 
@@ -752,6 +752,7 @@ Not reviewed: the bots, most of `tools/harness/`, the tally and hostile-step par
 | Fixer, F7 and F8 | 0.5 | 96 k | 8 | stopped by the owner before measuring; both findings open |
 | Fixer, F7 and F8, again | 108.4 | 306 k | 91 | done; the time on GitHub is for the branch check to show |
 | Releaser, third run | 15.0 | 84 k | 18 | done: the branch check is green, all 11 jobs at the first try |
+| Deployer | 5.9 | 106 k | 18 | done: live; no match played on the live site |
 
 ## Report
 
