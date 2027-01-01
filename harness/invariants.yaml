@@ -113,7 +113,7 @@
 - id: offered-actions-are-legal
   name: What a view offers is accepted and what it greys out is refused
   rules: [UI2.12, UI2.7, UI2.2, MP-02]
-  check: Every action a player's view gives no reason against is accepted when the player takes it, and every action it gives a reason against is refused. A unit is listed as able to act only if an action of its own is accepted. No reason differs with what lies under a face-down hex.
+  check: After every step that changes the match, for every player whose time has not run out, every action the player's view gives no reason against is accepted when the player takes it, and every action it gives a reason against is refused. A unit is listed as able to act only if an action of its own is accepted. No reason differs with what lies under a face-down hex.
 - id: order-holds-every-piece
   name: A tribe's order holds each of its units and settlements exactly once
   rules: [UI2.7]

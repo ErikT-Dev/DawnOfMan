@@ -3,7 +3,7 @@ import type { GameState } from "../../src/rules/GameState.ts";
 import { hexDistance } from "../../src/rules/hexDistance.ts";
 import { isOutOfTime } from "../../src/rules/isOutOfTime.ts";
 import type { MapHex } from "../../src/rules/MapHex.ts";
-import { viewFor } from "../../src/rules/viewFor.ts";
+import { ownViewOf } from "../../src/rules/ownViewOf.ts";
 import type { GameIntent } from "../../src/shared/GameIntent.ts";
 import type { PlayerView } from "../../src/shared/PlayerView.ts";
 import type { UnitChecks } from "../../src/shared/UnitChecks.ts";
@@ -63,7 +63,8 @@ function withFaceDownHexesMoved(hexes: ReadonlyArray<MapHex>): ReadonlyArray<Map
 
 function reasonsFromHiddenHexes(state: GameState, view: PlayerView): ReadonlyArray<string> {
   const moved = { ...state, hexes: withFaceDownHexesMoved(state.hexes) };
-  const { actionChecks } = viewFor(moved, view.seat, view.stateVersion).own;
+  const viewer = moved.tribes.find(({ seat }) => seat === view.seat);
+  const { actionChecks } = ownViewOf(moved, viewer, view.hexes);
   return isSameData(actionChecks, view.own.actionChecks)
     ? []
     : ["a reason depends on what lies under a face-down hex"];

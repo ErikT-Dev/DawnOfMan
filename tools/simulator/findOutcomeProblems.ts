@@ -14,8 +14,6 @@ import { findViewProblems } from "./findViewProblems.ts";
 import type { InvariantFinding } from "./InvariantFinding.ts";
 import type { SimulationRun } from "./SimulationRun.ts";
 
-const STEPS_PER_OFFER_CHECK = 4;
-
 function checkStepSave(run: SimulationRun, room: RoomMatch): ReadonlyArray<InvariantFinding> {
   const { findings, replay } = findStepSaveProblems(run.storage.sql, room, run.replay);
   run.replay = replay;
@@ -23,10 +21,9 @@ function checkStepSave(run: SimulationRun, room: RoomMatch): ReadonlyArray<Invar
 }
 
 function checkOffers(run: SimulationRun, state: GameState): ReadonlyArray<InvariantFinding> {
-  const view = run.heldViews.get(state.turn);
-  return view === undefined || run.stepLog.length % STEPS_PER_OFFER_CHECK !== 0
-    ? []
-    : findOfferedActionProblems(state, view, run.now);
+  return [...run.heldViews.values()].flatMap((view) =>
+    findOfferedActionProblems(state, view, run.now),
+  );
 }
 
 export function findOutcomeProblems(
@@ -45,7 +42,7 @@ export function findOutcomeProblems(
     ...findStepProblems(before, outcome.room, outcome.accepted !== null),
     ...findViewProblems(outcome.room, run.heldViews),
     ...findShownOrderProblems(outcome.room.state, run.heldViews),
-    ...checkOffers(run, outcome.room.state),
+    ...(outcome.room.state === before.state ? [] : checkOffers(run, outcome.room.state)),
     ...(outcome.accepted === null
       ? []
       : [
