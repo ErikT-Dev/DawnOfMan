@@ -612,10 +612,29 @@ Done so far:
 
 Next:
 - ~~A fixer for F1 and F2.~~ Done, see the findings.
-- The 1920x1080 and 2560x1440 screenshots, and point 3's picture beside `3-map-buttons/approved.png` at 1920x1080.
-- One match saved by the live version (9) played on this branch: not run. Plan and draft specs: a worktree of `origin/master` with `node_modules` as a junction (remove the junction first), a match made there, then the branch's `wrangler dev --persist-to` that worktree's `.wrangler/state`.
-- Tick off the note's 10 points, and `docs/enforcement.md` (not looked at).
+- ~~The 1920x1080 and 2560x1440 screenshots, and point 3's picture beside `3-map-buttons/approved.png` at 1920x1080.~~ Done (2027-01-01), see below.
+- ~~One match saved by the live version (9) played on this branch.~~ Done, see below.
+- ~~Tick off the note's 10 points, and `docs/enforcement.md`.~~ Done, see below.
 - ~~The full local `npm run check` and its time.~~ Done by the fixer (2027-01-01): green 3 times, in 4.09, 4.21 and 4.18 minutes (`check-time`, limit 5 minutes).
+
+**Finished (2027-01-01).** No new findings.
+
+- Screenshots: every browser test ran on this computer at all three sizes (98 at each, all passing), and the screenshots are committed. `unitActions.spec.ts/forage-refused-1280x720.webp` is the one file of the stopped run that was not made again: its test takes it only on an island where no unit can forage.
+- Sketches beside the 1920x1080 screenshots: points 3, 5, 6, 7, 8 and 10 match their approved pictures, apart from what Q233.2, Q241, Q242 and Q243 record. Point 3: "Forage" and "Hunt" stand 46 px left and right of the tile's middle above the unit, and "Scout" in the middle of each undiscovered tile.
+- A match saved by version 9 (made on `origin/master`), then played on this branch: it loaded for both players, with the list "Your tribe" numbered. Played from round 3 to past round 24: reordering the list, moving, the Upkeep window, a scouting with the button on the map including the second tile and "Stay", foraging with the button on the map, and ending turns. No intent was rejected and neither page reported an error. "Hunt" was never possible in that match, so it was not clicked there.
+
+The note's 10 points (`docs/feedback-notes/2026.12.30 - ready.txt`):
+
+- [x] 1. Discover costs 1 Idea and 1 Action and learns 1 discovery (D5.2 and its scenarios; the Discoveries window says so).
+- [x] 2. "Discovery" in place of "tech": no spec file or scenario says it, every screen the browser tests check is searched for the word, and the published rulebook matches the repository.
+- [x] 3. "Forage", "Hunt" and "Scout" on the map, "Move" and "Stay".
+- [x] 4. Buttons that cannot be used are greyed out and say why.
+- [x] 5. The 3 events open the Events window.
+- [x] 6. One ordered list "Your tribe", which the turn goes through.
+- [x] 7. The red mark, "Move (free)", and Plenty's "+1" on "Forage" and "Hunt".
+- [x] 8. "Upkeep (level X)", the stripes on Food and Health, and the Upkeep window.
+- [x] 9. The map stops at its edge.
+- [x] 10. "Your board" and another tribe's board show the player's colour.
 
 **Findings**
 
@@ -632,7 +651,7 @@ Next:
 
 **GitHub's check on the fixes:** run 53123304687 (commit b049742a) is green: `check` and all 9 browser jobs.
 
-The drafts for the match saved by version 9 (`v9-specs`, never run) and the failure traces of run 53052360428 (`gh-art`) are kept in `node_modules/.cache/phase-19-drafts/`, only on this computer.
+The drafts for the match saved by version 9 (`v9-specs`) and the failure traces of run 53052360428 (`gh-art`) are kept in `node_modules/.cache/phase-19-drafts/`, only on this computer.
 
 #### Helper log
 
