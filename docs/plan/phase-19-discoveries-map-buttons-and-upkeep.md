@@ -751,6 +751,7 @@ Not reviewed: the bots, most of `tools/harness/`, the tally and hostile-step par
 | Releaser, second run | 33.2 | 98 k | 28 | partial: the branch check found F7 and F8 |
 | Fixer, F7 and F8 | 0.5 | 96 k | 8 | stopped by the owner before measuring; both findings open |
 | Fixer, F7 and F8, again | 108.4 | 306 k | 91 | done; the time on GitHub is for the branch check to show |
+| Releaser, third run | 15.0 | 84 k | 18 | done: the branch check is green, all 11 jobs at the first try |
 
 ## Report
 
