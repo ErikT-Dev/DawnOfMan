@@ -741,6 +741,7 @@ Not reviewed: the bots, most of `tools/harness/`, the tally and hostile-step par
 | Releaser | 30.0 | 131 k | 33 | partial: report written; the branch check found F6 |
 | Fixer, F6 | 54.6 | 257 k | 78 | done |
 | Releaser, second run | 33.2 | 98 k | 28 | partial: the branch check found F7 and F8 |
+| Fixer, F7 and F8 | not noted | not noted | not noted | stopped by the owner before measuring; both findings open |
 
 ## Report
 
