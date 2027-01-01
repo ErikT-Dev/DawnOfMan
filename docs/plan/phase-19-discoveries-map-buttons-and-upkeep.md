@@ -730,6 +730,7 @@ Not reviewed: the bots, most of `tools/harness/`, the tally and hostile-step par
 | Finisher, the rest | 84.5 | 228 k | 119 | done: no new findings |
 | Phase reviewer | 4.5 | 335 k | 48 | done: R1 to R5, no blocker |
 | Fixer, R1 to R5 | 37.1 | 242 k | 53 | done; the phase-end run is left to the releaser |
+| Releaser | 30.0 | 131 k | 33 | partial: report written; the branch check found F6 |
 
 ## Report
 
