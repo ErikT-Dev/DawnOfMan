@@ -1,10 +1,13 @@
+import { actionChecksOf } from "../../src/rules/actionChecksOf.ts";
 import { apply } from "../../src/rules/apply.ts";
 import type { GameState } from "../../src/rules/GameState.ts";
 import { hexDistance } from "../../src/rules/hexDistance.ts";
 import { isOutOfTime } from "../../src/rules/isOutOfTime.ts";
 import type { MapHex } from "../../src/rules/MapHex.ts";
-import { ownViewOf } from "../../src/rules/ownViewOf.ts";
+import { namedTechEffectsOf } from "../../src/rules/namedTechEffectsOf.ts";
+import { tileChoicesOf } from "../../src/rules/tileChoicesOf.ts";
 import type { GameIntent } from "../../src/shared/GameIntent.ts";
+import { NO_OWN_VIEW } from "../../src/shared/NO_OWN_VIEW.ts";
 import type { PlayerView } from "../../src/shared/PlayerView.ts";
 import type { UnitChecks } from "../../src/shared/UnitChecks.ts";
 import type { InvariantFinding } from "./InvariantFinding.ts";
@@ -64,7 +67,17 @@ function withFaceDownHexesMoved(hexes: ReadonlyArray<MapHex>): ReadonlyArray<Map
 function reasonsFromHiddenHexes(state: GameState, view: PlayerView): ReadonlyArray<string> {
   const moved = { ...state, hexes: withFaceDownHexesMoved(state.hexes) };
   const viewer = moved.tribes.find(({ seat }) => seat === view.seat);
-  const { actionChecks } = ownViewOf(moved, viewer, view.hexes);
+  const discovered = view.hexes.filter(({ kind }) => kind === "face_up").map(({ at }) => at);
+  const actionChecks =
+    viewer === undefined
+      ? NO_OWN_VIEW.actionChecks
+      : actionChecksOf(
+          moved,
+          viewer,
+          discovered,
+          tileChoicesOf(moved, viewer, discovered),
+          namedTechEffectsOf(viewer),
+        );
   return isSameData(actionChecks, view.own.actionChecks)
     ? []
     : ["a reason depends on what lies under a face-down hex"];
