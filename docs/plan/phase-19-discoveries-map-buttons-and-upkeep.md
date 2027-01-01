@@ -691,6 +691,7 @@ The drafts for the match saved by version 9 (`v9-specs`) and the failure traces 
 | Builder 15.2 | 25.6 | 220 k | 43 | built; the full check waits for port 2049 |
 | Builder 17 and finisher | 38.2 | 212 k | 88 | stopped by the owner: 17 done; findings F1 and F2; the rest under Finish |
 | Fixer, F1 to F5 | 108.7 | 213 k | 79 | done |
+| Finisher, the rest | 84.5 | 228 k | 119 | done: no new findings |
 
 ## Report
 
