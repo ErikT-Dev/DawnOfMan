@@ -7,7 +7,6 @@ import { closedAtIn } from "./closedAtIn";
 import { closeVoteOn } from "./closeVoteOn";
 import { endOfMatchOn } from "./endOfMatchOn";
 import { endTurn } from "./endTurn";
-import { endTurnLosingAUnitIfAsked } from "./endTurnLosingAUnitIfAsked";
 import { expectNoLeaks } from "./expectNoLeaks";
 import { freshWindow } from "./freshWindow";
 import { latestViewIn } from "./latestViewIn";
@@ -192,7 +191,7 @@ test("the others play on without a player who leaves, until the last one wins", 
   await scoutAndMove(third.page, { request, code, players: 3 });
   await endTurn(third, first);
   await expect(first.page.getByRole("heading", { name: "Round 2", exact: true })).toBeVisible();
-  await endTurnLosingAUnitIfAsked(first, third);
+  await endTurn(first, third);
   await expect(second.page.getByText(`${third.username}'s turn`)).toBeVisible();
 
   await leaveMatch(third.page);

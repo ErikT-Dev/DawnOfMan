@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { endTurnLosingAUnitIfAsked } from "./endTurnLosingAUnitIfAsked";
+import { endTurn } from "./endTurn";
 import { endTurnUntilChoiceOrNextTurn } from "./endTurnUntilChoiceOrNextTurn";
 import type { Player } from "./Player";
 import { unitToLoseOn } from "./unitToLoseOn";
@@ -11,7 +11,7 @@ export async function endTurnsUntilHealthIs0(starving: Player, other: Player): P
     if (await endTurnUntilChoiceOrNextTurn(starving, other)) {
       return;
     }
-    await endTurnLosingAUnitIfAsked(other, starving);
+    await endTurn(other, starving);
   }
   await expect(unitToLoseOn(starving.page)).toBeVisible();
 }
