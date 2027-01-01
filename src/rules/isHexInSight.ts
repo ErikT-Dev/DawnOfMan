@@ -3,6 +3,9 @@ import { hexNeighbours } from "./hexNeighbours";
 import type { MapHex } from "./MapHex";
 
 export function isHexInSight(hexes: ReadonlyArray<MapHex>, at: HexKey): boolean {
-  const places = [at, ...hexNeighbours(at)];
-  return hexes.some((hex) => hex.isFaceUp && places.includes(hex.at));
+  if (hexes.some((hex) => hex.at === at && hex.isFaceUp)) {
+    return true;
+  }
+  const neighbours = hexNeighbours(at);
+  return hexes.some((hex) => hex.isFaceUp && neighbours.includes(hex.at));
 }

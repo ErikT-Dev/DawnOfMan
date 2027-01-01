@@ -26,7 +26,9 @@ function checksByResourcesTaken(
         gain: "Food",
         resources: offered.slice(0, count),
       }),
-      price: { Action: -TRADE_COST.action, Influence: -tradeInfluenceCostOf(tribe, count) },
+      get price() {
+        return { Action: -TRADE_COST.action, Influence: -tradeInfluenceCostOf(tribe, count) };
+      },
     }),
   );
 }

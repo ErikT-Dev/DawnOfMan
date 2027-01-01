@@ -46,6 +46,16 @@ describe("namedTechEffectsOf", () => {
     });
   });
 
+  it.each([0, 1, 2])("reads all cards with only discovery %i of each mastered", (masteredIndex) => {
+    [0, 1].forEach((optionIndex) => {
+      const cards = heldCards(optionIndex, 0).map((held) => ({
+        ...held,
+        mastered: held.discovered.slice(masteredIndex, masteredIndex + 1),
+      }));
+      expect(namedTechEffectsOf({ cards, complete: [] })).toEqual(readOneByOne(cards));
+    });
+  });
+
   it("reads only the discoveries made on a card", () => {
     const cards = heldCards(0, 0).map((held) => ({
       ...held,

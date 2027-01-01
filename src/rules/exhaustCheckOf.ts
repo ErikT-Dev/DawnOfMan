@@ -23,7 +23,9 @@ export function exhaustCheckOf(state: GameState, tribe: Tribe): ActionCheck {
       tribe,
       connectedPlacesOf(tribe).map((at) => ({
         result: exhaustHex(state, { type: "exhaust", by, at }),
-        price: exhaustCostOf(state, tribe, at),
+        get price() {
+          return exhaustCostOf(state, tribe, at);
+        },
       })),
     )
   );

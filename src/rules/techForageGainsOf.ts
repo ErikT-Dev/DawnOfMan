@@ -12,11 +12,11 @@ export function techForageGainsOf(
   hexes: ReadonlyArray<MapHex>,
   effects: ReadonlyArray<TechEffect> = techEffectsOf(tribe),
 ): ReadonlyArray<HexEffect> {
-  return effects.flatMap((effect) =>
-    effect.kind === "forage_bonus" &&
-    hexMatches(tribe, hex, effect.hexes) &&
-    isHexConnectedTo(tribe, hex, hexes, effect.connectedTo)
-      ? [effect.gain]
-      : [],
-  );
+  return effects
+    .filter((effect) => effect.kind === "forage_bonus")
+    .filter(
+      ({ hexes: matched, connectedTo }) =>
+        hexMatches(tribe, hex, matched) && isHexConnectedTo(tribe, hex, hexes, connectedTo),
+    )
+    .map(({ gain }) => gain);
 }

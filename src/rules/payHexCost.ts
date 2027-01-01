@@ -43,7 +43,10 @@ export function payHexCost(
   return {
     ok: true,
     value: HEX_EFFECT_NAMES.reduce(
-      (paying, name) => paid(paying, name, -(price[name] ?? 0)),
+      (paying, name) => {
+        const amount = -(price[name] ?? 0);
+        return amount === 0 ? paying : paid(paying, name, amount);
+      },
       tribe,
     ),
   };
