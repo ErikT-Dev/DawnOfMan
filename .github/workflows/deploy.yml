@@ -48,7 +48,6 @@ jobs:
       contents: read
     env:
       CI: "true"
-      KIT_HARNESS_RUN: phase-end
     steps:
       - uses: actions/checkout@v5
 
@@ -63,11 +62,39 @@ jobs:
       - name: Check
         run: npm run check
 
+  harness:
+    needs: tested
+    if: needs.tested.outputs.already-tested != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      CI: "true"
+      KIT_HARNESS_RUN: phase-end
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: The required list
+        run: npm run harness:check
+
+      - name: Phase-end harness run
+        run: npm run harness
+
   deploy:
-    needs: [tested, check]
+    needs: [tested, check, harness]
     if: >-
       !cancelled() && needs.tested.result == 'success' &&
-      (needs.tested.outputs.already-tested == 'true' || needs.check.result == 'success')
+      (needs.tested.outputs.already-tested == 'true' ||
+      (needs.check.result == 'success' && needs.harness.result == 'success'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

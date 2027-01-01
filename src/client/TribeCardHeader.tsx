@@ -4,10 +4,10 @@ import type { PublicRoomPlayerView } from "../shared/PublicRoomPlayerView";
 import type { Seat } from "../shared/Seat";
 import type { TribeView } from "../shared/TribeView";
 import styles from "./GameScreen.module.css";
-import { playerColourToken } from "./playerColourToken";
 import { PlayerIconImage } from "./PlayerIconImage";
 import { playerName } from "./playerName";
 import { PlayerNameLink } from "./PlayerNameLink";
+import { PlayerSwatch } from "./PlayerSwatch";
 import type { TribeStatus } from "./tribeStatusOf";
 
 type Props = {
@@ -34,11 +34,7 @@ export function TribeCardHeader(props: Props): ReactElement {
   const name = playerName(players, seat);
   return (
     <div className={styles["tribeHeader"]}>
-      <span
-        className={styles["swatch"]}
-        style={{ background: `var(${playerColourToken(seat)})` }}
-        aria-hidden="true"
-      />
+      <PlayerSwatch seat={seat} size="small" />
       {matchPlayer === null ? null : <PlayerIconImage icon={matchPlayer.icon} size="small" />}
       <span className={styles["tribeName"]}>
         <PlayerNameLink account={matchPlayer?.account ?? null} username={name} />

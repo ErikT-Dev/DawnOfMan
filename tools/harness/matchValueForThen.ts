@@ -1,5 +1,7 @@
 import type { GameState } from "../../src/rules/GameState.ts";
 import type { MapHex } from "../../src/rules/MapHex.ts";
+import { ownPiecesOf } from "../../src/rules/ownPiecesOf.ts";
+import { seatTribeOf } from "../../src/rules/seatTribeOf.ts";
 import type { WaitingChoice } from "../../src/shared/WaitingChoice.ts";
 import { decksForThen } from "./decksForThen.ts";
 import { hexesForThen } from "./hexesForThen.ts";
@@ -47,7 +49,11 @@ export function matchValueForThen(
 ): unknown {
   switch (field) {
     case "tribes":
-      return tribesForThen(liveTribeViewsOf(state, now), expected);
+      return tribesForThen(
+        liveTribeViewsOf(state, now),
+        (seat) => ownPiecesOf(seatTribeOf(state, seat)),
+        expected,
+      );
     case "hexes":
       return hexesForThen(state.hexes, expected, mapHexForThen);
     case "decks":

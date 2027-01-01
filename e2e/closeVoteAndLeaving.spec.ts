@@ -2,7 +2,6 @@ import { expect } from "@playwright/test";
 import type { CloseVoteView } from "../src/shared/CloseVoteView";
 import type { RoomPlayerView } from "../src/shared/RoomPlayerView";
 import { accountIdFor } from "../src/shared/testing/accountIdFor";
-import { callCloseVote } from "./callCloseVote";
 import { changeMatchOn } from "./changeMatchOn";
 import { checkAccountScreen } from "./checkAccountScreen";
 import { closeVoteOn } from "./closeVoteOn";
@@ -69,12 +68,10 @@ test("players vote on closing the match, and leaving it makes the last one win",
   await expect(annsVote).toHaveCount(0);
   await expect(bobsVote).toHaveCount(0);
 
-  await callCloseVote(page);
-  await expect(page.getByRole("alert")).toContainText("You have already called a vote");
-  await checkAccountScreen(page, testInfo, "vote-refused");
-  await page.getByRole("button", { name: "Dismiss" }).click();
-
   await openMenu(page);
+  await page.getByRole("button", { name: "Close match" }).hover();
+  await expect(page.getByRole("tooltip")).toHaveText("You have already called a vote this round.");
+  await checkAccountScreen(page, testInfo, "vote-refused");
   await page.getByRole("button", { name: "Leave match" }).click();
   await expect(page.getByRole("dialog", { name: "Leave this match?" })).toBeVisible();
   await checkAccountScreen(page, testInfo, "leave-question");

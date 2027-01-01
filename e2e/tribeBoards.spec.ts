@@ -1,5 +1,4 @@
 import { expect, type Page } from "@playwright/test";
-import { REASON_TEXTS } from "../src/client/REASON_TEXTS";
 import { checkScreen } from "./checkScreen";
 import { endTurnsUntilHealthIs0 } from "./endTurnsUntilHealthIs0";
 import { inTurnOrder } from "./inTurnOrder";
@@ -25,18 +24,19 @@ test("players act on their boards, see each other's, and lose a unit at Health 0
   await startMatch(ann, bob);
   const [first, second] = await inTurnOrder(ann, bob);
 
-  await test.step("the first player turns Influence into craft, and the second is refused", async () => {
+  await test.step("the first player turns Influence into craft, and the second cannot", async () => {
     await first.page
       .getByRole("region", { name: "Your board" })
       .getByRole("button", { name: "1 Influence: +1 craft" })
       .click();
     await expect(tracksOf(first.page, "Your board")).toContainText("Influence0 of 1");
     await expect(tracksOf(first.page, "Your board")).toContainText("Craft1");
-    await expect(first.page.getByRole("button", { name: "1 Influence: +1 craft" })).toHaveCount(0);
-    await second.page.getByRole("button", { name: "1 Influence: +1 craft" }).click();
-    await expect(second.page.getByRole("alert")).toHaveText(REASON_TEXTS.not_your_turn);
+    await expect(
+      first.page.getByRole("button", { name: "1 Influence: +1 craft" }),
+    ).toHaveAccessibleDescription("Needs 1 Influence");
+    await second.page.getByRole("button", { name: "1 Influence: +1 craft" }).hover();
+    await expect(second.page.getByRole("tooltip")).toHaveText("It is not your turn.");
     await checkScreen(second.page, testInfo, "own-board");
-    await second.page.getByRole("button", { name: "Dismiss" }).click();
   });
 
   await test.step("the second player opens the first player's board", async () => {
@@ -45,7 +45,7 @@ test("players act on their boards, see each other's, and lose a unit at Health 0
     await expect(tracksOf(second.page, boardName)).toContainText("Craft1");
     await expect(
       second.page.getByRole("region", { name: boardName }).getByRole("button"),
-    ).toHaveText([/^Human in /u, /^Human in /u]);
+    ).toHaveText([/^Upkeep \(level 0\) 4 Food$/u, /^Human in /u, /^Human in /u]);
     await checkScreen(second.page, testInfo, "other-board");
   });
 
@@ -61,7 +61,7 @@ test("players act on their boards, see each other's, and lose a unit at Health 0
 
   await test.step("the first player loses the unit chosen and the next turn begins", async () => {
     await loseFirstUnit(first.page);
-    await expect(second.page.getByText("Your turn")).toBeVisible();
+    await expect(second.page.getByText("Your turn", { exact: true })).toBeVisible();
     const board = first.page.getByRole("region", { name: "Your board" });
     await expect(board.getByRole("list", { name: "Units" }).getByRole("listitem")).toHaveCount(1);
   });

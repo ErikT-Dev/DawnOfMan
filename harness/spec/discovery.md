@@ -2,11 +2,11 @@
 
 ## 1. The cards
 
-- **D1.1** There are 152 discovery cards, listed in `data/cards.yaml`. Each holds 3 techs and an
-  age, 0 to 6. A tech is one of the 3 effects on a discovery card.
+- **D1.1** There are 152 discovery cards, listed in `data/cards.yaml`. Each holds 3 discoveries and
+  an age, 0 to 6. A discovery is one of the 3 effects on a discovery card.
 - **D1.2** There is one deck per age. Only one deck is in play at a time, starting with age 0.
-- **D1.3** The related techs printed at the bottom of a card are for reference only and have no
-  effect in play.
+- **D1.3** The related discoveries printed at the bottom of a card are for reference only and have
+  no effect in play.
 
 ## 2. The card row and taking cards
 
@@ -21,45 +21,46 @@
   row is filled with 3 new cards from it.
 - **D2.4** When the age 6 deck becomes empty, by turning up or drawing its last card, the game
   ends at the end of that round (T6.1).
-- **D2.5** Some techs give a bonus "when you receive a discovery card": taking, stealing or
+- **D2.5** Some discoveries give a bonus "when you receive a discovery card": taking, stealing or
   drawing one (D7.27).
 
 ## 3. Holding cards
 
-- **D3.1** A player can hold 3 cards that are not yet complete. Techs that say "Can hold 1
+- **D3.1** A player can hold 3 cards that are not yet complete. Discoveries that say "Can hold 1
   discovery card more" add a holding place each.
 - **D3.2** A player cannot take or steal a card while all their holding places are full.
 - **D3.3** A complete card no longer takes a holding place.
 
 ## 4. Stealing a card
 
-- **D4.1** A player can take a card from another player if none of its techs has been
-  discovered. It costs -3 Influence, plus 1 Influence for every Influence that player left
-  unspent at the end of their last turn (T5.9).
+- **D4.1** A player can take a card from another player if none of its discoveries has been learned.
+  It costs -3 Influence, plus 1 Influence for every Influence that player left unspent at the end of
+  their last turn (T5.9).
 
-## 5. Discovering techs
+## 5. Learning discoveries
 
-- **D5.1** In each summer round a player receives 1 Idea in their morning (T1.3). It can be kept
-  for a later turn and is spent on a discovery, like any other Idea, but it scores no victory
-  point (SC1.1). If the player already holds an Idea, the free one is lost; if their pool is
-  full, TB1.2 applies.
-- **D5.2** Discover: the player pays -1 Idea -1 Action and discovers 2 techs on cards they
-  hold, or the only one left to discover if there is just one.
-- **D5.3** A card's 3 techs may be discovered in any order.
-- **D5.5** A discovered tech is in effect at once, unless its effect starts with "Master:". Such a
-  tech is in effect only after it has been mastered (A2).
+- **D5.1** In each summer round a player receives 1 Idea in their morning (T1.3). It can be kept for
+  a later turn and is spent on learning a discovery, which costs 1 Action as with any other Idea,
+  but it scores no victory point (SC1.1). If the player already holds an Idea, the free one is lost;
+  if their pool is full, TB1.2 applies.
+- **D5.2** Discover: the player pays -1 Idea -1 Action and learns 1 discovery of their choice, on
+  any card they hold. Learning 2 takes the action twice, with a second Idea gained after the first
+  is spent (TB1.3). A discovery is learned only with this action.
+- **D5.3** A card's 3 discoveries may be learned in any order.
+- **D5.5** A learned discovery is in effect at once, unless its effect starts with "Master:". Such a
+  discovery is in effect only after it has been mastered (A2).
 
 ## 6. Completing a card
 
-- **D6.1** A card is complete when all 3 of its techs are discovered and in effect. A card that
-  has no "Master:" tech must also be mastered once before it is complete.
+- **D6.1** A card is complete when all 3 of its discoveries are learned and in effect. A card that
+  has no "Master:" discovery must also be mastered once before it is complete.
 - **D6.2** A complete card belongs to its player for the rest of the game, frees its holding
   place and can raise the tribe's age (AG1.1).
-- **D6.3** A tech that offers a choice between a "Master:" effect and another counts as a
-  "Master:" tech only when the "Master:" effect is chosen. The choice is made when the tech is
-  discovered (D7.5), also when the whole choice starts with "Master:".
+- **D6.3** A discovery that offers a choice between a "Master:" effect and another counts as a
+  "Master:" discovery only when the "Master:" effect is chosen. The choice is made when the
+  discovery is learned (D7.5), also when the whole choice starts with "Master:".
 
-## 7. How tech effects are read
+## 7. How the effects of discoveries are read
 
 - **D7.1** "Health +1 Health": hexes of that forage type give that much more when foraged. The
   same goes for a food type, extra type or land type ("Berries +1 Food", "Waterbody +1 Food")
@@ -71,10 +72,10 @@
 - **D7.4** "Pay: …": a one-time purchase the player may make at any later point in the actions
   part of their turn. "Pay: -1 Birth +1 Food per turn" is paid once and gives +1 Food in every
   morning of the player for the rest of the game.
-- **D7.5** "Choose one: …": the player chooses when the tech is discovered; the choice lasts.
+- **D7.5** "Choose one: …": the player chooses when the discovery is learned; the choice lasts.
 - **D7.6** An effect in brackets: when the player already has the effect before the brackets from
-  another tech, they get the one in the brackets instead. The effects before the brackets must
-  be written exactly the same. With 3 techs "Production +1 Skill (+1 Food)", a foraged
+  another discovery, they get the one in the brackets instead. The effects before the brackets must
+  be written exactly the same. With 3 discoveries "Production +1 Skill (+1 Food)", a foraged
   Production hex gives 1 Skill and 2 Food more.
 - **D7.7** "Connected": on the hex or on a neighbouring hex (M2.3).
 - **D7.8** "Settlement": settlements, villages and cities are all settlements.
@@ -87,10 +88,10 @@
 - **D7.13** "Lower upkeep level by 1": the upkeep level drops by 1 (TB7.1).
 - **D7.14** "Increase Action count by 1", "increase Influence count by 1": the count rises by 1
   for good, from the next morning (TB4.5).
-- **D7.15** Two techs with the same effect each give it, so the effects add up. Each tech's
-  ability, extra move and free move is its own, with its own limit.
+- **D7.15** Two discoveries with the same effect each give it, so the effects add up. Each
+  discovery's ability, extra move and free move is its own, with its own limit.
 - **D7.16** "X connected to Y +Z": hexes of forage type X that are connected to a hex of type Y
-  give Z more when foraged. "Food" and "food" in a tech mean a food hex.
+  give Z more when foraged. "Food" and "food" in a discovery mean a food hex.
 - **D7.17** "Settlement +X": foraging a hex with one of the tribe's settlements gives X more, also
   when its city forages its own hex (ST3.3). "Settlement connected to Y +X": the same, when the
   settlement's hex is connected to a hex of type Y.
@@ -130,9 +131,9 @@
   of the turn. "Ability: -1 Action, Settlement +1 Health (limit 1)": the tribe pays 1 Action and
   gains 1 Health; it needs a settlement.
 - **D7.26** "Choose a food type bonus another player has for you too": the player chooses one
-  tech that another player has discovered and that says "<food type> +1 Food" (such as "Berries
-  +1 Food"), and that the player does not have. They get its effect for good. If no other player
-  has one when the tech is discovered, the player makes the choice later, once, as a free action.
+  discovery that another player has learned and that says "<food type> +1 Food" (such as "Berries +1
+  Food"), and that the player does not have. They get its effect for good. If no other player has
+  one when the discovery is learned, the player makes the choice later, once, as a free action.
 - **D7.27** "When no trade occurs you can draw a discovery card": an ability, once per turn, while
   the tribe has not traded in the turn. The tribe takes the top card of the deck in play, at no
   cost, into a free holding place; it does not count as taken from the card row (D2.2). After
@@ -145,7 +146,7 @@
   more experience for an attack made by a unit connected to its home terrain.
 - **D7.31** "Hunting connected to your unit +1 Opportunity": a hunt gives +1 Opportunity when
   another of the tribe's units stands next to the hunting unit.
-- **D7.32** Tech texts the rules above do not spell out are read as follows:
+- **D7.32** Discovery texts the rules above do not spell out are read as follows:
 
   | Text | Effect |
   |---|---|
@@ -159,5 +160,5 @@
   | "Attacked enemy loses 1 Health more" | the attacked tribe loses 1 Health more than C2.5 says |
   | "Earn 1 extra experience from attack" | every attack earns the tribe 1 experience more |
   | "When attacked the attacker receives -1 Health" | the attacking tribe loses 1 Health at once (D7.11), and TB3.3 applies if it reaches 0 |
-  | "Every mastering +1 Morale" | every mastering of a tech, a card or an age gives 1 Morale (A2) |
+  | "Every mastering +1 Morale" | every mastering of a discovery, a card or an age gives 1 Morale (A2) |
   | "Waterbody food hexes" | hexes of the extra type Waterbody whose forage type is Food |

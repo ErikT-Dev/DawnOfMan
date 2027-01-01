@@ -108,4 +108,35 @@ describe("the upkeep level in the view", () => {
     expect(upkeepCostAtStrength(40)).toEqual({ Food: 3, Culture: 1, Opportunity: 0 });
     expect(upkeepCostAtStrength(64)).toEqual({ Food: 5, Culture: 1, Opportunity: 1 });
   });
+
+  it("counts a city, uses of box 10 and a discovery among the parts, for every player", () => {
+    const state = stateWith({
+      settlements: [{ level: "city", at: "0,0" }],
+      complete: [121],
+      markedBoxes: [10],
+    });
+    const upkeep = viewFor(state, 2, 0).tribes[0]?.upkeep;
+    expect(upkeep?.parts).toEqual([
+      { part: "units beyond the first 2", has: 0, adds: 0 },
+      { part: "Warrior", has: 0, adds: 0 },
+      { part: "Leader", has: 0, adds: 0 },
+      { part: "first settlement", has: 1, adds: 3 },
+      { part: "further settlements", has: 0, adds: 0 },
+      { part: "village", has: 0, adds: 0 },
+      { part: "city", has: 1, adds: 5 },
+      { part: "Strength", has: 0, adds: 0 },
+      { part: "traditions", has: 0, adds: 0 },
+      { part: "the tradition Trade range", has: 0, adds: 0 },
+      { part: "ages", has: 6, adds: -6 },
+      { part: "domestications", has: 0, adds: 0 },
+      { part: "spirit guidances", has: 0, adds: 0 },
+      { part: "the experience box 10", has: 1, adds: -1 },
+      { part: "discoveries", has: 1, adds: -1 },
+    ]);
+    expect(upkeep).toMatchObject({
+      partsAddUpTo: 0,
+      foodForUnits: 4,
+      total: { Food: 4, Culture: 0, Opportunity: 0 },
+    });
+  });
 });

@@ -13,7 +13,7 @@ import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { ANN_TOKEN, FakeSite } from "./testing/FakeSite";
 import { pressButton } from "./testing/pressButton";
 import { siteViewOf } from "./testing/siteViewOf";
-import { withEveryBoardAction } from "./testing/withEveryBoardAction";
+import { whyNotOf } from "./testing/whyNotOf";
 
 type OpenMatch = { readonly site: FakeSite; readonly rooms: FakeGameRooms };
 
@@ -41,13 +41,21 @@ function matchRoom(closeVote: CloseVoteView | null, state: "running" | "ended" =
   return siteViewOf("Ann", { players: PLAYERS, state, closeVote });
 }
 
-function showVote({ rooms }: OpenMatch, closeVote: CloseVoteView | null): void {
+function showVote(
+  { rooms }: OpenMatch,
+  closeVote: CloseVoteView | null,
+  calledCloseVoteInRound: number | null = null,
+): void {
   const { room } = matchRoom(closeVote);
   if (room === null) {
     throw new Error("The site view has no room.");
   }
   act(() => {
-    rooms.room.deliver({ type: "room_view", protocolVersion: PROTOCOL_VERSION, room });
+    rooms.room.deliver({
+      type: "room_view",
+      protocolVersion: PROTOCOL_VERSION,
+      room: { ...room, calledCloseVoteInRound },
+    });
   });
 }
 
@@ -127,7 +135,14 @@ describe("the vote to close the match", () => {
     const menu = screen.getByRole("dialog", { name: "Game menu" });
     expect(within(menu).getByRole("button", { name: "Yes, close it" })).toBeDefined();
     expect(screen.getAllByRole("timer")).toHaveLength(1);
-    expect(screen.getByRole("button", { name: "Close match" }).hasAttribute("disabled")).toBe(true);
+    expect(whyNotOf("Close match")).toBe("A vote to close the match is already open.");
+  });
+
+  it("is greyed out once the player has called one in this round", async () => {
+    const match = await openMatch(matchOf([]));
+    showVote(match, null, 1);
+    pressButton("Menu");
+    expect(whyNotOf("Close match")).toBe("You have already called a vote this round.");
   });
 
   it("shows why it was refused until the player dismisses that", async () => {
@@ -157,7 +172,7 @@ describe("leaving the match", () => {
   });
 
   it("shows a player who left the chat and a way back to the lobby, and no actions", async () => {
-    const match = await openMatch(withEveryBoardAction(matchOf([1])));
+    const match = await openMatch(matchOf([1]));
     const left = screen.getByRole("region", { name: "You left the match" });
     expect(screen.getByRole("button", { name: "Close chat" })).toBeDefined();
     expect(screen.queryByRole("button", { name: "End turn" })).toBeNull();

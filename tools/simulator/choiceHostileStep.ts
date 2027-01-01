@@ -46,7 +46,7 @@ function cardNotInRow(view: PlayerView): GameIntent | undefined {
   return card === undefined ? undefined : { type: "take_card", card: card.card };
 }
 
-function techNotHeld(tribe: TribeView | undefined): GameIntent | undefined {
+function discoveryNotHeld(tribe: TribeView | undefined): GameIntent | undefined {
   const heldCards = tribe?.cards.map(({ card }) => card) ?? [];
   const tech = DISCOVERY_DECKS.flat().find(({ card }) => !heldCards.includes(card))?.techs[0];
   return tech === undefined ? undefined : { type: "discover", techs: [tech.name] };
@@ -78,8 +78,8 @@ function hostileIntent(
       return escapeIntent(pathNotOffered(turnView, turnTribe));
     case "card_not_in_row":
       return cardNotInRow(turnView);
-    case "tech_not_held":
-      return techNotHeld(turnTribe);
+    case "discovery_not_held":
+      return discoveryNotHeld(turnTribe);
   }
 }
 

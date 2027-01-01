@@ -2,6 +2,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { viewFor } from "../src/rules/viewFor";
 import { changeMatchOn } from "./changeMatchOn";
 import { checkAccountScreen } from "./checkAccountScreen";
+import { clearSelection } from "./clearSelection";
 import { differingPixels } from "./differingPixels";
 import { islandWithBonuses } from "./islandWithBonuses";
 import { partsWiderThanTheirPlace } from "./partsWiderThanTheirPlace";
@@ -12,6 +13,7 @@ import { steadyMapPicture } from "./steadyMapPicture";
 import { test } from "./test";
 import { tilesToChoose } from "./tilesToChoose";
 import { withFourTribes } from "./withFourTribes";
+import { ownUnits } from "./ownUnits";
 
 const SHARE_OF_LIT_TILES = 0.05;
 const SHARE_OF_PANEL_SHADOWS = 0.02;
@@ -71,6 +73,7 @@ test("Find, the chat and the selected tile share the place under the tribes", as
   await startMatchOfTwo(browser, page, baseURL);
   const state = islandWithBonuses();
   await showMadeUpView(page, viewFor(state, state.turn, 0));
+  await clearSelection(page);
   const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
   const dark = await steadyMapPicture(page, [leftColumn(page)]);
 
@@ -104,7 +107,7 @@ test("Find, the chat and the selected tile share the place under the tribes", as
     await checkAccountScreen(page, testInfo, "chat-during-a-search");
   });
   await test.step("a selected tile takes the place of the chat, and Find comes back after it", async () => {
-    const unit = page.getByRole("list", { name: "Your units", exact: true }).getByRole("button");
+    const unit = ownUnits(page);
     await unit.first().click();
     await expect(chatPanel(page)).toHaveCount(0);
     await expectWithinTheColumn(page, selectedTilePanel(page));
@@ -135,6 +138,7 @@ test("Find, the chat and the selected tile share the place under the tribes", as
   });
   await test.step("four tribes scroll and leave the place its height", async () => {
     await changeMatchOn(page, (view) => withFourTribes(view, []), {});
+    await clearSelection(page);
     await expectWithinTheColumn(page, findPanel(page));
     await checkAccountScreen(page, testInfo, "find-with-four-tribes");
     await page.getByRole("button", { name: "Chat", exact: true }).click();

@@ -220,7 +220,7 @@ describe("hexBoardsOf", () => {
         .map((item) => item.textContent),
     ).toEqual([
       "Human and settlement in Forest: Mushrooms, forage Food; foraging gives +4 Food (improved), -1 Culture; " +
-        "you have a tech for its food type; blue Settlement; blue Human; selected",
+        "you have a discovery for its food type; blue Settlement; blue Human; selected",
       "Warrior in Meadows: Grains, forage Food; foraging gives +3 Food; red Warrior, tapped",
     ]);
   });

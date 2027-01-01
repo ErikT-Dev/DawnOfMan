@@ -1,10 +1,19 @@
 import type { EventSpot } from "../shared/EventSpot";
 
-export const EVENT_SPOT_TEXTS: Readonly<Record<EventSpot, string>> = {
-  Inhospitable:
-    "Inhospitable: no unit enters, forages or hunts here; -2 Health for each unit here at the end of its player's turn",
-  "Easy going":
-    "Easy going: a player's first Human move onto or off it in a turn is free; +1 Food at the end of the turn for a unit here; trade range +1",
-  Plenty:
-    "Plenty: foraging gives 1 more of its forage type, or 1 Food, Health, Opportunity or Culture of the player's choice; hunting +1 Food",
+export const EVENT_SPOT_TEXTS: Readonly<Record<EventSpot, ReadonlyArray<string>>> = {
+  Inhospitable: [
+    "No unit can move onto these tiles.",
+    "Nobody can forage or hunt on them, not even a unit already there or a city.",
+    "At the end of your turn you lose 2 Health for each of your units there.",
+  ],
+  "Easy going": [
+    "Once each turn, the first time a Human of yours moves onto or off one of these tiles, that move is free: it costs no Action and does not use up its move.",
+    "If at least one of your units is there at the end of your turn, you gain 1 Food.",
+    "Your Humans there have trade range +1.",
+  ],
+  Plenty: [
+    "Foraging one of these tiles gives 1 more of what it gives.",
+    "On tiles that give Birth, Experimenting, Production, Influence, Strength or Action, the extra is 1 Food, Health, Opportunity or Culture, as you choose.",
+    "Hunting there gives 1 Food more.",
+  ],
 };

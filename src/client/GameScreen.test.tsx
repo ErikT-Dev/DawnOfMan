@@ -39,7 +39,7 @@ describe("GameScreen", () => {
       "Ann (you) · blue · Playing · Influence 1, Strength 0, Victory points 0 (+0), Age 0 · 1 unit · 0 settlements · Time bank 15:00",
       "Bob · red · Waiting · Influence 3, Strength 4, Victory points 2 (+0), Age 1 · 0 units · 0 settlements · Time bank 15:00",
     ]);
-    expect(screen.getByRole("list", { name: "Your units" }).textContent).toBe("Human in Forest");
+    expect(screen.getByRole("list", { name: "Your tribe" }).textContent).toBe("1Human in Forest");
     deliverView(rooms, { ...sampleView(2), round: 2, season: "winter", turn: 2 });
     expect(screen.getByText("Winter")).toBeDefined();
     expect(screen.getByText("Bob's turn")).toBeDefined();
@@ -57,7 +57,7 @@ describe("GameScreen", () => {
     ).toEqual([
       "Victory points0 (+0)Age0",
       "Food4 of 6Health7 of 8",
-      "Action2 of 2Influence1 of 1Strength0Strength in effect0Upkeep level0Experience1Craft2",
+      "Action2 of 2Influence1 of 1Strength0Strength in effect0Experience1Craft2",
       "Exhaustion counters3 in supplyHolding places0 of 3 used",
     ]);
     expect(within(board).getByRole("heading", { name: "Resources 4 of 6" })).toBeDefined();
@@ -84,7 +84,6 @@ describe("GameScreen", () => {
     openGameScreen(rooms);
     const bob = sampleTribe(2, ["1,0"], {
       upkeepLevel: 7,
-      upkeepCost: { Food: 3, Culture: 0, Opportunity: 0 },
       markedBoxes: [1, 5],
       cards: [{ card: 7, discovered: ["Different Sounds"], mastered: [], chosen: {} }],
       unlocked: ["village"],
@@ -98,7 +97,7 @@ describe("GameScreen", () => {
     );
     const board = screen.getByRole("region", { name: "Bob's board" });
     const tracks = within(board).getByLabelText("Tracks").textContent;
-    expect(tracks).toContain("Upkeep level7Upkeep cost3 Food");
+    expect(within(board).getByRole("button", { name: "Upkeep (level 7) 2 Food" })).toBeDefined();
     expect(tracks).not.toContain("Marked boxes");
     expect(within(board).getByLabelText("Supplies and gains").textContent).toContain(
       "Home terrainMeadowsUnlockedvillage",
@@ -106,8 +105,8 @@ describe("GameScreen", () => {
     expect(within(board).getByRole("list", { name: "Units" }).textContent).toBe(
       "Human in Meadows, tapped",
     );
-    expect(within(board).getByRole("list", { name: "Card 7 techs" }).textContent).toContain(
-      "Different Sounds, discovered: Culture +1 Culture",
+    expect(within(board).getByRole("list", { name: "Card 7 discoveries" }).textContent).toContain(
+      "Different Sounds, learned: Culture +1 Culture",
     );
     fireEvent.click(screen.getByRole("button", { name: "Your board" }));
     expect(screen.getByRole("region", { name: "Your board" })).toBeDefined();

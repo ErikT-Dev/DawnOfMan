@@ -86,6 +86,7 @@ const WAITING_VIEW = {
     startQuestionEndsAt: 20_000,
     rematchQuestionEndsAt: null,
     closeVote: { calledBy: "Ann", askedCount: 2, yesCount: 1, endsAt: 60_000, mustAnswer: false },
+    calledCloseVoteInRound: 4,
     recordId: null,
     isHeldBack: false,
     serverTime: 0,

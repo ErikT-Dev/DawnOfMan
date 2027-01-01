@@ -2,6 +2,7 @@ import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from "c
 import { env, exports } from "cloudflare:workers";
 import * as v from "valibot";
 import { describe, expect, it, vi, type MockInstance } from "vitest";
+import { closeVoteRefusalOf } from "../shared/closeVoteRefusalOf";
 import { ROOM_VIEW_SCHEMA } from "../shared/ROOM_VIEW_SCHEMA";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import type { RoomView } from "../shared/RoomView";
@@ -74,6 +75,11 @@ function roomViewsIn({ received }: RoomTab): ReadonlyArray<RoomView> {
 
 function voteIn(tab: RoomTab | undefined): RoomView["closeVote"] | undefined {
   return tab === undefined ? undefined : roomViewsIn(tab).at(-1)?.closeVote;
+}
+
+function voteRefusalIn(tab: RoomTab | undefined, round: number): string | null | undefined {
+  const room = tab === undefined ? undefined : roomViewsIn(tab).at(-1);
+  return room === undefined ? undefined : closeVoteRefusalOf(room, round);
 }
 
 async function call({ tokens, code }: VotingRoom, player: number): Promise<unknown> {
@@ -157,6 +163,20 @@ describe("a vote to close a match", () => {
     expect(await stateOf(room)).toBe("running");
     expect(await call(room, 0)).toEqual(rejectedReply("vote_limit"));
     expect(await call(room, 1)).toMatchObject({ type: "site_view" });
+  });
+
+  it("tells each player alone why they cannot call a vote now", async () => {
+    const room = await votingRoom(["Why1", "Why2"]);
+    expect(voteRefusalIn(room.tabs[0], 1)).toBeNull();
+    await call(room, 0);
+    await expect.poll(() => voteRefusalIn(room.tabs[0], 1)).toBe("vote_open");
+    await expect.poll(() => voteRefusalIn(room.tabs[1], 1)).toBe("vote_open");
+    await answer(room, 1, "no");
+    await expect.poll(() => voteRefusalIn(room.tabs[0], 1)).toBe("vote_limit");
+    await expect.poll(() => voteRefusalIn(room.tabs[1], 1)).toBeNull();
+    expect(voteRefusalIn(room.tabs[0], 2)).toBeNull();
+    const seenByOther = room.tabs[1] === undefined ? [] : roomViewsIn(room.tabs[1]);
+    expect(seenByOther.every((seen) => seen.calledCloseVoteInRound === null)).toBe(true);
   });
 
   it("goes on after the room was restarted, and its last yes closes the match", async () => {

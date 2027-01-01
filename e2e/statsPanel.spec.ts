@@ -2,6 +2,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { viewFor } from "../src/rules/viewFor";
 import type { PlayerView } from "../src/shared/PlayerView";
 import { checkScreen } from "./checkScreen";
+import { clearSelection } from "./clearSelection";
 import { clickTargetsUnder24Pixels } from "./clickTargetsUnder24Pixels";
 import { differingPixels } from "./differingPixels";
 import { islandWithBonuses } from "./islandWithBonuses";
@@ -11,6 +12,9 @@ import { showMadeUpView } from "./showMadeUpView";
 import { startMatchOfTwo } from "./startMatchOfTwo";
 import { steadyMapPicture } from "./steadyMapPicture";
 import { test } from "./test";
+import { ownUnits } from "./ownUnits";
+import { selectInList } from "./selectInList";
+import { tribeList } from "./tribeList";
 
 const PIXELS_OF_LIT_TILES = 5_000;
 const PIXELS_OF_THE_LINE_ITSELF = 1_000;
@@ -20,6 +24,7 @@ const TWO_DIGIT_COUNTS = {
   victoryPoints: 23,
   endPoints: 14,
 } as const;
+const MOST_LINES_OF_THE_TRIBE = 2;
 const CLEAR_ABOVE_AN_ICON_PX = 9;
 const WIDEST_EVENT_CARDS = ["Leafy Greens", "Waterbody", "Shrublands"] as const;
 const PARTS_IN_ORDER = [
@@ -81,7 +86,7 @@ async function expectCountsInside(card: Locator): Promise<void> {
 
 async function expectEventSpotsBesideTheClock(page: Page): Promise<void> {
   const clock = await page.getByText("Turn ends in").boundingBox();
-  const spots = page.getByRole("list", { name: "Event spots" }).getByRole("listitem");
+  const spots = page.getByRole("list", { name: "Event spots" }).getByRole("button");
   await expect(spots).toHaveText(WIDEST_EVENT_CARDS.map((card) => new RegExp(`${card}$`, "u")));
   let end = 0;
   for (const spot of await spots.all()) {
@@ -93,24 +98,21 @@ async function expectEventSpotsBesideTheClock(page: Page): Promise<void> {
   expect(end).toBeLessThan(clock?.x ?? Number.NaN);
 }
 
-async function expectBarRowsWhole(page: Page): Promise<void> {
+async function expectTribeListWhole(page: Page): Promise<void> {
   const bar = page.getByRole("region", { name: "Selected unit and turn" });
   const box = await bar.boundingBox();
   const tops: number[] = [];
-  for (const listName of ["Your units", "Your settlements"]) {
-    const list = bar.getByRole("list", { name: listName });
-    const listBox = await list.boundingBox();
-    if (box === null || listBox === null) {
-      throw new Error(`the bottom bar shows no ${listName}`);
+  for (const button of await tribeList(page).getByRole("button").all()) {
+    await expect(button).toBeInViewport({ ratio: 1 });
+    const buttonBox = await button.boundingBox();
+    if (box === null || buttonBox === null) {
+      throw new Error("the bottom bar shows no list of the tribe");
     }
-    expect(listBox.y).toBeGreaterThanOrEqual(box.y);
-    expect(listBox.y + listBox.height).toBeLessThanOrEqual(box.y + box.height);
-    for (const button of await list.getByRole("button").all()) {
-      await expect(button).toBeInViewport({ ratio: 1 });
-    }
-    tops.push(listBox.y);
+    expect(buttonBox.y).toBeGreaterThanOrEqual(box.y);
+    expect(buttonBox.y + buttonBox.height).toBeLessThanOrEqual(box.y + box.height);
+    tops.push(Math.round(buttonBox.y));
   }
-  expect(tops[1]).toBeGreaterThan(tops[0] ?? Number.NaN);
+  expect(new Set(tops).size).toBeLessThanOrEqual(MOST_LINES_OF_THE_TRIBE);
 }
 
 test("the stats panel puts the most important first, lights up a bonus's tiles, and the bottom bar fits", async ({
@@ -153,14 +155,11 @@ test("the stats panel puts the most important first, lights up a bonus's tiles, 
   await test.step("the longest event names fit in the top bar", async () => {
     await expectEventSpotsBesideTheClock(page);
   });
-  await test.step("both rows of the bottom bar are whole, with and without a selection", async () => {
-    await expectBarRowsWhole(page);
-    await page
-      .getByRole("list", { name: "Your units", exact: true })
-      .getByRole("button")
-      .last()
-      .click();
-    await expectBarRowsWhole(page);
+  await test.step("the list of the tribe in the bottom bar is whole, with and without a selection", async () => {
+    await clearSelection(page);
+    await expectTribeListWhole(page);
+    await selectInList(ownUnits(page).last());
+    await expectTribeListWhole(page);
     await checkScreen(page, testInfo, "stats-panel-top");
   });
   await test.step("a line of the tile bonuses lights up its tiles until it is clicked again", async () => {

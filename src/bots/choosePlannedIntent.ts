@@ -1,22 +1,22 @@
-import { cardTechsOf } from "../shared/cardTechsOf";
 import type { GameIntent } from "../shared/GameIntent";
 import type { PlayerView } from "../shared/PlayerView";
 import type { TribeView } from "../shared/TribeView";
 import { abilityForNeed } from "./abilityForNeed";
 import { createIntents } from "./createIntents";
-import { discoverIntents } from "./discoverIntents";
+import { experimentIntents } from "./experimentIntents";
 import { experienceIntent } from "./experienceIntent";
 import { exploreForFood } from "./exploreForFood";
 import { fewestMasteringsChoices } from "./fewestMasteringsChoices";
 import { forageForNeed } from "./forageForNeed";
 import { freeNeighbours } from "./freeNeighbours";
 import { isInhospitableHex } from "./isInhospitableHex";
-import { isHungry } from "./isHungry";
 import { masteringsNeededFor } from "./masteringsNeededFor";
 import { masterIntents } from "./masterIntents";
 import { movableUnits } from "./movableUnits";
 import { moreResourcesIntent } from "./moreResourcesIntent";
+import { mustFeedFirst } from "./mustFeedFirst";
 import { neededForage } from "./neededForage";
+import { nextToLearnIntents } from "./nextToLearnIntents";
 import { pickOne } from "./pickOne";
 import { scoutIntents } from "./scoutIntents";
 import { settlementIntents } from "./settlementIntents";
@@ -41,23 +41,12 @@ function scoutsOffInhospitableHexes(view: PlayerView, tribe: TribeView): Readonl
   return scoutIntents(view, tribe).filter(({ unit }) => isInhospitableHex(view, unit));
 }
 
-function isOnOneCard(tribe: TribeView, techs: ReadonlyArray<string>): boolean {
-  return tribe.cards.some(({ card }) => {
-    const names = cardTechsOf(card).map(({ name }) => name);
-    return techs.every((tech) => names.includes(tech));
-  });
-}
-
 function discoverIntent(
   view: PlayerView,
   tribe: TribeView,
   random: () => number,
 ): GameIntent | undefined {
-  const intents = discoverIntents(tribe).flatMap((intent) =>
-    intent.type === "discover" ? [intent] : [],
-  );
-  const focused = intents.filter(({ techs }) => isOnOneCard(tribe, techs));
-  const picked = pickOne(focused.length > 0 ? focused : intents, random);
+  const picked = pickOne(nextToLearnIntents(tribe), random);
   return picked === undefined
     ? undefined
     : fewestMasteringsChoices(tribe, withDiscoverChoices(view, tribe, picked, random));
@@ -96,7 +85,8 @@ function cardIntent(
     experienceIntent(tribe) ??
     masterIntent(tribe, random) ??
     discoverIntent(view, tribe, random) ??
-    takeCardIntent(view, tribe, random)
+    takeCardIntent(view, tribe, random) ??
+    pickOne(experimentIntents(view, tribe), random)
   );
 }
 
@@ -105,7 +95,7 @@ export function choosePlannedIntent(
   tribe: TribeView,
   random: () => number,
 ): GameIntent | undefined {
-  const feeding = isHungry(tribe) ? forageForNeed(view, tribe, "Food", random) : undefined;
+  const feeding = mustFeedFirst(tribe) ? forageForNeed(view, tribe, "Food", random) : undefined;
   return (
     pickOne(movesOffInhospitableHexes(view, tribe), random) ??
     pickOne(scoutsOffInhospitableHexes(view, tribe), random) ??

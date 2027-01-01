@@ -4,34 +4,22 @@ import { discoverOptionsOf } from "./discoverOptionsOf";
 import type { TechPicks } from "./TechPicks";
 import { techsToDiscover } from "./techsToDiscover";
 
-function toggled(names: ReadonlyArray<string>, name: string): ReadonlyArray<string> {
-  return names.includes(name) ? names.filter((other) => other !== name) : [...names, name];
-}
-
 export function useTechPicks(tribe: TribeView, gatheringOptions: ReadonlyArray<string>): TechPicks {
-  const [ticked, setTicked] = useState<ReadonlyArray<string>>([]);
-  const [options, setOptions] = useState<Readonly<Record<string, string>>>({});
-  const techs = techsToDiscover(tribe);
-  const picked = ticked.filter((name) => techs.some((tech) => tech.name === name));
-  const choices = Object.fromEntries(
-    techs.flatMap((tech) => {
-      const [first] = discoverOptionsOf(tech, gatheringOptions);
-      return picked.includes(tech.name) && first !== undefined
-        ? [[tech.name, options[tech.name] ?? first]]
-        : [];
-    }),
-  );
+  const [pickedName, setPickedName] = useState<string | null>(null);
+  const [chosenOption, setChosenOption] = useState<string | null>(null);
+  const picked = techsToDiscover(tribe).find(({ name }) => name === pickedName);
+  const options = picked === undefined ? [] : discoverOptionsOf(picked, gatheringOptions);
+  function pick(tech: string | null): void {
+    setPickedName(tech);
+    setChosenOption(null);
+  }
   return {
-    picked,
-    choices,
-    toggle: (tech) => {
-      setTicked(toggled(picked, tech));
-    },
-    choose: (tech, option) => {
-      setOptions({ ...options, [tech]: option });
-    },
+    picked: picked?.name ?? null,
+    option: options.find((option) => option === chosenOption) ?? options[0],
+    pick,
+    choose: setChosenOption,
     clear: () => {
-      setTicked([]);
+      pick(null);
     },
   };
 }

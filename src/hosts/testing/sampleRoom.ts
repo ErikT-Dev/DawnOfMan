@@ -23,6 +23,7 @@ export function sampleRoom(state: RoomState): RoomView {
     startQuestionEndsAt: null,
     rematchQuestionEndsAt: null,
     closeVote: null,
+    calledCloseVoteInRound: null,
     recordId: null,
     isHeldBack: false,
     serverTime: 0,

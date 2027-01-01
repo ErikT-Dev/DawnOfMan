@@ -1,4 +1,5 @@
 import type { ReactElement } from "react";
+import { ActionButton } from "./ActionButton";
 import { ButtonText } from "./ButtonText";
 import styles from "./GameScreen.module.css";
 import type { TileAction } from "./TileAction";
@@ -11,25 +12,24 @@ type Props = {
 
 const LIST_NAME = "Choose a tile for";
 
-export function TileActionList({ buttons, onChooseTile }: Props): ReactElement | null {
-  if (buttons.length === 0) {
-    return null;
-  }
+export function TileActionList({ buttons, onChooseTile }: Props): ReactElement {
   return (
     <>
       <h3 className={styles["panelHeading"]}>{LIST_NAME}</h3>
       <ul className={styles["choices"]} aria-label={LIST_NAME}>
-        {buttons.map(({ name, action }) => (
+        {buttons.map(({ name, whyNot, action }) => (
           <li key={name}>
-            <button
-              type="button"
+            <ActionButton
+              whyNot={whyNot}
               className={styles["choice"]}
               onClick={() => {
-                onChooseTile(action);
+                if (action !== null) {
+                  onChooseTile(action);
+                }
               }}
             >
               <ButtonText text={name} />
-            </button>
+            </ActionButton>
           </li>
         ))}
       </ul>

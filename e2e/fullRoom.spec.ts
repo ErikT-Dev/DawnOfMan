@@ -2,7 +2,6 @@ import { expect, type Page, type WebSocket } from "@playwright/test";
 import { acceptMatch } from "./acceptMatch";
 import { createRoom } from "./createRoom";
 import { endTurn } from "./endTurn";
-import { endTurnLosingAUnitIfAsked } from "./endTurnLosingAUnitIfAsked";
 import { expectNoLeaks } from "./expectNoLeaks";
 import { joinRoom } from "./joinRoom";
 import { messagesIn } from "./messagesIn";
@@ -121,7 +120,7 @@ test("four players fill a room, chat and play, one of them on in a second tab", 
     await openChat(tab);
     await expect(messagesIn(tab)).toContainText([HEARD_TEXT]);
     await expect(messagesIn(tab)).toHaveCount(1);
-    await endTurnLosingAUnitIfAsked(inTab, second);
+    await endTurn(inTab, second);
     return inTab;
   });
 

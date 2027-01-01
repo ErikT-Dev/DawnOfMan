@@ -37,6 +37,7 @@ export function StubGameMap(props: GameMapProps): ReactElement {
         view={view}
         selected={selected}
         tileChoosing={tileChoosing}
+        mapActions={props.mapActions}
         placeOf={() => MIDDLE}
         onFocusTile={() => undefined}
         onChooseHex={onChooseHex}

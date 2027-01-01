@@ -1,4 +1,5 @@
 import { useId, type ReactElement, type Ref } from "react";
+import type { EventSpot } from "../shared/EventSpot";
 import type { FaceUpHexView } from "../shared/FaceUpHexView";
 import type { GameIntent } from "../shared/GameIntent";
 import type { HexEffect } from "../shared/HexEffect";
@@ -10,13 +11,13 @@ import styles from "./GameScreen.module.css";
 import { hexEffectText } from "./hexEffectText";
 import { HexUnitList } from "./HexUnitList";
 import { StatText } from "./icons/StatText";
-import { myUnits } from "./myUnits";
 import { playerName } from "./playerName";
 import { SelectedHexPicture } from "./SelectedHexPicture";
 import { settlementOnHex } from "./settlementOnHex";
 import type { TileAction } from "./TileAction";
 import { tileName } from "./tileName";
 import { UnitActions } from "./UnitActions";
+import { unitChecksAt } from "./unitChecksAt";
 
 type Props = {
   readonly view: PlayerView;
@@ -36,6 +37,10 @@ function statValue(text: string): ReactElement {
 function gainsValue(effect: HexEffect): ReactElement | null {
   const hasGains = HEX_EFFECT_NAMES.some((name) => (effect[name] ?? 0) !== 0);
   return hasGains ? statValue(hexEffectText(effect)) : null;
+}
+
+function eventText(spot: EventSpot): string {
+  return `${spot}: ${EVENT_SPOT_TEXTS[spot].join(" ")}`;
 }
 
 function exhaustionText(hex: FaceUpHexView, players: ReadonlyArray<string>): string | null {
@@ -58,11 +63,6 @@ function settlementRows(
   return [["Settlement", `${owner} ${found.settlement.level}`]];
 }
 
-function canUseUnitOn(view: PlayerView, at: HexKey): boolean {
-  const isAskedToChoose = view.waitingChoice?.by === view.seat;
-  return view.winners === null && !isAskedToChoose && myUnits(view).some((unit) => unit.at === at);
-}
-
 export function SelectedHexPanel(props: Props): ReactElement | null {
   const { view, at, players, pictureRef, onSend, onChooseTile } = props;
   const headingId = useId();
@@ -77,7 +77,7 @@ export function SelectedHexPanel(props: Props): ReactElement | null {
     ["Foraging gives", gainsValue(ownEffect)],
     ["Exhaustion", exhaustionText(hex, players)],
     ...settlementRows(view, at, players),
-    ["Event", hex.eventSpot === null ? null : statValue(EVENT_SPOT_TEXTS[hex.eventSpot])],
+    ["Event", hex.eventSpot === null ? null : statValue(eventText(hex.eventSpot))],
   ];
   return (
     <aside role="region" className={styles["hexPanel"]} aria-labelledby={headingId} tabIndex={0}>
@@ -99,7 +99,7 @@ export function SelectedHexPanel(props: Props): ReactElement | null {
         )}
       </dl>
       <HexUnitList view={view} at={at} players={players} />
-      {canUseUnitOn(view, at) ? (
+      {unitChecksAt(view, at) === null ? null : (
         <UnitActions
           view={view}
           at={at}
@@ -107,7 +107,7 @@ export function SelectedHexPanel(props: Props): ReactElement | null {
           onSend={onSend}
           onChooseTile={onChooseTile}
         />
-      ) : null}
+      )}
     </aside>
   );
 }

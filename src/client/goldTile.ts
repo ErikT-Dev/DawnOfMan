@@ -5,5 +5,5 @@ import type { TileToChoose } from "./TileToChoose";
 type TileWords = Pick<TileToChoose, "label" | "action">;
 
 export function goldTile(at: HexKey, words: TileWords, intent: GameIntent): TileToChoose {
-  return { at, ...words, tone: "gold", step: { kind: "send", intent } };
+  return { at, ...words, tone: "gold", hint: null, step: { kind: "send", intent } };
 }

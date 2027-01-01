@@ -1,9 +1,11 @@
 import { expect } from "@playwright/test";
-import { closeGameWindow } from "./closeGameWindow";
+import { endTurnUntilChoiceOrNextTurn } from "./endTurnUntilChoiceOrNextTurn";
+import { loseFirstUnit } from "./loseFirstUnit";
 import type { Player } from "./Player";
 
 export async function endTurn(player: Player, next: Player): Promise<void> {
-  await closeGameWindow(player.page);
-  await player.page.getByRole("button", { name: "End turn" }).click();
-  await expect(next.page.getByText("Your turn")).toBeVisible();
+  if (await endTurnUntilChoiceOrNextTurn(player, next)) {
+    await loseFirstUnit(player.page);
+  }
+  await expect(next.page.getByText("Your turn", { exact: true })).toBeVisible();
 }

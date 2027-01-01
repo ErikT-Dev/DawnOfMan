@@ -2,6 +2,7 @@ import * as v from "valibot";
 import { CLIENT_ACTION_ID_SCHEMA } from "./CLIENT_ACTION_ID_SCHEMA";
 import { ATTACK_INTENT_ENTRIES } from "./ATTACK_INTENT_ENTRIES";
 import { BUILD_INTENT_ENTRIES } from "./BUILD_INTENT_ENTRIES";
+import { CHANGE_ORDER_INTENT_ENTRIES } from "./CHANGE_ORDER_INTENT_ENTRIES";
 import type { ClientMessage } from "./ClientMessage";
 import { CREATE_INTENT_ENTRIES } from "./CREATE_INTENT_ENTRIES";
 import { DOMESTICATE_INTENT_ENTRIES } from "./DOMESTICATE_INTENT_ENTRIES";
@@ -83,6 +84,7 @@ export const CLIENT_MESSAGE_SCHEMA: v.GenericSchema<unknown, ClientMessage> = v.
   v.object({ ...ACTION_ENVELOPE_ENTRIES, ...MAKE_ROOM_INTENT_ENTRIES }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, ...LOSE_UNIT_INTENT_ENTRIES }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, ...ESCAPE_INTENT_ENTRIES }),
+  v.object({ ...ACTION_ENVELOPE_ENTRIES, ...CHANGE_ORDER_INTENT_ENTRIES }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, type: v.literal("end_turn") }),
   v.object({ ...ENVELOPE_ENTRIES, type: v.literal("resync") }),
   v.object({ ...REQUEST_ENVELOPE_ENTRIES, type: v.literal("send_chat"), text: v.string() }),

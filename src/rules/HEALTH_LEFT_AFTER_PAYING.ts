@@ -1,0 +1,1 @@
+export const HEALTH_LEFT_AFTER_PAYING = 1;

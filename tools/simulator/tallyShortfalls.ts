@@ -8,6 +8,7 @@ const PLAYED_TALLY_TEXTS: ReadonlyArray<readonly [keyof ActionTally, string]> = 
   ["settlementsBuilt", "the simulated matches built no settlement"],
   ["traditionsAdopted", "the simulated matches adopted no tradition"],
   ["healthPaidForFood", "the simulated matches paid no Health for missing Food"],
+  ["ordersChanged", "no player of the simulated matches changed the order of their tribe"],
   ["playersLeft", "no player left a simulated match"],
   ["closeVotesRunOut", "no close vote of the simulated matches ran out of time"],
   ["matchesClosed", "no simulated match was closed"],

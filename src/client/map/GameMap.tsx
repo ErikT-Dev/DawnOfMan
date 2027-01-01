@@ -24,7 +24,6 @@ import { useScreenScale } from "../useScreenScale";
 type Props = GameMapProps;
 
 const CAMERA = { position: CAMERA_POSITION, near: 1, far: 5000 } as const;
-const WHOLE_AREA = { x: 0, y: 0 } as const;
 
 export function GameMap(props: Props): ReactElement {
   const { view, selected, selectedHexPicture, tileChoosing, onChooseHex } = props;
@@ -33,7 +32,7 @@ export function GameMap(props: Props): ReactElement {
   const { room, roomRef, areaRef } = useMapRoom();
   const scale = useScreenScale();
   const openingCamera = useOpeningCamera(view, CAMERA_TILT, room);
-  const camera = useMapCamera(room?.offset ?? WHOLE_AREA, openingCamera);
+  const camera = useMapCamera(room, openingCamera);
   usePanByArrowKeys(camera);
   const paintings = useMapPaintings();
   const chooseHexUnlessDragged = useUnlessDragged(camera, onChooseHex);
@@ -73,6 +72,7 @@ export function GameMap(props: Props): ReactElement {
         <MapTileButtons
           {...tiles}
           tilesInView={props.tilesInView}
+          mapActions={props.mapActions}
           camera={camera}
           room={room}
           onChooseHex={chooseHexUnlessDragged}

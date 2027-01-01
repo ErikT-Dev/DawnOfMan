@@ -4,6 +4,7 @@ import type { GameHostEvent } from "../shared/GameHostEvent";
 import type { GameIntent } from "../shared/GameIntent";
 import { isNewMatch } from "../shared/isNewMatch";
 import type { RematchIntent } from "../shared/RematchIntent";
+import { acceptedOrderIn } from "./acceptedOrderIn";
 import type { ArrivedView } from "./ArrivedView";
 import { ChatStore } from "./ChatStore";
 import type { GameStoreState } from "./GameStoreState";
@@ -16,6 +17,8 @@ const INITIAL_STATE: GameStoreState = {
   view: null,
   connection: "connecting",
   pending: [],
+  isViewAwaited: false,
+  acceptedOrder: null,
   rejection: null,
   rematch: NO_REMATCH,
   clockOffsetMs: 0,
@@ -35,6 +38,19 @@ function afterMatch({
 
 type StoreEvent = Exclude<GameHostEvent, { readonly type: "view" }>;
 
+function withAccepted(state: GameStoreState, accepted: ActionId): GameStoreState {
+  const answered = state.pending.find(({ actionId }) => actionId === accepted);
+  const shownVersion = state.view?.stateVersion ?? null;
+  return {
+    ...state,
+    pending: state.pending.filter((pending) => pending !== answered),
+    isViewAwaited:
+      answered === undefined ? state.isViewAwaited : answered.stateVersion === shownVersion,
+    acceptedOrder: acceptedOrderIn(state, accepted),
+    rematch: withAnswer(state.rematch, accepted),
+  };
+}
+
 function withEvent(state: GameStoreState, event: StoreEvent): GameStoreState {
   switch (event.type) {
     case "connection":
@@ -44,16 +60,13 @@ function withEvent(state: GameStoreState, event: StoreEvent): GameStoreState {
         rematch: { ...state.rematch, sending: null },
       };
     case "accepted":
-      return {
-        ...state,
-        pending: state.pending.filter(({ actionId }) => actionId !== event.actionId),
-        rematch: withAnswer(state.rematch, event.actionId),
-      };
+      return withAccepted(state, event.actionId);
     case "rejected": {
       const rolledBack = state.pending.find(({ actionId }) => actionId === event.actionId);
       return {
         ...state,
         pending: state.pending.filter((pending) => pending !== rolledBack),
+        isViewAwaited: state.isViewAwaited || event.reason === "stale_state",
         rejection: { reason: event.reason, intent: rolledBack?.intent ?? null },
         rematch: withAnswer(state.rematch, event.actionId),
       };
@@ -101,7 +114,11 @@ export class GameStore {
 
   sendIntent(intent: GameIntent): void {
     const actionId = this.host.sendIntent(intent);
-    this.update({ ...this.state, pending: [...this.state.pending, { actionId, intent }] });
+    const stateVersion = this.state.view?.stateVersion ?? null;
+    this.update({
+      ...this.state,
+      pending: [...this.state.pending, { actionId, intent, stateVersion }],
+    });
   }
 
   sendRematch(intent: RematchIntent): void {
@@ -140,7 +157,7 @@ export class GameStore {
       this.rematchWithoutSeats = arrived;
       return;
     }
-    this.update({ ...this.state, ...arrived });
+    this.update({ ...this.state, ...arrived, isViewAwaited: false, acceptedOrder: null });
   }
 
   private update(state: GameStoreState): void {

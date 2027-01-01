@@ -10,12 +10,13 @@ The exact meaning of every term the spec uses, in alphabetical order.
 | Card row | The 3 face-up discovery cards players take from (D2). |
 | City | The third level of a settlement (ST2). |
 | Closed match | A match stopped by a vote or because every player was away; it is a saved game until it goes on (SV1). |
-| Complete card | A discovery card whose 3 techs are discovered and in effect, and mastered if it needs to be (D6). |
+| Complete card | A discovery card whose 3 discoveries are learned and in effect, and mastered if it needs to be (D6). |
 | Connected | On the hex itself or on a neighbouring hex; two units are connected when they stand on neighbouring hexes (M2.3). |
 | Count | Action, Influence or Strength: a number refilled or fixed, not a stock (TB4). |
 | Craft | A track from 0 to 4; every 5 craft becomes 1 experience (TB6). |
-| Discover | Turning a tech on a held card into an effect (D5). |
-| Discovery card | A card with 3 techs and an age (D1). |
+| Discover | The action that learns 1 discovery on a held card, so that its effect counts (D5). |
+| Discovery | One of the 3 effects on a discovery card, learned with the Discover action (D1.1, D5.2). |
+| Discovery card | A card with 3 discoveries and an age (D1). |
 | Distance | The number of steps from neighbour to neighbour between two hexes (M2.2). |
 | Domestication | Domesticating animals on Herds, or grains on Grains (ST6). |
 | Event card, event spot | The 24 type cards, 3 of which lie in the 3 event spots (E). |
@@ -35,7 +36,7 @@ The exact meaning of every term the spec uses, in alphabetical order.
 | Land type | The kind of land a hex shows in its picture (M1.2, M1.3). |
 | Lobby | The screen for creating and joining rooms and continuing saved games (UI3.1). |
 | Locked, unlocked | A part of the game a tribe cannot use until it unlocks it (AG1.2). |
-| Master | The action that makes a "Master:" tech, a card or an age's unlocks take effect (A2). |
+| Master | The action that makes a "Master:" discovery, a card or an age's unlocks take effect (A2). |
 | Match history | A player's list of finished matches (HI2). |
 | Match record | What is kept of a finished match: its players, results, places and victory points (HI1). |
 | Neighbour | One of the up to 6 hexes touching a hex (M2.1). |
@@ -52,7 +53,6 @@ The exact meaning of every term the spec uses, in alphabetical order.
 | Strength | A count: how strong a tribe is in combat (TB4.4, C1). |
 | Summer round, winter round | Rounds alternate summer and winter, starting with summer (T1.2). |
 | Tapped | A unit that cannot move, act or forage until it is untapped (U3). |
-| Tech | One of the 3 effects on a discovery card (D1.1). |
 | Time bank | A player's 15 minutes for the whole game, used once a turn's free time is over (TL1.2). |
 | Trade range | How far apart two [Human] may be to trade (TR1.3). |
 | Tradition | A lasting choice a tribe adopts (TD1). |

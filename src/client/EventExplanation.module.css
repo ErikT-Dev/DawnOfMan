@@ -1,0 +1,42 @@
+.explanation {
+  position: absolute;
+  z-index: 3;
+  box-sizing: border-box;
+  width: 206px;
+  padding: 9px 12px;
+  border: 1.5px solid var(--colour-border);
+  border-radius: 5px;
+  background: var(--slate);
+  box-shadow: var(--shadow-board);
+  color: var(--colour-text);
+  font-family: var(--font-body);
+  font-size: var(--font-size-detail);
+  font-weight: var(--font-weight-body);
+  line-height: 1.3;
+  white-space: normal;
+  pointer-events: none;
+}
+
+.right {
+  left: var(--explanation-across, calc(100% + 4px));
+}
+
+.left {
+  right: var(--explanation-across, calc(100% + 4px));
+}
+
+.below {
+  top: var(--explanation-down, 0);
+}
+
+.above {
+  bottom: var(--explanation-down, 0);
+}
+
+.event {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--event-text-colour);
+  font-family: var(--font-painted);
+  font-size: var(--font-size-body);
+}

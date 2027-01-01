@@ -88,6 +88,10 @@ export class CloseVotes {
     return { caller, asked, accepted, endsAt };
   }
 
+  roundOfCallBy(account: AccountId): number | null {
+    return this.latest?.callers.includes(account) === true ? this.latest.round : null;
+  }
+
   isAcceptedByAll(): boolean {
     return this.latest?.isOpen === true && this.latest.accepted.length === this.latest.asked.length;
   }

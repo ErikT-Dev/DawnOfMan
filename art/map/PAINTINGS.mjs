@@ -226,7 +226,7 @@ const paintedLabels = Object.entries(LABELS).map(([name, look]) => [
   () => paintLabel(LABEL_FRAME, createRandom(61), look),
 ]);
 
-const paintedMarks = ["gold", "pale"].map((name) => [
+const paintedMarks = ["gold", "pale", "easy-going"].map((name) => [
   `mark-${name}`,
   () => paintPebble(BADGE_FRAME, createRandom(91), LABELS[name].paint, false),
 ]);

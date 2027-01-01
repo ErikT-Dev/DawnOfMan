@@ -3,16 +3,8 @@ import { PLAYER_ICON_SCHEMA } from "../../src/shared/PLAYER_ICON_SCHEMA.ts";
 import { ROOM_SIZES } from "../../src/shared/ROOM_SIZES.ts";
 import { SEATS } from "../../src/shared/SEATS.ts";
 import { CHAT_SCHEMA } from "./CHAT_SCHEMA.ts";
+import { GIVEN_LEFT_SCHEMA } from "./GIVEN_LEFT_SCHEMA.ts";
 import { GIVEN_MATCH_SCHEMA } from "./GIVEN_MATCH_SCHEMA.ts";
-
-const GIVEN_LEFT_SCHEMA = v.pipe(
-  v.object({
-    tribes: v.optional(v.record(v.string(), v.object({ left: v.optional(v.boolean(), false) })), {}),
-  }),
-  v.transform(({ tribes }) => ({
-    left: SEATS.filter((seat) => tribes[String(seat)]?.left === true),
-  })),
-);
 
 const GIVEN_ROOM_MATCH_SCHEMA = v.intersect([
   GIVEN_MATCH_SCHEMA,

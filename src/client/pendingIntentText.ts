@@ -21,10 +21,10 @@ const PENDING_INTENT_TEXTS: Readonly<Record<GameIntent["type"], string>> = {
   receive_spirit_guidance: "Receiving the spirit guidance.",
   take_card: "Taking the card.",
   steal_card: "Stealing the card.",
-  discover: "Discovering the techs.",
+  discover: "Learning the discovery.",
   master: "Mastering.",
   use_ability: "Using the ability.",
-  pay: "Paying for the tech.",
+  pay: "Paying for the discovery.",
   choose_later: "Making the choice.",
   influence_to_craft: "Turning Influence into craft.",
   spend_experience: "Spending experience.",
@@ -32,6 +32,7 @@ const PENDING_INTENT_TEXTS: Readonly<Record<GameIntent["type"], string>> = {
   make_room: "Making room.",
   lose_unit: "Choosing the unit to lose.",
   escape: "Escaping.",
+  change_order: "Changing the order.",
   end_turn: "Ending the turn.",
 };
 

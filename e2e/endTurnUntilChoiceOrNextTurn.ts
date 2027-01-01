@@ -7,7 +7,7 @@ export async function endTurnUntilChoiceOrNextTurn(player: Player, next: Player)
   await closeGameWindow(player.page);
   await player.page.getByRole("button", { name: "End turn" }).click();
   const unitToLose = unitToLoseOn(player.page);
-  const yourTurn = next.page.getByText("Your turn");
+  const yourTurn = next.page.getByText("Your turn", { exact: true });
   await expect
     .poll(async () => (await unitToLose.isVisible()) || (await yourTurn.isVisible()))
     .toBe(true);

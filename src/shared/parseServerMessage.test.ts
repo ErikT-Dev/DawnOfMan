@@ -60,6 +60,10 @@ const VIEW = {
         { kind: "domestication", domestication: "animals" },
       ],
     },
+    pieces: [
+      { kind: "settlement", id: 3, level: "village", at: "0,0" },
+      { kind: "unit", id: 1, unitKind: "Human", at: "0,0" },
+    ],
     stealPrices: [{ card: 5, influence: 4 }],
     foodPrices: [
       { action: { type: "scout" }, food: 0, health: 1, missingFood: 1 },
@@ -72,7 +76,6 @@ const VIEW = {
       },
       { action: { type: "use_ability", tech: "Cheese" }, food: 1, health: 1, missingFood: 1 },
     ],
-    boardActions: { boxes: [3, 5], clearMarks: true, influenceToCraft: false },
     tileBonuses: [
       {
         hexes: "Health",
@@ -100,6 +103,46 @@ const VIEW = {
       recover: ["1,0"],
       homeTerrain: ["0,0"],
       escape: [{ at: "2,0", path: ["1,0", "2,0"] }],
+    },
+    actionChecks: {
+      units: [
+        {
+          unit: "0,0",
+          canAct: true,
+          actions: [
+            { action: "move", check: { kind: "possible" } },
+            { action: "scout", check: { kind: "refused", reason: "no_target" } },
+            { action: "rebuild", level: null, check: { kind: "refused", reason: "not_unlocked" } },
+            {
+              action: "rebuild",
+              level: "village",
+              check: { kind: "unpaid", needs: { Action: 2 } },
+            },
+          ],
+        },
+      ],
+      exhaust: { kind: "refused", reason: "limit_reached" },
+      recover: { kind: "possible" },
+      endTurn: { kind: "possible" },
+      takeCards: [{ card: 3, check: { kind: "unpaid", needs: { Influence: 1 } } }],
+      stealCards: [{ card: 5, check: { kind: "possible" } }],
+      discover: { kind: "refused", reason: "no_target" },
+      master: { kind: "possible" },
+      traditions: [{ tradition: "Better storage", check: { kind: "possible" } }],
+      spiritGuidances: [{ number: 11, check: { kind: "possible" } }],
+      influenceToCraft: { kind: "possible" },
+      experienceBoxes: [{ box: 10, check: { kind: "unpaid", needs: { Experience: 10 } } }],
+      clearMarks: { kind: "refused", reason: "no_target" },
+      trades: [
+        { with: 2, checksByResourcesTaken: [{ kind: "refused", reason: "out_of_trade_range" }] },
+      ],
+      abilities: [{ kind: "draw", tech: "Trading", check: { kind: "possible" } }],
+    },
+    overflowingForages: ["0,0"],
+    eventHints: {
+      freeMoves: [{ from: "0,0", to: "1,0" }],
+      plentyExtras: [{ at: "0,0", forage: 1, hunt: 0 }],
+      onInhospitable: ["0,0"],
     },
     hexesPerScouting: 2,
     scouting: {
@@ -191,14 +234,17 @@ describe("parseServerMessage", () => {
     expect(bonuses).toHaveLength(1);
   });
 
-  it("rejects a view with a price, a board action, a tile bonus or a scouting out of shape as malformed", () => {
+  it("rejects a view with a price, a tile bonus, an action check or a scouting out of shape as malformed", () => {
     const { own } = VIEW;
     const outOfShape = [
+      { pieces: [{ kind: "unit", id: 0, unitKind: "Human", at: "0,0" }] },
       { stealPrices: [{ card: 5, influence: -1 }] },
       { foodPrices: own.foodPrices.map((price) => ({ ...price, health: -1 })) },
-      { boardActions: { ...own.boardActions, boxes: [2] } },
       { tileBonuses: own.tileBonuses.map((bonus) => ({ ...bonus, at: ["here"] })) },
       { tileChoices: { ...own.tileChoices, exhaust: ["here"] } },
+      { actionChecks: { ...own.actionChecks, recover: { kind: "refused", reason: "rain" } } },
+      { actionChecks: { ...own.actionChecks, master: { kind: "unpaid", needs: { Rain: 1 } } } },
+      { actionChecks: { ...own.actionChecks, trades: [{ with: 2, checksByResourcesTaken: [] }] } },
       { scouting: { ...own.scouting, opened: ["here"] } },
     ];
     expect(

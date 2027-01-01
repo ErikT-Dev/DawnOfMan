@@ -19,6 +19,8 @@ const PANEL_PICTURES = [
   { picture: "/hide-panels/pale-card-3.webp", kind: "card" },
   { picture: "/map/label-gold.webp", kind: "label" },
   { picture: "/map/label-pale.webp", kind: "label" },
+  { picture: "/map/label-easy-going.webp", kind: "label" },
+  { picture: "/map/label-plenty.webp", kind: "label" },
   { picture: "/map/label-closed.webp", kind: "label" },
   { picture: "/map/label-action.webp", kind: "label" },
 ] as const;

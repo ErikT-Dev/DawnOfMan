@@ -21,6 +21,7 @@ export type SimulationRun = {
   readonly actionMilliseconds: Array<number>;
   readonly leavingRng: Rng;
   readonly closingRng: Rng;
+  readonly reorderRng: Rng;
   readonly closeVotes: CloseVotes;
   memory: RoomMemory;
   replay: SavedReplay;

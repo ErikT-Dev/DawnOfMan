@@ -26,7 +26,7 @@
       "2":
         steal_prices: {}
 
-- name: A card with a discovered tech has no price
+- name: A card with a learned discovery has no price
   covers: [UI2.8, D4.1]
   given:
     hexes: *map
@@ -59,7 +59,13 @@
   then:
     view:
       "1":
-        board_actions: { boxes: [3, 5], clear_marks: true, influence_to_craft: true }
+        why_not:
+          - { action: spend_experience, box: 1, reason: box_marked }
+          - { action: spend_experience, box: 3, reason: none }
+          - { action: spend_experience, box: 5, reason: none }
+          - { action: spend_experience, box: 10, reason: cannot_pay, needs: { Experience: 10 } }
+          - { action: clear_marks, reason: none }
+          - { action: influence_to_craft, reason: none }
 
 - name: With too little experience and Influence the view offers no board action
   covers: [UI2.6, TB5.3, TB6.2]
@@ -75,9 +81,13 @@
   then:
     view:
       "1":
-        board_actions: { boxes: [], clear_marks: false, influence_to_craft: false }
+        why_not:
+          - { action: spend_experience, box: 1, reason: box_marked }
+          - { action: spend_experience, box: 3, reason: cannot_pay, needs: { Experience: 3 } }
+          - { action: clear_marks, reason: cannot_pay, needs: { Experience: 6 } }
+          - { action: influence_to_craft, reason: cannot_pay, needs: { Influence: 1 } }
 
-- name: The view lists the discovered tiles that give more because of a tech
+- name: The view lists the discovered tiles that give more because of a discovery
   covers: [UI2.6, D7.1]
   given:
     hexes: *map

@@ -40,6 +40,16 @@ function withOwnTribe(change: Partial<GameState["tribes"][number]>): GameState {
   };
 }
 
+function boardActionsOffered(change: Partial<GameState["tribes"][number]>): unknown {
+  const { actionChecks } = viewFor(withOwnTribe(change), 1, 0).own;
+  const { experienceBoxes, clearMarks, influenceToCraft } = actionChecks;
+  return {
+    boxes: experienceBoxes.flatMap(({ box, check }) => (check.kind === "possible" ? [box] : [])),
+    clearMarks: clearMarks.kind === "possible",
+    influenceToCraft: influenceToCraft.kind === "possible",
+  };
+}
+
 describe("what the view tells its player about prices and bonuses", () => {
   it("prices only other tribes' cards without a discovered tech, at what stealing them costs", () => {
     expect(viewFor(STATE, 1, 0).own.stealPrices).toEqual([{ card: 5, influence: 5 }]);
@@ -49,13 +59,16 @@ describe("what the view tells its player about prices and bonuses", () => {
   });
 
   it("offers a box at exactly its cost, and clearing marks only while there are any", () => {
-    expect(
-      viewFor(withOwnTribe({ experience: 10, markedBoxes: [5] }), 1, 0).own.boardActions,
-    ).toEqual({ boxes: [1, 3, 10], clearMarks: true, influenceToCraft: true });
-    expect(
-      viewFor(withOwnTribe({ experience: 9, markedBoxes: [], influence: 0 }), 1, 0).own
-        .boardActions,
-    ).toEqual({ boxes: [1, 3, 5], clearMarks: false, influenceToCraft: false });
+    expect(boardActionsOffered({ experience: 10, markedBoxes: [5] })).toEqual({
+      boxes: [1, 3, 10],
+      clearMarks: true,
+      influenceToCraft: true,
+    });
+    expect(boardActionsOffered({ experience: 9, markedBoxes: [], influence: 0 })).toEqual({
+      boxes: [1, 3, 5],
+      clearMarks: false,
+      influenceToCraft: false,
+    });
   });
 
   it("lists a bonus with its condition and only the discovered tiles that meet it", () => {

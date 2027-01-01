@@ -1,8 +1,11 @@
 import { isRecord } from "../../kit/tools/harness-check/isRecord.ts";
-import type { ResourcePool } from "../../src/shared/ResourcePool.ts";
-import type { TraditionCounts } from "../../src/shared/TraditionCounts.ts";
+import type { OwnPiece } from "../../src/shared/OwnPiece.ts";
+import type { Seat } from "../../src/shared/Seat.ts";
 import type { TribeView } from "../../src/shared/TribeView.ts";
-import type { Upgrades } from "../../src/shared/Upgrades.ts";
+import { countsAboveZero } from "./countsAboveZero.ts";
+import { pieceForThen } from "./pieceForThen.ts";
+import { endOfTurnLossForThen } from "./endOfTurnLossForThen.ts";
+import { upkeepForThen } from "./upkeepForThen.ts";
 
 const MS_PER_SECOND = 1000;
 
@@ -15,12 +18,6 @@ function unitsForThen(tribe: TribeView, expected: unknown): ReadonlyArray<unknow
       ? undefined
       : { kind: unit.kind, at: unit.at, moves_used: unit.movesUsed, tapped: unit.isTapped };
   });
-}
-
-function countsAboveZero(
-  counts: ResourcePool | Upgrades | TraditionCounts,
-): Readonly<Record<string, number>> {
-  return Object.fromEntries(Object.entries(counts).filter(([, count]) => count > 0));
 }
 
 function tribeValuesForThen(tribe: TribeView): Readonly<Record<string, unknown>> {
@@ -59,12 +56,24 @@ function tribeValuesForThen(tribe: TribeView): Readonly<Record<string, unknown>>
     spirit_guidance: tribe.spiritGuidance,
     time_bank: tribe.timeBankMs / MS_PER_SECOND,
     left: tribe.hasLeft,
+    would_lose: endOfTurnLossForThen(tribe),
   };
 }
 
-function tribeFieldForThen(tribe: TribeView, field: string, expected: unknown): unknown {
+function tribeFieldForThen(
+  tribe: TribeView,
+  pieces: ReadonlyArray<OwnPiece> | "hidden",
+  field: string,
+  expected: unknown,
+): unknown {
+  if (field === "order") {
+    return pieces === "hidden" ? pieces : pieces.map(pieceForThen);
+  }
   if (field === "units") {
     return unitsForThen(tribe, expected);
+  }
+  if (field === "upkeep") {
+    return upkeepForThen(tribe, expected);
   }
   const values = tribeValuesForThen(tribe);
   if (!(field in values)) {
@@ -75,6 +84,7 @@ function tribeFieldForThen(tribe: TribeView, field: string, expected: unknown): 
 
 export function tribesForThen(
   tribes: ReadonlyArray<TribeView>,
+  piecesOf: (seat: Seat) => ReadonlyArray<OwnPiece> | "hidden",
   expected: unknown,
 ): Readonly<Record<string, unknown>> {
   const expectedTribes = isRecord(expected) ? expected : {};
@@ -89,7 +99,7 @@ export function tribesForThen(
           : Object.fromEntries(
               Object.entries(expectedFields).map(([field, value]) => [
                 field,
-                tribeFieldForThen(tribe, field, value),
+                tribeFieldForThen(tribe, piecesOf(tribe.seat), field, value),
               ]),
             ),
       ];

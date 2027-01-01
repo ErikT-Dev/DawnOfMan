@@ -64,6 +64,8 @@ describe("GameStore", () => {
       view: null,
       connection: "connecting",
       pending: [],
+      isViewAwaited: false,
+      acceptedOrder: null,
       rejection: null,
       rematch: { sending: null, isAsked: false, isCalledOff: false },
       clockOffsetMs: 0,
@@ -93,13 +95,25 @@ describe("GameStore", () => {
     store.sendIntent(MOVE);
     store.sendIntent({ type: "end_turn" });
     expect(store.getState().pending).toEqual([
-      { actionId: actionId("action-1"), intent: MOVE },
-      { actionId: actionId("action-2"), intent: { type: "end_turn" } },
+      { actionId: actionId("action-1"), intent: MOVE, stateVersion: null },
+      { actionId: actionId("action-2"), intent: { type: "end_turn" }, stateVersion: null },
     ]);
     host.tell({ type: "accepted", actionId: actionId("action-1") });
     expect(store.getState().pending).toEqual([
-      { actionId: actionId("action-2"), intent: { type: "end_turn" } },
+      { actionId: actionId("action-2"), intent: { type: "end_turn" }, stateVersion: null },
     ]);
+  });
+
+  it("keeps an accepted order of the tribe until the view that holds it arrives", () => {
+    const host = new ScriptedHost();
+    const store = new GameStore(host);
+    host.tell({ type: "view", view: sampleView(1), serverTime: 0 });
+    store.sendIntent({ type: "change_order", order: [2, 1] });
+    expect(store.getState().acceptedOrder).toBeNull();
+    host.tell({ type: "accepted", actionId: actionId("action-1") });
+    expect(store.getState()).toMatchObject({ pending: [], acceptedOrder: [2, 1] });
+    host.tell({ type: "view", view: sampleView(2), serverTime: 0 });
+    expect(store.getState().acceptedOrder).toBeNull();
   });
 
   it("rolls a rejected intent back and keeps its reason to show until dismissed", () => {

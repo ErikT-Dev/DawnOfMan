@@ -4,17 +4,19 @@ import type { PlayerView } from "../shared/PlayerView";
 import type { Resource } from "../shared/Resource";
 import type { TribeView } from "../shared/TribeView";
 import { HeldCards } from "./HeldCards";
+import { isFreeToAct } from "./isFreeToAct";
+import { isStillPlaying } from "./isStillPlaying";
 import { ownGiveUp } from "./ownGiveUp";
 import { OwnGiveUpChoice } from "./OwnGiveUpChoice";
+import { whyNotCard } from "./whyNotCard";
 
 type Props = {
   readonly view: PlayerView;
   readonly tribe: TribeView;
-  readonly canSteal: boolean;
   readonly onSend: (intent: GameIntent) => void;
 };
 
-export function StealableCards({ view, tribe, canSteal, onSend }: Props): ReactElement {
+export function StealableCards({ view, tribe, onSend }: Props): ReactElement {
   const [chosenGiveUp, setChosenGiveUp] = useState<Resource | null>(null);
   const giveUp = ownGiveUp(view, chosenGiveUp);
   function steal(card: number): void {
@@ -26,7 +28,7 @@ export function StealableCards({ view, tribe, canSteal, onSend }: Props): ReactE
   }
   return (
     <>
-      {canSteal ? (
+      {isFreeToAct(view) ? (
         <OwnGiveUpChoice
           view={view}
           label="Give up when a stolen card's bonus fills the pool"
@@ -37,10 +39,17 @@ export function StealableCards({ view, tribe, canSteal, onSend }: Props): ReactE
       <HeldCards
         label="Cards held"
         cards={tribe.cards}
-        stealPrices={canSteal ? view.own.stealPrices : []}
+        stealPrices={isStillPlaying(view) ? view.own.stealPrices : []}
+        whyNotSteal={(card) => whyNotCard(view.own.actionChecks.stealCards, card)}
         onSteal={steal}
       />
-      <HeldCards label="Complete cards" cards={tribe.complete} stealPrices={[]} onSteal={steal} />
+      <HeldCards
+        label="Complete cards"
+        cards={tribe.complete}
+        stealPrices={[]}
+        whyNotSteal={() => null}
+        onSteal={steal}
+      />
     </>
   );
 }

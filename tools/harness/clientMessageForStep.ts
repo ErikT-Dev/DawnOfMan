@@ -12,7 +12,10 @@ import type { TraditionIntentType } from "../../src/shared/TraditionIntentType.t
 import { TYPE_ONLY_INTENT_TYPES } from "../../src/shared/TYPE_ONLY_INTENT_TYPES.ts";
 import type { TypeOnlyIntentType } from "../../src/shared/TypeOnlyIntentType.ts";
 import type { MessageSender } from "./MessageSender.ts";
+import { pieceForThen } from "./pieceForThen.ts";
 import type { SentStep } from "./SentStep.ts";
+
+const NUMBER_OF_NO_PIECE = 1_000_000;
 
 const PROTOCOL_VERSIONS = {
   current: PROTOCOL_VERSION,
@@ -64,8 +67,8 @@ function choiceFieldsOf(step: SentStep): Readonly<Record<string, unknown>> {
 }
 
 function masterTargetOf(step: SentStep): Readonly<Record<string, unknown>> {
-  if (step.tech !== undefined) {
-    return { kind: "tech", tech: step.tech };
+  if (step.discovery !== undefined) {
+    return { kind: "tech", tech: step.discovery };
   }
   return step.age === undefined ? { kind: "card", card: step.card } : { kind: "age", age: step.age };
 }
@@ -75,23 +78,29 @@ function cardFieldsOf(step: SentStep, action: CardIntentType): Readonly<Record<s
     case "master":
       return { target: masterTargetOf(step) };
     case "discover":
-      return { techs: step.techs, choices: step.choices };
+      return { techs: step.discoveries, choices: step.choices };
     case "use_ability":
       return {
-        tech: step.tech,
+        tech: step.discovery,
         unit: step.unit,
         at: step.at,
         choice: step.choice,
         makeRoom: step.make_room,
       };
     case "pay":
-      return { tech: step.tech };
+      return { tech: step.discovery };
     case "choose_later":
-      return { tech: step.tech, choice: step.choice };
+      return { tech: step.discovery, choice: step.choice };
     case "take_card":
     case "steal_card":
       return { card: step.card, makeRoom: step.make_room };
   }
+}
+
+function orderOf(step: SentStep, { pieces }: MessageSender): ReadonlyArray<number> | undefined {
+  return step.order?.map(
+    (name) => pieces.find((piece) => pieceForThen(piece) === name)?.id ?? NUMBER_OF_NO_PIECE,
+  );
 }
 
 function actionFieldsOf(step: SentStep, sender: MessageSender): Readonly<Record<string, unknown>> {
@@ -147,6 +156,8 @@ function actionFieldsOf(step: SentStep, sender: MessageSender): Readonly<Record<
       return { ...envelope, at: step.at, makeRoom: step.make_room, choice: step.choice };
     case "spend_experience":
       return { ...envelope, box: step.box, makeRoom: step.make_room };
+    case "change_order":
+      return { ...envelope, order: orderOf(step, sender) };
     case "resync":
       return {};
   }

@@ -10,7 +10,7 @@
   and during another player's turn, it is lost (T5.1).
 - **TB1.3** A tribe can hold only 1 Idea at a time. An Idea gained while it holds one is lost.
 - **TB1.4** The resource limit rises by 3 with each adoption of the tradition More resources
-  (TD1.2) and with each tech that says "Increase resource limit by 3".
+  (TD1.2) and with each discovery that says "Increase resource limit by 3".
 
 ## 2. Food
 
@@ -18,15 +18,15 @@
   would go above the limit is lost the moment it is gained.
 - **TB2.2** Every unit eats 2 Food at the end of every turn (T5.6).
 - **TB2.3** The Food limit rises by 3 with each adoption of the tradition Better storage and with
-  each tech that says "Increase Food limit by 3".
+  each discovery that says "Increase Food limit by 3".
 
 ## 3. Health
 
 - **TB3.1** Health starts at 8 and cannot go above the Health limit, which starts at 8. The
   Health limit rises by 2 with the tradition Healthier life (TD1.2).
 - **TB3.2** A tribe loses Health when it is short of Food or upkeep at the end of its turn, when it
-  is attacked, and to some techs and events. Health that is lost can reach 0. A tribe also pays
-  Health, as part of some costs and for missing Food (A1.6); paying leaves it at least 1 Health
+  is attacked, and to some discoveries and events. Health that is lost can reach 0. A tribe also
+  pays Health, as part of some costs and for missing Food (A1.6); paying leaves it at least 1 Health
   (A1.7).
 - **TB3.3** When Health reaches 0, the tribe loses a unit of its choice and its Health becomes 6.
   If it would be its last unit, it keeps it and its Health becomes 6.
@@ -38,9 +38,9 @@
 
 - **TB4.1** Action, Influence and Strength are counts, not stock.
 - **TB4.2** The Action count is how much Action the tribe can spend in a turn: 1 for every unit,
-  plus what techs and the Action hex add. It is refilled every morning.
+  plus what discoveries and the Action hex add. It is refilled every morning.
 - **TB4.3** The Influence count is how much Influence the tribe can spend in a turn. It is
-  refilled every morning. It is 1, plus 1 for each of these that is true, plus what techs and
+  refilled every morning. It is 1, plus 1 for each of these that is true, plus what discoveries and
   the Influence hex add:
   - the tribe has at least one [Warrior];
   - it has a [Leader];
@@ -51,7 +51,7 @@
   - it has domesticated both animals and grains;
   - its Strength is higher than every other tribe's.
 - **TB4.4** Strength is how strong the tribe is in combat (C1). It starts at 0 and rises with
-  techs, the Strength hex and experience.
+  discoveries, the Strength hex and experience.
 - **TB4.5** When a count changes during a player's turn, the new count is used from their next
   morning. This holds for Strength too: Strength gained during a turn counts in combat from the
   next morning, also when the tribe is attacked before then.
@@ -100,7 +100,7 @@
   | every domestication | −3 |
   | every spirit guidance | −1 |
   | the experience box 10, each time used | −1 |
-  | every tech that says "Lower upkeep level by 1" | −1 |
+  | every discovery that says "Lower upkeep level by 1" | −1 |
 
 - **TB7.2** The upkeep level is kept from −5 to 16. A level below 2 costs nothing (TB7.4), so
   a level below 0 only means that more increases are needed before the costs begin.
@@ -121,14 +121,13 @@
 
 ## 8. The boards
 
-- **TB8.1** Each player's board shows the whole state of their tribe: Food and Food limit,
-  Health and Health limit, the resource pool and its limit, the Action and Influence counts and
-  how much of each is left, Strength, the upkeep level and its cost, experience and the marked
-  boxes, craft, the units and which are tapped, the settlements and where they are, the
-  exhaustion counters in supply and on the map, the discovery cards held with their discovered
-  techs and the complete cards, what each forage type gives when foraged, the age and the
-  unlocks, the home terrain, the traditions and spirit guidance, the domestications, and the
-  victory points.
+- **TB8.1** Each player's board shows the whole state of their tribe: Food and Food limit, Health
+  and Health limit, the resource pool and its limit, the Action and Influence counts and how much of
+  each is left, Strength, the upkeep level and its cost, experience and the marked boxes, craft, the
+  units and which are tapped, the settlements and where they are, the exhaustion counters in supply
+  and on the map, the discovery cards held with their learned discoveries and the complete cards,
+  what each forage type gives when foraged, the age and the unlocks, the home terrain, the
+  traditions and spirit guidance, the domestications, and the victory points.
 - **TB8.2** The shared board shows every player's Influence count, Strength and victory points
   side by side, with the round, summer or winter, whose turn it is, the card row and the 3 event
   cards.

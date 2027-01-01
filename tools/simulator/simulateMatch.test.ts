@@ -16,6 +16,7 @@ const OPTIONS = {
   maxRounds: Number.POSITIVE_INFINITY,
   acceptedActions: Number.POSITIVE_INFINITY,
   hostileShare: 0.3,
+  reorderShare: 0,
   leavingShare: 0,
   leavingWhileClosedShare: 0,
   closeVoteShare: 0,
@@ -39,6 +40,12 @@ describe("simulateMatch", () => {
     const match = simulateMatch(OPTIONS);
     expect(match.failures).toEqual([]);
     expect([match.steps, match.accepted > 0, match.rejected > 0]).toEqual([60, true, true]);
+  });
+
+  it("lets players change the order of their tribe, also wrongly, with every invariant holding", () => {
+    const match = simulateMatch({ ...OPTIONS, hostileShare: 0, reorderShare: 0.5 });
+    expect(match.failures).toEqual([]);
+    expect([match.tally.ordersChanged > 0, match.rejected > 0]).toEqual([true, true]);
   });
 
   it("lets players leave until one of them wins, with every invariant holding", () => {
@@ -89,7 +96,7 @@ describe("simulateMatch", () => {
   });
 
   it("lets turns and choices run out of time with every invariant holding", () => {
-    const match = simulateMatch({ ...OPTIONS, seed: 54 });
+    const match = simulateMatch({ ...OPTIONS, seed: 6 });
     const { turnTimeOuts, choiceTimeOuts, alarmRuns } = match.timeTally;
     expect(match.failures).toEqual([]);
     expect([turnTimeOuts > 0, choiceTimeOuts > 0, alarmRuns]).toEqual([
@@ -100,7 +107,7 @@ describe("simulateMatch", () => {
   });
 
   it("saves and loads a match while an attack waits for its escape", () => {
-    const match = simulateMatch({ ...OPTIONS, seed: 13, maxSteps: 200, hostileShare: 0.2 });
+    const match = simulateMatch({ ...OPTIONS, seed: 50, maxSteps: 200, hostileShare: 0.2 });
     expect([match.failures, match.tally.escapes > 0]).toEqual([[], true]);
   });
 
@@ -217,6 +224,7 @@ describe("the simulator's count of attacks, escapes and trades", () => {
           settlementsBuilt: 1,
           traditionsAdopted: 1,
           healthPaidForFood: 1,
+          ordersChanged: 1,
           playersLeft: 1,
           closeVotesRunOut: 1,
           matchesClosed: 1,
@@ -231,7 +239,7 @@ describe("the simulator's count of attacks, escapes and trades", () => {
     ]);
   });
 
-  it("names a settlement, a tradition, a leaving and a closing that no simulated match had", () => {
+  it("names a settlement, a tradition, a changed order, a leaving and a closing that no simulated match had", () => {
     const played = { options: OPTIONS, match: simulateMatch({ ...OPTIONS, maxSteps: 0 }) };
     const fought = {
       ...played,
@@ -241,6 +249,7 @@ describe("the simulator's count of attacks, escapes and trades", () => {
       "the simulated matches built no settlement",
       "the simulated matches adopted no tradition",
       "the simulated matches paid no Health for missing Food",
+      "no player of the simulated matches changed the order of their tribe",
       "no player left a simulated match",
       "no close vote of the simulated matches ran out of time",
       "no simulated match was closed",

@@ -7,6 +7,7 @@ import type { AbilityView } from "../shared/AbilityView";
 import type { PlayerView } from "../shared/PlayerView";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import type { ReasonCode } from "../shared/ReasonCode";
+import type { RefusalReason } from "../shared/RefusalReason";
 import type { TribeView } from "../shared/TribeView";
 import { sampleTribe } from "../shared/testing/sampleTribe";
 import { deliverView } from "./testing/deliverView";
@@ -16,6 +17,9 @@ import { openGameScreen } from "./testing/openGameScreen";
 import { pressButton } from "./testing/pressButton";
 import { choicesIn } from "./testing/choicesIn";
 import { pressChoice } from "./testing/pressChoice";
+import { whyNotOf } from "./testing/whyNotOf";
+import { withActionsRefused } from "./testing/withActionsRefused";
+import { withPossibleActions } from "./testing/withPossibleActions";
 
 const FIRST_ACTION = v.parse(ACTION_ID_SCHEMA, "action-1");
 
@@ -62,16 +66,17 @@ function openWithView(view: PlayerView): FakeGameRooms {
 }
 
 function viewWithTribes(own: Partial<TribeView>, other: Partial<TribeView> = {}): PlayerView {
-  return {
+  return withPossibleActions({
     ...sampleView(1),
     tribes: [sampleTribe(1, ["0,0"], own), sampleTribe(2, ["1,0"], other)],
-  };
+  });
 }
 
 function buttonNames(listName: string): ReadonlyArray<string> {
   return within(screen.getByRole("list", { name: listName }))
     .queryAllByRole("button")
     .filter((button) => button.closest('[role="group"]') === null)
+    .filter((button) => button.getAttribute("aria-disabled") !== "true")
     .map((button) => button.textContent);
 }
 
@@ -89,12 +94,21 @@ function rejectedText(rooms: FakeGameRooms, reason: ReasonCode): string {
   return text;
 }
 
+function withAbilityRefused(view: PlayerView, tech: string, reason: RefusalReason): PlayerView {
+  const { actionChecks } = view.own;
+  const abilities = actionChecks.abilities.map((ability) =>
+    ability.tech === tech ? { ...ability, check: { kind: "refused", reason } as const } : ability,
+  );
+  return { ...view, own: { ...view.own, actionChecks: { ...actionChecks, abilities } } };
+}
+
 describe("GameScreen abilities, payments and later choices", () => {
   it("offers each ability with uses left, purchase and later choice, and sends its intent", () => {
     const rooms = openWithView({
-      ...viewWithTribes({ abilities: ABILITIES }),
+      ...withAbilityRefused(viewWithTribes({ abilities: ABILITIES }), "Learning", "limit_reached"),
       gatheringOptions: ["Berry Eating"],
     });
+    expect(whyNotOf("Use Learning")).toBe("Your tribe has used this up for this turn.");
     expect(buttonNames("Abilities")).toEqual([
       "Use Horse Messenger",
       "Use Wide Diet",
@@ -132,7 +146,7 @@ describe("GameScreen abilities, payments and later choices", () => {
       expect.objectContaining({ type: "choose_later", tech: "Gathering", choice: "Berry Eating" }),
     ]);
     expect(screen.getByRole("status").textContent).toBe(
-      "Using the ability.".repeat(3) + "Paying for the tech." + "Making the choice.",
+      "Using the ability.".repeat(3) + "Paying for the discovery." + "Making the choice.",
     );
   });
 
@@ -141,10 +155,10 @@ describe("GameScreen abilities, payments and later choices", () => {
     fireEvent.click(screen.getByRole("button", { name: "Use Trading" }));
     const usedUp = rejectedText(rooms, "limit_reached");
     for (const cause of [
-      "an ability is used only as often each turn as its tech says",
+      "an ability is used only as often each turn as its discovery says",
       "a purchase is paid for once",
       "Gathering's later choice is made once",
-      "each draw tech draws one card a turn, and not once the tribe has traded this turn",
+      "each draw discovery draws one card a turn, and not once the tribe has traded this turn",
       "not once it has drawn a card this turn",
     ]) {
       expect(usedUp).toContain(cause);
@@ -153,27 +167,58 @@ describe("GameScreen abilities, payments and later choices", () => {
     for (const cause of [
       "whose ability, purchase or Gathering is in effect",
       "with one of its printed gains when it offers a choice",
-      "a tap ability taps a unit of the kind its tech names",
-      "Gathering copies one of the techs it offers",
-      "for resources your tribe's techs give in trade, each once",
+      "a tap ability taps a unit of the kind its discovery names",
+      "Gathering copies one of the discoveries it offers",
+      "for resources your tribe's discoveries give in trade, each once",
     ]) {
       expect(notOpen).toContain(cause);
     }
   });
 
-  it("offers no tap without an untapped unit of its kind, no later choice without options", () => {
+  it("greys out each ability with a reason of its own", () => {
+    const refusals = [
+      [
+        "Use Wide Diet",
+        "Wide Diet",
+        "unit_tapped",
+        "All of your units that can do this are tapped.",
+      ],
+      [
+        "Use Trading",
+        "Trading",
+        "holding_places_full",
+        "All of your tribe's holding places are full.",
+      ],
+      [
+        "Pay for Culture Identity",
+        "Culture Identity",
+        "limit_reached",
+        "Your tribe has already paid for this.",
+      ],
+      [
+        "Choose for Gathering",
+        "Gathering",
+        "no_target",
+        "No other player has a food type bonus to copy.",
+      ],
+    ] as const;
+    const view = viewWithTribes({ abilities: ABILITIES });
     openWithView(
-      viewWithTribes({
-        abilities: ABILITIES.filter(({ kind }) => kind === "tap" || kind === "later_choice"),
-        units: [{ kind: "Human", at: "0,0", movesUsed: 0, isTapped: true, isNew: false }],
-      }),
+      refusals.reduce((shown, [, tech, reason]) => withAbilityRefused(shown, tech, reason), view),
     );
-    expect(screen.queryByRole("list", { name: "Abilities" })).toBeNull();
+    for (const [button, , , text] of refusals) {
+      expect(whyNotOf(button)).toBe(text);
+    }
   });
 
-  it("offers no ability in another player's turn", () => {
-    openWithView({ ...viewWithTribes({ abilities: ABILITIES }), turn: 2 });
-    expect(screen.queryByRole("list", { name: "Abilities" })).toBeNull();
+  it("keeps the abilities, greyed out, in another player's turn", () => {
+    const view = { ...viewWithTribes({ abilities: ABILITIES }), turn: 2 } as const;
+    openWithView(withActionsRefused(view, "not_your_turn"));
+    expect(buttonNames("Abilities")).toEqual([]);
+    expect(whyNotOf("Use Wide Diet")).toBe("It is not your turn.");
+    expect(
+      screen.queryByRole("group", { name: "Give up when an ability fills the pool" }),
+    ).toBeNull();
   });
 
   it("takes and steals a card giving up the resource chosen when the bonus fills the pool", () => {
@@ -181,10 +226,12 @@ describe("GameScreen abilities, payments and later choices", () => {
       {},
       { cards: [{ card: 7, discovered: [], mastered: [], chosen: {} }] },
     );
-    const rooms = openWithView({
-      ...view,
-      own: { ...view.own, stealPrices: [{ card: 7, influence: 3 }] },
-    });
+    const rooms = openWithView(
+      withPossibleActions({
+        ...view,
+        own: { ...view.own, stealPrices: [{ card: 7, influence: 3 }] },
+      }),
+    );
     openDiscoveries();
     pressChoice("Give up when a card's bonus fills the pool", "Opportunity");
     fireEvent.click(screen.getByRole("button", { name: "Take · -1 Influence, card 4" }));
@@ -204,15 +251,14 @@ describe("GameScreen abilities, payments and later choices", () => {
     });
     openDiscoveries();
     const discover = screen.getByRole("list", { name: "Cards held" });
-    fireEvent.click(within(discover).getByRole("checkbox", { name: "Gathering" }));
-    fireEvent.click(within(discover).getByRole("checkbox", { name: "Container" }));
+    fireEvent.click(within(discover).getByRole("radio", { name: "Gathering" }));
     expect(choicesIn("Choice for Gathering")).toEqual(["Berry Eating", "Root Eating"]);
     pressChoice("Choice for Gathering", "Root Eating");
-    fireEvent.click(within(discover).getByRole("button", { name: "Discover 2 techs, card 16" }));
+    fireEvent.click(within(discover).getByRole("button", { name: "Discover, card 16" }));
     expect(rooms.room.sentMessages()).toEqual([
       expect.objectContaining({
         type: "discover",
-        techs: ["Gathering", "Container"],
+        techs: ["Gathering"],
         choices: { Gathering: "Root Eating" },
       }),
     ]);
@@ -223,37 +269,9 @@ describe("GameScreen abilities, payments and later choices", () => {
       viewWithTribes({ cards: [{ card: 16, discovered: [], mastered: [], chosen: {} }] }),
     );
     openDiscoveries();
-    fireEvent.click(screen.getByRole("checkbox", { name: "Gathering" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Gathering" }));
     expect(screen.queryByRole("group", { name: "Choice for Gathering" })).toBeNull();
-    fireEvent.click(screen.getByRole("checkbox", { name: "Container" }));
-    fireEvent.click(screen.getByRole("button", { name: "Discover 2 techs, card 16" }));
+    fireEvent.click(screen.getByRole("button", { name: "Discover, card 16" }));
     expect(rooms.room.sentMessages()[0]).not.toHaveProperty("choices");
-  });
-
-  it("trades taking the tech rewards ticked and giving up the resource chosen", () => {
-    const rooms = openWithView(viewWithTribes({ tradeResources: ["Skill", "Culture"] }));
-    fireEvent.click(
-      within(screen.getByRole("list", { name: "Your units" })).getByRole("button", {
-        name: "Human in Forest",
-      }),
-    );
-    const rewards = screen.getByRole("group", { name: "Trade rewards to take" });
-    expect(
-      within(rewards)
-        .getAllByRole("checkbox")
-        .map((box) => box.parentElement?.textContent),
-    ).toEqual(["Take Skill", "Take Culture"]);
-    fireEvent.click(within(rewards).getByRole("checkbox", { name: "Take Culture" }));
-    pressChoice("Give up when foraging fills the pool", "Opportunity");
-    fireEvent.click(screen.getByRole("button", { name: "Trade with Bob for Food" }));
-    expect(rooms.room.sentMessages()).toEqual([
-      expect.objectContaining({
-        type: "trade",
-        with: 2,
-        gain: "Food",
-        resources: ["Culture"],
-        makeRoom: "Opportunity",
-      }),
-    ]);
   });
 });

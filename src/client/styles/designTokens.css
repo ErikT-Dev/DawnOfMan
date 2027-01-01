@@ -44,6 +44,8 @@
   --colour-button-words-chosen: #ffd684;
   --colour-button-words-off: #ab9a80;
   --colour-button-off-shade: rgba(28, 24, 21, 0.72);
+  --colour-button-tapped: #36424c;
+  --colour-button-tapped-shade: rgba(10, 16, 24, 0.12);
   --colour-button-focus: #fff3c4;
   --colour-away: #e8907d;
   --colour-selection: #fff3c4;
@@ -59,6 +61,7 @@
   --colour-tile-closed: #4a4038;
   --colour-chosen-line: #6a4d1b;
   --colour-gain: #b9e08a;
+  --colour-loss: #e8ab9c;
   --colour-step-now: #4a3716;
   --colour-paper: #f3e8cf;
   --colour-paper-rule: #c9b48c;
@@ -81,6 +84,13 @@
   --colour-meter-track: #3a2f23;
   --colour-meter-food: #d9a441;
   --colour-meter-health: #e2702f;
+  --colour-meter-lost: #b0604f;
+  --colour-meter-lost-dark: #98503f;
+  --colour-meter-gap: #2a1b10;
+  --colour-trail: #5b4d3b;
+  --colour-trail-dot: #2c2620;
+  --colour-trail-dot-edge: #7f6d54;
+  --colour-trail-dot-reached-edge: #4a3413;
   --colour-player-blue: #4f86c6;
   --colour-player-red: #d0533f;
   --colour-player-purple: #9a6bc9;
@@ -96,9 +106,13 @@
   --colour-land-tundra: #b9c3c6;
   --colour-land-wetlands: #5c8c7c;
   --colour-hex-face-down: #6b5a44;
+  --colour-event-column-edge: rgba(255, 255, 255, 0.08);
   --colour-event-inhospitable: #8f6fd0;
+  --colour-event-inhospitable-text: #c9b3ff;
   --colour-event-easy-going: #e2eaee;
+  --colour-event-easy-going-text: #e2eaee;
   --colour-event-plenty: #8fc24a;
+  --colour-event-plenty-text: #b9e08a;
   --colour-resource-food: #f0b54a;
   --colour-resource-food-dark: #a56a0c;
   --colour-resource-health: #ff8540;
@@ -151,6 +165,7 @@
   --font-size-title: 20px;
   --font-size-message: 20px;
   --font-size-amount: 22px;
+  --font-size-title-event: 25px;
   --font-size-title-large: 26px;
   --font-size-heading: 48px;
   --font-size-site-title: 60px;
@@ -307,6 +322,8 @@
   --shadow-around-picture: drop-shadow(0 0 1px var(--colour-icon-edge))
     drop-shadow(0 0 1px var(--colour-icon-edge)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
   --shadow-button: 0 2px 5px rgba(0, 0, 0, 0.45);
+  --shadow-mark: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.67));
+  --shadow-lifted: drop-shadow(0 7px 7px rgba(0, 0, 0, 0.8));
   --shadow-board: 0 4px 12px rgba(0, 0, 0, 0.55);
   --layout-edge: 16px;
   --layout-top-bar-height: 64px;

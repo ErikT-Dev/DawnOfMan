@@ -33,10 +33,18 @@ export function islandWithMissingFood(food: number): GameState {
             health: HEALTH_HELD,
             traditions: { ...tribe.traditions, "Healthier life": 1 },
             cards: [CARD_WITH_A_FOOD_PRICE],
-            units: [
-              { kind: "Human", at: birthHex.at, movesUsed: 0, isTapped: false, isNew: false },
-              ...tribe.units.slice(1),
-            ],
+            units: tribe.units.map((unit, index) =>
+              index === 0
+                ? {
+                    ...unit,
+                    kind: "Human",
+                    at: birthHex.at,
+                    movesUsed: 0,
+                    isTapped: false,
+                    isNew: false,
+                  }
+                : unit,
+            ),
           }
         : tribe,
     ),

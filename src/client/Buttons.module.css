@@ -64,9 +64,9 @@
     box-shadow: none;
   }
 
-  .plain:disabled,
-  .hide:disabled,
-  .main:disabled {
+  .plain:is(:disabled, [aria-disabled="true"]),
+  .hide:is(:disabled, [aria-disabled="true"]),
+  .main:is(:disabled, [aria-disabled="true"]) {
     --button-edge: url("/button-panels/hide-edge.webp");
     --button-shade: var(--colour-button-off-shade);
 

@@ -3,7 +3,7 @@
 ## 1. Every action a player can take
 
 - **A1.1** The table below is the complete list of what a player can do on their turn. The only
-  additions are the abilities ("Ability:") and purchases ("Pay:") their own techs give them
+  additions are the abilities ("Ability:") and purchases ("Pay:") their own discoveries give them
   (D7.2, D7.4).
 - **A1.2** A player may take the actions in any order, and each as often as they can pay for it,
   within the limits its own rule sets.
@@ -21,8 +21,8 @@
   | Hunt | -1 Action; taps the unit | a unit on a food hex; a [Human] only before age 2 | C5 |
   | Attack | -2 Action -1 Opportunity -1 Skill -1 Morale | a [Warrior] or [Leader] with higher Strength | C2 |
   | Take a discovery card | -1 Influence | a free holding place | D2 |
-  | Steal a discovery card | -3 Influence, plus 1 per Influence the owner left unspent | a card with no techs discovered, and a free holding place | D4 |
-  | Discover | -1 Idea -1 Action: 2 techs | a card the player holds | D5 |
+  | Steal a discovery card | -3 Influence, plus 1 per Influence the owner left unspent | a card with no discovery learned, and a free holding place | D4 |
+  | Discover | -1 Idea -1 Action: 1 discovery | a card the player holds | D5 |
   | Master | -1 Action -1 Production; gives 2 craft | something that needs mastering | A2 |
   | Turn Influence into craft | -1 Influence for 1 craft | | TB6.2 |
   | Exhaust a hex | -1 Action -1 Opportunity, plus 1 Opportunity per exhaustion counter the tribe has on the map | hex exhaustion unlocked | W4 |
@@ -46,9 +46,9 @@
 
 ## 2. Master
 
-- **A2.1** Some things need mastering before they take effect: techs whose effect starts with
+- **A2.1** Some things need mastering before they take effect: discoveries whose effect starts with
   "Master:", completing some discovery cards (D6.1), and unlocking an age's parts (AG1.2).
 - **A2.2** Mastering costs -1 Action -1 Production and gives 2 craft (TB6.2).
-- **A2.3** Each thing is mastered once and paid for separately. A tech that says it can be
+- **A2.3** Each thing is mastered once and paid for separately. A discovery that says it can be
   mastered twice, or that has a second "Master again:" effect, is mastered a second time the same
   way; each mastering gives its effect.

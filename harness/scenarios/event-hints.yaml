@@ -1,0 +1,337 @@
+- name: The first move of a Human onto an Easy going hex is shown as free
+  covers: [UI2.2, E1.5]
+  given:
+    hexes: &map
+      - { at: "0,0", hex: 2 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "1,0", hex: 12 }
+      - { at: "2,0", hex: 26 }
+      - { at: "0,1", hex: 5 }
+      - { at: "0,-1", hex: 38 }
+      - { at: "-1,1", hex: 3 }
+      - { at: "6,0", hex: 63 }
+    events: [Empty, Meadows, Empty]
+    tribes:
+      "1": &pair
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+      "2": &other
+        units:
+          - { kind: Human, at: "6,0" }
+        food: 6
+  then:
+    view:
+      "1":
+        free_moves:
+          - { from: "0,0", to: "1,0" }
+
+- name: From an Easy going hex every move of a Human is shown as free
+  covers: [UI2.2, E1.5]
+  given:
+    hexes: *map
+    events: [Empty, Forest, Empty]
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+      "2": *other
+  then:
+    view:
+      "1":
+        free_moves:
+          - { from: "0,0", to: "1,0" }
+          - { from: "0,0", to: "0,-1" }
+          - { from: "0,0", to: "-1,0" }
+          - { from: "0,0", to: "-1,1" }
+          - { from: "0,0", to: "0,1" }
+
+- name: A move between two Easy going hexes is shown as free
+  covers: [UI2.2, E1.5]
+  given:
+    hexes: *map
+    events: [Empty, Meadows, Empty]
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "2,0" }
+      "2": *other
+  then:
+    view:
+      "1":
+        free_moves:
+          - { from: "2,0", to: "1,0" }
+
+- name: Once the free move is used no move is shown as free
+  covers: [UI2.2, E1.5]
+  given:
+    hexes: *map
+    events: [Empty, Meadows, Empty]
+    tribes:
+      "1": *pair
+      "2": *other
+  when:
+    - { action: move, from: "0,0", to: "1,0" }
+  then:
+    view:
+      "1":
+        free_moves: []
+
+- name: Without Action the free move is still shown
+  covers: [UI2.2, E1.5]
+  given:
+    hexes: *map
+    events: [Empty, Meadows, Empty]
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        action: 0
+      "2": *other
+  then:
+    view:
+      "1":
+        free_moves:
+          - { from: "0,0", to: "1,0" }
+
+- name: Easy going frees no move of a Warrior
+  covers: [UI2.2, E1.5]
+  given:
+    hexes: *map
+    events: [Empty, Meadows, Empty]
+    tribes:
+      "1":
+        units:
+          - { kind: Warrior, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+      "2": *other
+  then:
+    view:
+      "1":
+        free_moves: []
+
+- name: A move that a discovery makes free is not shown as an event's
+  covers: [UI2.2, D7.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        cards:
+          - { card: 94, discovered: [Horse] }
+      "2": *other
+  then:
+    view:
+      "1":
+        free_moves: []
+
+- name: In another player's turn no move is shown as free
+  covers: [UI2.2, E1.5]
+  given:
+    turn: 2
+    hexes: *map
+    events: [Empty, Meadows, Empty]
+    tribes:
+      "1": *pair
+      "2": *other
+  then:
+    view:
+      "1":
+        free_moves: []
+
+- name: Plenty adds 1 to foraging and to hunting on a food hex
+  covers: [UI2.2, E1.6]
+  given:
+    hexes: *map
+    events: [Empty, Empty, Forest]
+    tribes:
+      "1": *pair
+      "2": *other
+  then:
+    view:
+      "1":
+        plenty_adds:
+          - { at: "0,0", forage: 1, hunt: 1 }
+
+- name: Plenty adds to hunting only for a Warrior
+  covers: [UI2.2, E1.6]
+  given:
+    hexes: *map
+    events: [Empty, Empty, Forest]
+    tribes:
+      "1":
+        units:
+          - { kind: Warrior, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+      "2": *other
+  then:
+    view:
+      "1":
+        plenty_adds:
+          - { at: "0,0", forage: 0, hunt: 1 }
+
+- name: Plenty adds to foraging only on a hex that is not a food hex
+  covers: [UI2.2, E1.6]
+  given:
+    hexes: *map
+    events: [Empty, Empty, Legumes]
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,-1" }
+          - { kind: Human, at: "0,0" }
+      "2": *other
+  then:
+    view:
+      "1":
+        plenty_adds:
+          - { at: "0,-1", forage: 1, hunt: 0 }
+
+- name: What Plenty adds is shown also when Food is at its limit
+  covers: [UI2.2, E1.6]
+  given:
+    hexes: *map
+    events: [Empty, Empty, Forest]
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        food: 6
+      "2": *other
+  then:
+    view:
+      "1":
+        plenty_adds:
+          - { at: "0,0", forage: 1, hunt: 1 }
+
+- name: Plenty adds nothing on a hex where another event happens
+  covers: [UI2.2, E1.7]
+  given:
+    hexes: *map
+    events: [Empty, Forest, Mushrooms]
+    tribes:
+      "1": *pair
+      "2": *other
+  then:
+    view:
+      "1":
+        plenty_adds: []
+
+- name: Only the player's own units on an Inhospitable hex are marked
+  covers: [UI2.2, E1.4]
+  given:
+    hexes: *map
+    events: [Meadows, Empty, Empty]
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "0,0" }
+      "2":
+        units:
+          - { kind: Human, at: "2,0" }
+  then:
+    view:
+      "1":
+        on_inhospitable: ["1,0"]
+      "2":
+        on_inhospitable: ["2,0"]
+
+- name: After the match no event is marked for a unit
+  covers: [UI2.2, T6.1]
+  given:
+    round: 30
+    turn: 2
+    deck_in_play: 6
+    card_row: [117, 121, 124]
+    decks: { "6": [113] }
+    hexes: *map
+    events: [Meadows, Empty, Forest]
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "0,0" }
+      "2": *other
+  when:
+    - { action: take_card, by: 2, card: 117 }
+    - { action: end_turn, by: 2 }
+  then:
+    game_over: true
+    view:
+      "1":
+        free_moves: []
+        plenty_adds: []
+        on_inhospitable: []
+
+- name: Foraging asks first only where the resources gained do not all fit
+  covers: [UI2.2, TB1.2]
+  given:
+    hexes: *map
+    events: [Empty, Empty, Empty]
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,1" }
+          - { kind: Human, at: "0,0" }
+        resources: { Opportunity: 3, Morale: 3 }
+      "2": *other
+  then:
+    view:
+      "1":
+        forage_overflows: ["0,1"]
+
+- name: Foraging asks nothing about resources while there is room for them
+  covers: [UI2.2, TB1.2]
+  given:
+    hexes: *map
+    events: [Empty, Empty, Empty]
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,1" }
+          - { kind: Human, at: "0,0" }
+        resources: { Opportunity: 3, Morale: 2 }
+      "2": *other
+  then:
+    view:
+      "1":
+        forage_overflows: []
+
+- name: A unit can scout every undiscovered hex next to it
+  covers: [UI2.2, U6.2]
+  given:
+    hexes: &foggy
+      - { at: "0,0", hex: 2 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "1,0", hex: 12, face_down: true }
+      - { at: "1,-1", hex: 79, face_down: true }
+      - { at: "2,0", hex: 26, face_down: true }
+      - { at: "6,0", hex: 63 }
+    tribes:
+      "1": *pair
+      "2": *other
+  then:
+    view:
+      "1":
+        can_scout: { "0,0": ["1,0", "1,-1"], "-1,0": [] }
+
+- name: Without Influence a unit can scout no hex
+  covers: [UI2.2, A1.5]
+  given:
+    hexes: *foggy
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        influence: 0
+      "2": *other
+  then:
+    view:
+      "1":
+        can_scout: { "0,0": [], "-1,0": [] }

@@ -1,6 +1,7 @@
-import { isDeepStrictEqual } from "node:util";
+import { actionChecksOf } from "../../src/rules/actionChecksOf.ts";
 import { clockViewOf } from "../../src/rules/clockViewOf.ts";
 import { comparePlaces } from "../../src/rules/comparePlaces.ts";
+import { eventHintsOf } from "../../src/rules/eventHintsOf.ts";
 import { eventSpotOf } from "../../src/rules/eventSpotOf.ts";
 import { foodPricesOf } from "../../src/rules/foodPricesOf.ts";
 import { gatheringOptionsOf } from "../../src/rules/gatheringOptionsOf.ts";
@@ -11,8 +12,9 @@ import { hexForagedBy } from "../../src/rules/hexForagedBy.ts";
 import { isPlentyChoiceHex } from "../../src/rules/isPlentyChoiceHex.ts";
 import { learningsOf } from "../../src/rules/learningsOf.ts";
 import { namedTechEffectsOf } from "../../src/rules/namedTechEffectsOf.ts";
+import { overflowingForagesOf } from "../../src/rules/overflowingForagesOf.ts";
 import { ownForageEffectOf } from "../../src/rules/ownForageEffectOf.ts";
-import { payableBoardActionsOf } from "../../src/rules/payableBoardActionsOf.ts";
+import { ownPiecesOf } from "../../src/rules/ownPiecesOf.ts";
 import { scoutedHexCountOf } from "../../src/rules/scoutedHexCountOf.ts";
 import { scoutingViewOf } from "../../src/rules/scoutingViewOf.ts";
 import { seasonOf } from "../../src/rules/seasonOf.ts";
@@ -29,6 +31,7 @@ import { NO_OWN_VIEW } from "../../src/shared/NO_OWN_VIEW.ts";
 import type { PlayerView } from "../../src/shared/PlayerView.ts";
 import type { Seat } from "../../src/shared/Seat.ts";
 import type { InvariantFinding } from "./InvariantFinding.ts";
+import { isSameData } from "./isSameData.ts";
 
 const ID = "views-show-open-information";
 
@@ -40,9 +43,9 @@ type SeatlessParts = {
 function seatlessPartsOf(room: RoomMatch): SeatlessParts {
   return {
     hexesInPlaceOrder: room.state.hexes
-      .filter(({ at }) => isHexInSight(room.state.hexes, at))
+      .filter(({ at, isFaceUp }) => isFaceUp || isHexInSight(room.state.hexes, at))
       .sort((first, second) => comparePlaces(first.at, second.at)),
-    tribes: room.state.tribes.map(tribeViewOf),
+    tribes: room.state.tribes.map((tribe) => tribeViewOf(tribe, room.state)),
   };
 }
 
@@ -52,23 +55,26 @@ function ownInformation(room: RoomMatch, parts: SeatlessParts, viewer: Tribe | u
   }
   const named = namedTechEffectsOf(viewer);
   const effects = named.map(({ effect }) => effect);
+  const forageEffects = effects.filter(({ kind }) => kind === "forage_bonus");
   const discoveredHexes = parts.hexesInPlaceOrder.filter(({ isFaceUp }) => isFaceUp);
+  const discovered = discoveredHexes.map(({ at }) => at);
+  const tileChoices = tileChoicesOf(room.state, viewer, discovered);
+  const actionChecks = actionChecksOf(room.state, viewer, discovered, tileChoices, named);
   return {
     hexes: discoveredHexes.map((mapHex) => ({
       at: mapHex.at,
-      effect: ownForageEffectOf(viewer, mapHex, room.state.hexes, effects),
-      hasFoodTypeTech: hasFoodTypeTech(effects, mapHex),
+      effect: ownForageEffectOf(viewer, mapHex, room.state.hexes, forageEffects),
+      hasFoodTypeTech: hasFoodTypeTech(forageEffects, mapHex),
     })),
+    pieces: ownPiecesOf(viewer),
     learnings: learningsOf(viewer, named),
     stealPrices: stealPricesFor(viewer.seat, room.state.tribes),
     foodPrices: foodPricesOf(room.state, viewer, named),
-    boardActions: payableBoardActionsOf(viewer),
     tileBonuses: tileBonusesOf(viewer, named, discoveredHexes, room.state.hexes),
-    tileChoices: tileChoicesOf(
-      room.state,
-      viewer,
-      discoveredHexes.map(({ at }) => at),
-    ),
+    tileChoices,
+    actionChecks,
+    overflowingForages: overflowingForagesOf(room.state, viewer, actionChecks),
+    eventHints: eventHintsOf(room.state, viewer, tileChoices),
     hexesPerScouting: scoutedHexCountOf(viewer),
     scouting: scoutingViewOf(room.state, viewer),
   };
@@ -133,7 +139,7 @@ export function findViewProblems(
     if (held === undefined) {
       return [{ id: ID, problem: `seat ${String(seat)} holds no view` }];
     }
-    return isDeepStrictEqual(held, openInformation(room, parts, seat, stateVersion))
+    return isSameData(held, openInformation(room, parts, seat, stateVersion))
       ? []
       : [{ id: ID, problem: `seat ${String(seat)}'s view differs from the match` }];
   });

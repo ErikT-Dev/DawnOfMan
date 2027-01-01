@@ -57,7 +57,7 @@ describe("building, upgrading and rebuilding settlements", () => {
       units: [{ at: "6,0" }],
       settlements: [{ level: "settlement", at: "-1,0" }],
     });
-    expect(tribeOf(build(state))?.settlements).toEqual([{ level: "settlement", at: "0,0" }]);
+    expect(tribeOf(build(state))?.settlements).toEqual([{ id: 3, level: "settlement", at: "0,0" }]);
   });
 
   it("refuses to upgrade a city", () => {

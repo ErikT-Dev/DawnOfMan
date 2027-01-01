@@ -1,8 +1,12 @@
+import type { GameState } from "../../src/rules/GameState.ts";
 import type { RoomMatch } from "../../src/server/RoomMatch.ts";
 import type { RoomMessageOutcome } from "../../src/server/RoomMessageOutcome.ts";
+import { findForecastProblems } from "./findForecastProblems.ts";
+import { findOfferedActionProblems } from "./findOfferedActionProblems.ts";
 import { findOutOfSightAnswers } from "./findOutOfSightAnswers.ts";
 import { findPaymentProblems } from "./findPaymentProblems.ts";
 import { findShownPriceProblems } from "./findShownPriceProblems.ts";
+import { findShownOrderProblems } from "./findShownOrderProblems.ts";
 import { findStateProblems } from "./findStateProblems.ts";
 import { findStepProblems } from "./findStepProblems.ts";
 import { findStepSaveProblems } from "./findStepSaveProblems.ts";
@@ -14,6 +18,12 @@ function checkStepSave(run: SimulationRun, room: RoomMatch): ReadonlyArray<Invar
   const { findings, replay } = findStepSaveProblems(run.storage.sql, room, run.replay);
   run.replay = replay;
   return findings;
+}
+
+function checkOffers(run: SimulationRun, state: GameState): ReadonlyArray<InvariantFinding> {
+  return [...run.heldViews.values()].flatMap((view) =>
+    findOfferedActionProblems(state, view, run.now),
+  );
 }
 
 export function findOutcomeProblems(
@@ -31,9 +41,12 @@ export function findOutcomeProblems(
     ...findOutOfSightAnswers(outcome.room.state, run.now, run.stepLog.length),
     ...findStepProblems(before, outcome.room, outcome.accepted !== null),
     ...findViewProblems(outcome.room, run.heldViews),
+    ...findShownOrderProblems(outcome.room.state, run.heldViews),
+    ...(outcome.room.state === before.state ? [] : checkOffers(run, outcome.room.state)),
     ...(outcome.accepted === null
       ? []
       : [
+          ...findForecastProblems(before.state, outcome.room.state, outcome.accepted.action),
           ...findPaymentProblems(before.state, outcome.room.state, outcome.accepted.action),
           ...findShownPriceProblems(before.state, outcome.room.state, outcome.accepted.action),
           ...checkStepSave(run, outcome.room),

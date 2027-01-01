@@ -36,7 +36,17 @@ export function TurnBar(props: Props): ReactElement {
       <ol className={styles["events"]} aria-label="Event spots">
         {EVENT_SPOT_NAMES.map((spot, index) => {
           const card = view.events[index];
-          return card === undefined ? null : <EventSpotCard key={spot} spot={spot} card={card} />;
+          return card === undefined ? null : (
+            <EventSpotCard
+              key={spot}
+              spot={spot}
+              card={card}
+              isOpen={openWindow === spot}
+              onOpen={() => {
+                onToggleWindow(spot);
+              }}
+            />
+          );
         })}
       </ol>
       <div className={styles["clock"]}>

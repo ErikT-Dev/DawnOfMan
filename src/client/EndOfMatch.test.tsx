@@ -7,6 +7,8 @@ import { LEFT_ROOM_CODE } from "../shared/LEFT_ROOM_CODE";
 import type { PlayerView } from "../shared/PlayerView";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import { sampleTribe } from "../shared/testing/sampleTribe";
+import "./EndedMatchRecord";
+import "./HistoryScreen";
 import { SiteScreens } from "./SiteScreens";
 import { SiteStore } from "./SiteStore";
 import { deliverView } from "./testing/deliverView";

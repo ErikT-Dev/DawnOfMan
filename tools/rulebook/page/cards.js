@@ -56,7 +56,7 @@ function drawTech() {
     ? list
         .map(
           (c) =>
-            `<article class="card">${c.techs.map((t) => `<div class="tech"><span class="artframe"><img class="art" src="tech-pictures/small/${t.p}.webp" alt="${esc(t.n)}" width="200" height="136" loading="lazy"></span><div><span class="cardname">${esc(t.n)}</span><span class="eff">${t.e}</span></div></div>`).join("")}${c.unlocks.length ? `<p class="unl">Unlocks: ${esc(c.unlocks.join(", "))}</p>` : ""}<div class="foot"><span class="age" aria-label="Age ${c.age}">${c.age}</span><span>${c.rel.length ? esc(c.rel.join(" · ")) : "No related techs"}</span></div></article>`,
+            `<article class="card">${c.techs.map((t) => `<div class="tech"><span class="artframe"><img class="art" src="tech-pictures/small/${t.p}.webp" alt="${esc(t.n)}" width="200" height="136" loading="lazy"></span><div><span class="cardname">${esc(t.n)}</span><span class="eff">${t.e}</span></div></div>`).join("")}${c.unlocks.length ? `<p class="unl">Unlocks: ${esc(c.unlocks.join(", "))}</p>` : ""}<div class="foot"><span class="age" aria-label="Age ${c.age}">${c.age}</span><span>${c.rel.length ? esc(c.rel.join(" · ")) : "No related discoveries"}</span></div></article>`,
         )
         .join("")
     : '<p class="empty">No card matches.</p>';

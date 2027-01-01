@@ -1,0 +1,577 @@
+- name: At first the units come first in the order and the settlements after them
+  covers: [UI2.7]
+  given:
+    hexes: &map
+      - { at: "0,0", hex: 2 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "1,0", hex: 12 }
+      - { at: "2,0", hex: 7 }
+      - { at: "3,0", hex: 23 }
+      - { at: "4,0", hex: 40 }
+      - { at: "0,1", hex: 4 }
+      - { at: "0,-1", hex: 9 }
+      - { at: "-1,1", hex: 20 }
+      - { at: "-2,0", hex: 72 }
+      - { at: "6,0", hex: 63 }
+      - { at: "7,0", hex: 61 }
+    tribes:
+      "1": &settlers
+        units: &pair
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        settlements:
+          - { level: settlement, at: "0,0" }
+          - { level: village, at: "2,0" }
+      "2": &other
+        units:
+          - { kind: Human, at: "6,0" }
+          - { kind: Human, at: "7,0" }
+        food: 6
+  then:
+    tribes:
+      "1":
+        order: ["Human at 0,0", "Human at -1,0", "settlement at 0,0", "village at 2,0"]
+
+- name: A player puts units and settlements in any order at no cost
+  covers: [UI2.7]
+  given:
+    hexes: *map
+    tribes:
+      "1": *settlers
+      "2": *other
+  when:
+    - action: change_order
+      order: ["village at 2,0", "Human at -1,0", "settlement at 0,0", "Human at 0,0"]
+  then:
+    turn: 1
+    tribes:
+      "1":
+        order: ["village at 2,0", "Human at -1,0", "settlement at 0,0", "Human at 0,0"]
+        action: 2
+        influence: 3
+        food: 3
+        health: 8
+        resources: { Production: 1 }
+
+- name: A player changes the order during another player's turn
+  covers: [UI2.7]
+  given:
+    hexes: *map
+    tribes:
+      "1": *settlers
+      "2": *other
+  when:
+    - { action: change_order, by: 2, order: ["Human at 7,0", "Human at 6,0"] }
+  then:
+    turn: 1
+    tribes:
+      "2":
+        order: ["Human at 7,0", "Human at 6,0"]
+
+- name: A player whose turn ran out of time can still change the order
+  covers: [UI2.7, TL3.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+        food: 6
+      "2": *other
+  when:
+    - { action: wait, seconds: 300 }
+    - { action: change_order, by: 1, order: ["Human at -1,0", "Human at 0,0"] }
+  then:
+    turn: 2
+    log: [time_out]
+    tribes:
+      "1":
+        order: ["Human at -1,0", "Human at 0,0"]
+
+- name: A player changes the order while a scouting is under way
+  covers: [UI2.7, U6.2]
+  given:
+    hexes: &foggy
+      - { at: "0,0", hex: 2 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "1,0", hex: 12, face_down: true }
+      - { at: "1,-1", hex: 23, face_down: true }
+      - { at: "6,0", hex: 63 }
+      - { at: "7,0", hex: 61 }
+    tribes:
+      "1":
+        units: *pair
+      "2": *other
+  when:
+    - { action: start_scouting, unit: "0,0", at: "1,0" }
+    - { action: change_order, order: ["Human at -1,0", "Human at 0,0"] }
+    - { action: uncover, at: "1,-1" }
+    - { action: finish_scouting, move_to: "1,0" }
+  then:
+    tribes:
+      "1":
+        order: ["Human at -1,0", "Human at 1,0"]
+
+- name: A player changes the order while a choice waits
+  covers: [UI2.7, TL2.1]
+  given:
+    round: 2
+    turn: 2
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+        resources: { Production: 6 }
+      "2": *other
+  when:
+    - { action: end_turn, by: 2 }
+    - { action: change_order, by: 1, order: ["Human at -1,0", "Human at 0,0"] }
+  then:
+    pending: { kind: make_room, by: 1 }
+    tribes:
+      "1":
+        order: ["Human at -1,0", "Human at 0,0"]
+
+- name: The order stays when the turn ends
+  covers: [UI2.7]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+        food: 6
+      "2": *other
+  when:
+    - { action: change_order, order: ["Human at -1,0", "Human at 0,0"] }
+    - { action: end_turn }
+    - { action: end_turn, by: 2 }
+  then:
+    round: 2
+    tribes:
+      "1":
+        order: ["Human at -1,0", "Human at 0,0"]
+
+- name: The order is kept in a saved game
+  covers: [UI2.7, SV1.6]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - code: ABCDEF
+        size: 2
+        players: [Ann, Bob]
+        state: running
+        match:
+          hexes: *map
+          tribes:
+            "1":
+              units: *pair
+            "2": *other
+  when:
+    - { action: change_order, as: Ann, order: ["Human at -1,0", "Human at 0,0"] }
+    - { action: call_close_vote, as: Ann }
+    - { action: answer_close_vote, as: Bob, answer: "yes" }
+  then:
+    rooms:
+      - code: ABCDEF
+        state: saved
+        match:
+          tribes:
+            "1":
+              order: ["Human at -1,0", "Human at 0,0"]
+
+- name: A new unit comes right after the last unit in the order
+  covers: [UI2.7, U5.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+        settlements:
+          - { level: settlement, at: "0,0" }
+          - { level: village, at: "2,0" }
+        resources: { Birth: 2 }
+      "2": *other
+  when:
+    - action: change_order
+      order: ["Human at 0,0", "village at 2,0", "Human at -1,0", "settlement at 0,0"]
+    - { action: create, parents: ["0,0", "-1,0"], at: "-1,1" }
+  then:
+    tribes:
+      "1":
+        order:
+          - "Human at 0,0"
+          - "village at 2,0"
+          - "Human at -1,0"
+          - "Human at -1,1"
+          - "settlement at 0,0"
+
+- name: A new settlement comes at the end of the order
+  covers: [UI2.7, ST1.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+        settlements:
+          - { level: village, at: "2,0" }
+        unlocked: [settlement]
+        influence: 2
+        traditions: { More resources: 1 }
+        resources: { Production: 1, Culture: 4 }
+      "2": *other
+  when:
+    - { action: change_order, order: ["village at 2,0", "Human at 0,0", "Human at -1,0"] }
+    - { action: build, at: "0,0", helper: "-1,0" }
+  then:
+    tribes:
+      "1":
+        order: ["village at 2,0", "Human at 0,0", "Human at -1,0", "settlement at 0,0"]
+
+- name: When a unit is lost those after it move up
+  covers: [UI2.7, TB3.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+          - { kind: Human, at: "1,0" }
+        food: 0
+        health: 1
+      "2": *other
+  when:
+    - { action: change_order, order: ["Human at 1,0", "Human at 0,0", "Human at -1,0"] }
+    - { action: end_turn }
+    - { action: lose_unit, by: 1, at: "0,0" }
+  then:
+    tribes:
+      "1":
+        order: ["Human at 1,0", "Human at -1,0"]
+
+- name: A unit keeps its place in the order when it moves
+  covers: [UI2.7, U4.1]
+  given:
+    hexes: *map
+    tribes:
+      "1": *settlers
+      "2": *other
+  when:
+    - { action: move, from: "0,0", to: "1,0" }
+  then:
+    tribes:
+      "1":
+        order: ["Human at 1,0", "Human at -1,0", "settlement at 0,0", "village at 2,0"]
+
+- name: A unit keeps its place in the order when it is trained
+  covers: [UI2.7, U7.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+          - { kind: Human, at: "1,0" }
+        unlocked: [Warrior]
+        resources: { Production: 1, Birth: 1, Morale: 3 }
+      "2": *other
+  when:
+    - { action: train, at: "0,0" }
+  then:
+    tribes:
+      "1":
+        order: ["Warrior at 0,0", "Human at -1,0", "Human at 1,0"]
+
+- name: A unit keeps its place in the order when it escapes
+  covers: [UI2.7, C3.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: &raiders
+          - { kind: Warrior, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        strength: 2
+        resources: { Opportunity: 1, Skill: 1, Morale: 1 }
+      "2":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "6,0" }
+  when:
+    - { action: attack, from: "0,0", to: "1,0" }
+  then:
+    tribes:
+      "1":
+        order: ["Warrior at 1,0", "Human at -1,0"]
+      "2":
+        order: ["Human at 3,0", "Human at 6,0"]
+
+- name: A settlement keeps its place in the order when it is upgraded
+  covers: [UI2.7, ST2.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+        settlements:
+          - { level: settlement, at: "0,0" }
+        unlocked: [settlement, village]
+        influence: 2
+        traditions: { More resources: 1 }
+        resources: { Production: 1, Culture: 4 }
+      "2": *other
+  when:
+    - { action: change_order, order: ["settlement at 0,0", "Human at 0,0", "Human at -1,0"] }
+    - { action: upgrade, at: "0,0", helper: "-1,0" }
+  then:
+    tribes:
+      "1":
+        order: ["village at 0,0", "Human at 0,0", "Human at -1,0"]
+
+- name: A conquered settlement comes at the end of its new tribe's order and leaves the old one
+  covers: [UI2.7, ST4.2]
+  given:
+    hexes: *map
+    tribes:
+      "1": &conquerors
+        units: *raiders
+        settlements:
+          - { level: village, at: "-2,0" }
+        unlocked: [Warrior, settlement, village]
+        strength: 3
+        action: 4
+        influence: 3
+        traditions: { More resources: 1 }
+        resources: { Opportunity: 1, Skill: 1, Morale: 1, Production: 1, Culture: 4 }
+      "2": &conquered
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "6,0" }
+        settlements:
+          - { level: settlement, at: "1,0" }
+  when:
+    - { action: change_order, order: ["village at -2,0", "Warrior at 0,0", "Human at -1,0"] }
+    - { action: attack, from: "0,0", to: "1,0", settlement: take }
+  then:
+    tribes:
+      "1":
+        order: ["village at -2,0", "Warrior at 1,0", "Human at -1,0", "settlement at 1,0"]
+      "2":
+        order: ["Human at 3,0", "Human at 6,0"]
+
+- name: A destroyed settlement leaves the order
+  covers: [UI2.7, ST4.2]
+  given:
+    hexes: *map
+    tribes:
+      "1": *conquerors
+      "2": *conquered
+  when:
+    - { action: attack, from: "0,0", to: "1,0", settlement: destroy }
+  then:
+    tribes:
+      "1":
+        order: ["Warrior at 1,0", "Human at -1,0", "village at -2,0"]
+      "2":
+        order: ["Human at 3,0", "Human at 6,0"]
+
+- name: Only the player sees their own order
+  covers: [V2.4, UI2.7]
+  given:
+    hexes: *map
+    tribes:
+      "1": *settlers
+      "2": *other
+  when:
+    - action: change_order
+      order: ["settlement at 0,0", "Human at -1,0", "Human at 0,0", "village at 2,0"]
+  then:
+    view:
+      "1":
+        tribes:
+          "1":
+            order: ["settlement at 0,0", "Human at -1,0", "Human at 0,0", "village at 2,0"]
+          "2":
+            order: hidden
+      "2":
+        tribes:
+          "1":
+            order: hidden
+          "2":
+            order: ["Human at 6,0", "Human at 7,0"]
+
+- name: Another player's unit cannot be put in the order
+  covers: [UI2.7]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+      "2": *other
+  when:
+    - { action: change_order, order: ["Human at 0,0", "Human at -1,0", "Human at 6,0"] }
+  then:
+    rejected: invalid_choice
+
+- name: An order that leaves a unit out is refused
+  covers: [UI2.7]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+      "2": *other
+  when:
+    - { action: change_order, order: ["Human at 0,0"] }
+  then:
+    rejected: invalid_choice
+
+- name: An order that names a unit twice is refused
+  covers: [UI2.7]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+      "2": *other
+  when:
+    - { action: change_order, order: ["Human at 0,0", "Human at 0,0"] }
+  then:
+    rejected: invalid_choice
+
+- name: The order cannot be changed once the match has ended
+  covers: [UI2.7, T6.1]
+  given:
+    round: 30
+    turn: 2
+    deck_in_play: 6
+    card_row: [117, 121, 124]
+    decks: { "6": [113] }
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+        food: 6
+      "2": *other
+  when:
+    - { action: take_card, by: 2, card: 117 }
+    - { action: end_turn, by: 2 }
+    - { action: change_order, by: 1, order: ["Human at -1,0", "Human at 0,0"] }
+  then:
+    rejected: game_over
+
+- name: Every untapped unit that has an action of its own left can still act
+  covers: [UI2.7]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0", tapped: true }
+          - { kind: Human, at: "1,0" }
+      "2": *other
+  then:
+    view:
+      "1":
+        can_act: ["0,0", "1,0"]
+
+- name: The units that can still act are listed in the player's order and settlements are not among them
+  covers: [UI2.7]
+  given:
+    hexes: *map
+    tribes:
+      "1": *settlers
+      "2": *other
+  when:
+    - action: change_order
+      order: ["settlement at 0,0", "Human at -1,0", "village at 2,0", "Human at 0,0"]
+  then:
+    view:
+      "1":
+        can_act: ["-1,0", "0,0"]
+
+- name: A unit that has moved can still act while it can forage its new hex
+  covers: [UI2.7, W1.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+        action: 1
+      "2": *other
+  when:
+    - { action: move, from: "0,0", to: "1,0" }
+  then:
+    view:
+      "1":
+        can_act: ["1,0", "-1,0"]
+
+- name: An untapped unit with no possible action cannot act
+  covers: [UI2.7]
+  given:
+    hexes:
+      - { at: "0,0", hex: 2, exhausted_by: 2 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "6,0", hex: 63 }
+      - { at: "7,0", hex: 61 }
+    tribes:
+      "1":
+        units: *pair
+        action: 0
+      "2": *other
+  then:
+    view:
+      "1":
+        can_act: ["-1,0"]
+
+- name: A unit created this turn cannot act
+  covers: [UI2.7, U5.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+        resources: { Birth: 2 }
+      "2": *other
+  when:
+    - { action: create, parents: ["0,0", "-1,0"], at: "-1,1" }
+  then:
+    view:
+      "1":
+        can_act: ["0,0", "-1,0"]
+
+- name: Learning a discovery does not count as an action of a unit
+  covers: [UI2.7]
+  given:
+    hexes:
+      - { at: "0,0", hex: 3 }
+      - { at: "6,0", hex: 63 }
+      - { at: "7,0", hex: 61 }
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+        resources: { Idea: 1 }
+        cards:
+          - { card: 1 }
+      "2": *other
+  then:
+    view:
+      "1":
+        can_act: []
+
+- name: No unit can act in another player's turn
+  covers: [UI2.7]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+      "2": *other
+  then:
+    view:
+      "2":
+        can_act: []

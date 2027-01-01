@@ -1,10 +1,13 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { viewFor } from "../src/rules/viewFor";
 import { checkScreen } from "./checkScreen";
+import { clearSelection } from "./clearSelection";
 import { closeGameWindow } from "./closeGameWindow";
 import { differingPixels } from "./differingPixels";
+import { expectNoTechNamed } from "./expectNoTechNamed";
 import { expectNoTileNumbers } from "./expectNoTileNumbers";
 import { islandWithTileActions } from "./islandWithTileActions";
+import { mapViewButtons } from "./mapViewButtons";
 import { ownBoard } from "./ownBoard";
 import { selectedTilePanel } from "./selectedTilePanel";
 import { showMadeUpView } from "./showMadeUpView";
@@ -14,9 +17,12 @@ import { steadyMapPicture } from "./steadyMapPicture";
 import { test } from "./test";
 import { tileNumbersIn } from "./tileNumbersIn";
 import { tilesToChoose } from "./tilesToChoose";
+import { ownUnits } from "./ownUnits";
+import { tribeList } from "./tribeList";
 
 const PIXELS_OF_A_LIT_TILE = 500;
 const STEPS_OUT_OF_VIEW = 40;
+const STEPS_TO_THE_CLOSEST_ZOOM = 7;
 
 const PAGE_WITH_TILE_NUMBERS = `
   <title>Tile 4</title>
@@ -42,7 +48,9 @@ async function expectNoTileNumbersFromEachPiece(page: Page, list: Locator): Prom
   await expect(piecesIn(list)).not.toHaveCount(0);
   const pieces = await piecesIn(list).all();
   for (const piece of pieces) {
-    await expect(piece).toHaveText(/^(?:Human|Warrior|Leader|Settlement|Village|City) in /u);
+    await expect(piece).toHaveAccessibleName(
+      /^(?:\d+, )?(?:Human|Warrior|Leader|Settlement|Village|City) in /u,
+    );
     await piece.hover();
     await piece.click();
     await expect(selectedTilePanel(page)).toBeVisible();
@@ -86,15 +94,11 @@ test("no part of the game screen names a tile by its number or coordinate", asyn
   await startMatchOfTwo(browser, page, baseURL);
   const state = islandWithTileActions();
   await showMadeUpView(page, viewFor(state, state.turn, 0));
-  const units = page.getByRole("list", { name: "Your units", exact: true });
-  const unit = piecesIn(units).first();
+  const unit = ownUnits(page).first();
+  await clearSelection(page);
 
   await test.step("the lists of units and settlements of both tribes", async () => {
-    await expectNoTileNumbersFromEachPiece(page, units);
-    await expectNoTileNumbersFromEachPiece(
-      page,
-      page.getByRole("list", { name: "Your settlements", exact: true }),
-    );
+    await expectNoTileNumbersFromEachPiece(page, tribeList(page));
     await page.getByRole("button", { name: "'s board" }).click();
     const board = page.getByRole("region", { name: "'s board" });
     for (const name of ["Units", "Settlements"]) {
@@ -106,7 +110,9 @@ test("no part of the game screen names a tile by its number or coordinate", asyn
   });
   await test.step("each action that has its tile chosen on the map", async () => {
     await unit.click();
-    const actions = page.getByRole("list", { name: "Choose a tile for" }).getByRole("button");
+    const actions = page
+      .getByRole("list", { name: "Choose a tile for" })
+      .getByRole("button", { disabled: false });
     const names = await actions.allInnerTexts();
     expect(names.length).toBeGreaterThan(0);
     for (const name of names) {
@@ -129,10 +135,12 @@ test("no part of the game screen names a tile by its number or coordinate", asyn
       await page.getByRole("button", { name: opener }).click();
       await expect(page.getByRole("dialog")).toBeVisible();
       await expectNoTileNumbers(page);
+      await expectNoTechNamed(page);
       await closeGameWindow(page);
     }
     await page.getByRole("button", { name: /^Chat/u }).click();
     await expectNoTileNumbers(page);
+    await expectNoTechNamed(page);
   });
 });
 
@@ -145,9 +153,11 @@ test("a unit in a list lights up on the map and comes into view when it is click
   await startMatchOfTwo(browser, page, baseURL);
   const state = islandWithTileActions();
   await showMadeUpView(page, viewFor(state, state.turn, 0));
-  const unit = page.getByRole("list", { name: "Your units", exact: true }).getByRole("button");
+  const unit = ownUnits(page);
+  await clearSelection(page);
 
   await test.step("its tile lights up while it is pointed at", async () => {
+    await page.waitForLoadState("networkidle");
     const dark = await steadyMapPicture(page);
     await unit.first().focus();
     const lit = await steadyMapPicture(page);
@@ -161,6 +171,10 @@ test("a unit in a list lights up on the map and comes into view when it is click
   await test.step("a click brings it into view", async () => {
     await unit.first().click();
     await expect.poll(async () => tilesInTheWindow(page)).toBeGreaterThan(0);
+    const zoomIn = mapViewButtons(page).getByRole("button", { name: "Zoom in" });
+    for (let step = 0; step < STEPS_TO_THE_CLOSEST_ZOOM; step += 1) {
+      await zoomIn.click();
+    }
     for (let step = 0; step < STEPS_OUT_OF_VIEW; step += 1) {
       await page.keyboard.press("ArrowRight");
     }

@@ -20,6 +20,7 @@ export function createChoiceOf(view: PlayerView, action: Create): TileChoice {
         label: "Parent",
         action: "Choose",
         tone: "gold",
+        hint: null,
         step: { kind: "go_on", action: { ...action, partner } },
       })),
       closedTiles: [],

@@ -24,4 +24,19 @@ describe("createMemoryRoomStorage", () => {
     expect(storage.savedMatchBytes()).toBeGreaterThan(storage.stateRowBytes());
     storage.close();
   });
+
+  it("loads the log of an older match, whose discovery named two techs", () => {
+    const storage = createMemoryRoomStorage();
+    const accounts = ["a", "b"].map((name) => v.parse(ACCOUNT_ID_SCHEMA, name));
+    const { setup, room } = startRoomMatch(accounts, 5, 0);
+    saveNewMatch(storage.sql, 5, setup, { game: room.state, players: room.players });
+    const techs = ["Learning", "Curiosity"];
+    const logged = {
+      actionId: v.parse(ACTION_ID_SCHEMA, "action-1"),
+      action: { type: "discover" as const, techs, by: 1 as const, receivedAt: 0 },
+    };
+    saveAcceptedAction(storage.sql, { room, actionCount: 1 }, logged);
+    expect(loadSavedMatch(storage.sql)?.actionLog).toEqual([logged]);
+    storage.close();
+  });
 });

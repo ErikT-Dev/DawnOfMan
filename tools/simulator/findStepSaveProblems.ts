@@ -1,8 +1,8 @@
-import { isDeepStrictEqual } from "node:util";
 import { readMatchRow } from "../../src/server/readMatchRow.ts";
 import type { RoomMatch } from "../../src/server/RoomMatch.ts";
 import type { RoomSql } from "../../src/server/RoomSql.ts";
 import type { InvariantFinding } from "./InvariantFinding.ts";
+import { isSameData } from "./isSameData.ts";
 import { replayNewActions } from "./replayNewActions.ts";
 import type { SavedReplay } from "./SavedReplay.ts";
 
@@ -17,7 +17,7 @@ export function findStepSaveProblems(
   replay: SavedReplay,
 ): StepSaveCheck {
   const saved = readMatchRow(sql).state;
-  const loads = isDeepStrictEqual(saved, {
+  const loads = isSameData(saved, {
     game: room.state,
     players: room.players,
     dayActions: room.dayActions,
@@ -34,7 +34,7 @@ export function findStepSaveProblems(
       replay,
     };
   }
-  const replays = isDeepStrictEqual(replayed.value.state, room.state)
+  const replays = isSameData(replayed.value.state, room.state)
     ? []
     : [
         {

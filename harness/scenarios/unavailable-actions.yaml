@@ -1,0 +1,799 @@
+- name: An action that is possible now has no reason against it
+  covers: [UI2.12]
+  given:
+    hexes: &map
+      - { at: "0,0", hex: 2 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "1,0", hex: 12 }
+      - { at: "2,0", hex: 26 }
+      - { at: "0,1", hex: 5 }
+      - { at: "0,-1", hex: 38 }
+      - { at: "-1,1", hex: 3 }
+      - { at: "6,0", hex: 63 }
+      - { at: "7,0", hex: 61 }
+    card_row: [1, 2, 3]
+    tribes:
+      "1": &pair
+        units: &two
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+      "2": &other
+        units:
+          - { kind: Human, at: "6,0" }
+          - { kind: Human, at: "7,0" }
+        food: 6
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: move, unit: "0,0", reason: none }
+          - { action: forage, unit: "0,0", reason: none }
+          - { action: hunt, unit: "0,0", reason: none }
+          - { action: take_card, card: 1, reason: none }
+          - { action: end_turn, reason: none }
+
+- name: In another player's turn that is the reason for every action
+  covers: [UI2.12, T3.3]
+  given:
+    hexes: *map
+    card_row: [1, 2, 3]
+    tribes:
+      "1": *pair
+      "2":
+        units:
+          - { kind: Human, at: "6,0", tapped: true }
+          - { kind: Human, at: "7,0" }
+  then:
+    view:
+      "2":
+        why_not:
+          - { action: move, unit: "6,0", reason: not_your_turn }
+          - { action: forage, unit: "7,0", reason: not_your_turn }
+          - { action: train, unit: "7,0", reason: not_your_turn }
+          - { action: take_card, card: 1, reason: not_your_turn }
+          - { action: influence_to_craft, reason: not_your_turn }
+          - { action: end_turn, reason: not_your_turn }
+
+- name: While a scouting is under way it must be finished first
+  covers: [UI2.12, U6.2]
+  given:
+    hexes: &foggy
+      - { at: "0,0", hex: 2 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "1,0", hex: 12, face_down: true }
+      - { at: "1,-1", hex: 79, face_down: true }
+      - { at: "6,0", hex: 63 }
+      - { at: "7,0", hex: 61 }
+    card_row: [1, 2, 3]
+    tribes:
+      "1": *pair
+      "2": *other
+  when:
+    - { action: start_scouting, unit: "0,0", at: "1,0" }
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: move, unit: "0,0", reason: choice_waiting }
+          - { action: forage, unit: "-1,0", reason: choice_waiting }
+          - { action: take_card, card: 1, reason: choice_waiting }
+          - { action: end_turn, reason: choice_waiting }
+
+- name: While the player must make room that choice comes first
+  covers: [UI2.12, TB1.2]
+  given:
+    round: 2
+    turn: 2
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        resources: { Production: 6 }
+      "2": *other
+  when:
+    - { action: end_turn, by: 2 }
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: forage, unit: "0,0", reason: choice_waiting }
+          - { action: end_turn, reason: choice_waiting }
+
+- name: While an attacked player chooses the escape the attacker waits for that choice
+  covers: [UI2.12, TL2.1]
+  given:
+    hexes: &battle
+      - { at: "-1,0", hex: 16 }
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 12 }
+      - { at: "2,0", hex: 81 }
+      - { at: "1,1", hex: 5 }
+      - { at: "1,2", hex: 23 }
+      - { at: "2,-1", hex: 9 }
+      - { at: "3,-2", hex: 40 }
+      - { at: "6,0", hex: 63 }
+    tribes:
+      "1":
+        units: &raiders
+          - { kind: Warrior, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        strength: 2
+        resources: { Opportunity: 1, Skill: 1, Morale: 1 }
+      "2":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "6,0" }
+  when:
+    - { action: attack, from: "0,0", to: "1,0" }
+  then:
+    pending: { kind: escape, by: 2 }
+    view:
+      "1":
+        why_not:
+          - { action: forage, unit: "-1,0", reason: choice_waiting }
+          - { action: end_turn, reason: choice_waiting }
+      "2":
+        why_not:
+          - { action: forage, unit: "6,0", reason: not_your_turn }
+
+- name: A tapped unit is the reason for its actions
+  covers: [UI2.12, U3.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0", tapped: true }
+          - { kind: Human, at: "-1,0" }
+      "2": *other
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: move, unit: "0,0", reason: unit_tapped }
+          - { action: scout, unit: "0,0", reason: unit_tapped }
+          - { action: forage, unit: "0,0", reason: unit_tapped }
+          - { action: hunt, unit: "0,0", reason: unit_tapped }
+          - { action: move, unit: "-1,0", reason: none }
+
+- name: A unit created this turn is the reason for its actions
+  covers: [UI2.12, U5.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        resources: { Birth: 2 }
+      "2": *other
+  when:
+    - { action: create, parents: ["0,0", "-1,0"], at: "0,1" }
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: move, unit: "0,1", reason: unit_just_created }
+          - { action: forage, unit: "0,1", reason: unit_just_created }
+
+- name: A unit that has used its move cannot move or scout but can still forage
+  covers: [UI2.12, U4.2]
+  given:
+    hexes: *map
+    tribes:
+      "1": *pair
+      "2": *other
+  when:
+    - { action: move, from: "0,0", to: "1,0" }
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: move, unit: "1,0", reason: no_move_left }
+          - { action: scout, unit: "1,0", reason: no_move_left }
+          - { action: forage, unit: "1,0", reason: none }
+
+- name: Parts of the game that are still locked are the reason
+  covers: [UI2.12, AG1.2]
+  given:
+    hexes: *map
+    tribes:
+      "1": *pair
+      "2": *other
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: train, unit: "0,0", reason: not_unlocked }
+          - { action: build, unit: "0,0", reason: not_unlocked }
+          - { action: domesticate, unit: "0,0", reason: not_unlocked }
+          - { action: exhaust, reason: not_unlocked }
+          - { action: recover, reason: not_unlocked }
+          - { action: trade, with: 2, reason: not_unlocked }
+
+- name: A kind of unit has no reason for an action it never takes
+  covers: [UI2.12, UI2.5]
+  given:
+    hexes: *battle
+    tribes:
+      "1":
+        units: *raiders
+      "2":
+        units:
+          - { kind: Human, at: "6,0" }
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: forage, unit: "0,0", reason: not_offered }
+          - { action: attack, unit: "-1,0", reason: not_offered }
+
+- name: A limit that is reached is the reason
+  covers: [UI2.12, U2.2, D3.2, TD1.2, TD2.1, TB5.4]
+  given:
+    hexes: *map
+    card_row: [5, 6, 7]
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+          - { kind: Human, at: "1,0" }
+        cards:
+          - { card: 1 }
+          - { card: 2 }
+          - { card: 3 }
+        traditions: { Healthier life: 1 }
+        spirit_guidance: [11]
+        experience: 5
+        marked_boxes: [1]
+        resources: { Production: 1, Birth: 3 }
+      "2": *other
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: create, unit: "0,0", reason: unit_limit }
+          - { action: take_card, card: 5, reason: holding_places_full }
+          - { action: adopt_tradition, tradition: Healthier life, reason: limit_reached }
+          - { action: receive_spirit_guidance, number: 11, reason: limit_reached }
+          - { action: spend_experience, box: 1, reason: box_marked }
+          - { action: spend_experience, box: 3, reason: none }
+
+- name: A tribe that has a settlement cannot build another and that is the reason
+  covers: [UI2.12, ST2.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        settlements:
+          - { level: settlement, at: "2,0" }
+        unlocked: [settlement]
+      "2": *other
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: build, unit: "0,0", reason: piece_in_use }
+
+- name: An ability used up for the turn is the reason
+  covers: [UI2.12, D7.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        cards:
+          - { card: 1, discovered: [Learning] }
+        influence: 2
+        food: 0
+      "2": *other
+  when:
+    - { action: use_ability, discovery: Learning }
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: use_ability, discovery: Learning, reason: limit_reached }
+
+- name: Without a hex to act on that is the reason
+  covers: [UI2.12, U4.3, U6.1, C2.1, U5.1]
+  given:
+    hexes:
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 79 }
+      - { at: "3,0", hex: 12 }
+      - { at: "6,0", hex: 63 }
+      - { at: "7,0", hex: 61 }
+    tribes:
+      "1":
+        units:
+          - { kind: Warrior, at: "0,0" }
+          - { kind: Human, at: "3,0" }
+        action: 3
+        resources: { Opportunity: 1, Skill: 1, Morale: 1, Birth: 2 }
+      "2": *other
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: move, unit: "0,0", reason: no_target }
+          - { action: scout, unit: "0,0", reason: no_target }
+          - { action: attack, unit: "0,0", reason: no_target }
+          - { action: create, unit: "3,0", reason: no_target }
+
+- name: An enemy that is too strong is the reason
+  covers: [UI2.12, C2.3]
+  given:
+    hexes: *map
+    tribes:
+      "1": &raider
+        units:
+          - { kind: Warrior, at: "0,0" }
+        strength: 9
+        action: 9
+        influence: 9
+        traditions: { More resources: 1 }
+        resources: { Opportunity: 1, Skill: 1, Morale: 1, Production: 1, Culture: 4 }
+      "2":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "7,0" }
+        strength: 40
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: attack, unit: "0,0", reason: strength_too_low }
+
+- name: An enemy in a settlement is the reason and the settlement has its own buttons
+  covers: [UI2.12, UI2.5, C4.1]
+  given:
+    hexes: *map
+    tribes:
+      "1": *raider
+      "2":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "7,0" }
+        settlements:
+          - { level: settlement, at: "1,0" }
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: attack, unit: "0,0", reason: invalid_choice }
+          - { action: attack_settlement, unit: "0,0", reason: none }
+
+- name: An enemy settlement with no unit in it is no target for attacking a unit
+  covers: [UI2.12, UI2.5, C4.2]
+  given:
+    hexes: *map
+    tribes:
+      "1": *raider
+      "2":
+        units:
+          - { kind: Human, at: "6,0" }
+          - { kind: Human, at: "7,0" }
+        settlements:
+          - { level: settlement, at: "1,0" }
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: attack, unit: "0,0", reason: no_target }
+          - { action: attack_settlement, unit: "0,0", reason: none }
+
+- name: An enemy on an Inhospitable hex is the reason because that hex cannot be entered
+  covers: [UI2.12, C2.1, E1.4]
+  given:
+    hexes: *map
+    events: [Meadows, Empty, Empty]
+    tribes:
+      "1": *raider
+      "2":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "7,0" }
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: attack, unit: "0,0", reason: cannot_enter }
+
+- name: An enemy settlement on an Inhospitable hex cannot be attacked because that hex cannot be entered
+  covers: [UI2.12, C4.1, E1.4]
+  given:
+    hexes: *map
+    events: [Meadows, Empty, Empty]
+    tribes:
+      "1": *raider
+      "2":
+        units:
+          - { kind: Human, at: "6,0" }
+          - { kind: Human, at: "7,0" }
+        settlements:
+          - { level: settlement, at: "1,0" }
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: attack_settlement, unit: "0,0", reason: cannot_enter }
+
+- name: An enemy on a Mountain is the reason for a unit on a Waterbody because it cannot go straight there
+  covers: [UI2.12, C2.1, M4.3]
+  given:
+    hexes:
+      - { at: "0,0", hex: 1 }
+      - { at: "1,0", hex: 6 }
+      - { at: "6,0", hex: 63 }
+      - { at: "7,0", hex: 61 }
+    tribes:
+      "1": *raider
+      "2":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "7,0" }
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: attack, unit: "0,0", reason: cannot_enter }
+
+- name: Nothing to recover, rebuild or learn is a missing target
+  covers: [UI2.12, W4.4, ST5.1, D5.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        unlocked: [hex recovery, settlement]
+        resources: { Production: 1, Culture: 2, Idea: 1 }
+      "2": *other
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: recover, reason: no_target }
+          - { action: rebuild, unit: "0,0", reason: no_target }
+          - { action: discover, reason: no_target }
+
+- name: A player out of trade range is the reason
+  covers: [UI2.12, TR1.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        unlocked: [trade]
+      "2": *other
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: trade, with: 2, reason: out_of_trade_range }
+
+- name: A trade that takes more resources than Influence pays for says how much Influence it needs
+  covers: [UI2.12, TR1.5]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        unlocked: [trade]
+        influence: 1
+        cards:
+          - { card: 123, discovered: [Obsidian Money] }
+          - card: 116
+            discovered: [Bronze]
+            chosen: { Bronze: "Trade +1 Opportunity" }
+      "2":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "7,0" }
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: trade, with: 2, reason: none }
+          - { action: trade, with: 2, taking: 1, reason: none }
+          - { action: trade, with: 2, taking: 2, reason: cannot_pay, needs: { Influence: 2 } }
+
+- name: The hex a unit stands on is the reason when nothing can be done there
+  covers: [UI2.12, W4.2, C5.1]
+  given:
+    hexes:
+      - { at: "0,0", hex: 2, exhausted_by: 2 }
+      - { at: "-1,0", hex: 5 }
+      - { at: "6,0", hex: 63 }
+      - { at: "7,0", hex: 61 }
+    tribes:
+      "1": *pair
+      "2": *other
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: forage, unit: "0,0", reason: cannot_forage }
+          - { action: hunt, unit: "0,0", reason: none }
+          - { action: forage, unit: "-1,0", reason: none }
+          - { action: hunt, unit: "-1,0", reason: not_a_food_hex }
+
+- name: On an Inhospitable hex a unit can neither forage nor hunt
+  covers: [UI2.12, E1.4]
+  given:
+    hexes: *map
+    events: [Forest, Empty, Empty]
+    tribes:
+      "1": *pair
+      "2": *other
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: forage, unit: "0,0", reason: cannot_forage }
+          - { action: hunt, unit: "0,0", reason: cannot_hunt }
+
+- name: From age 2 a Human cannot hunt and that is the reason
+  covers: [UI2.12, C5.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        complete: [39]
+      "2": *other
+  then:
+    tribes:
+      "1":
+        age: 2
+    view:
+      "1":
+        why_not:
+          - { action: hunt, unit: "0,0", reason: cannot_hunt }
+
+- name: Without Action the reason says that 1 Action is needed
+  covers: [UI2.12, A1.5]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        action: 0
+        resources: { Production: 1, Idea: 1 }
+        cards:
+          - { card: 1 }
+      "2": *other
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: move, unit: "0,0", reason: cannot_pay, needs: { Action: 1 } }
+          - { action: hunt, unit: "0,0", reason: cannot_pay, needs: { Action: 1 } }
+          - { action: discover, reason: cannot_pay, needs: { Action: 1 } }
+          - { action: forage, unit: "0,0", reason: none }
+
+- name: Without Influence the reason says that 1 Influence is needed
+  covers: [UI2.12, A1.5, D2.1]
+  given:
+    hexes: *foggy
+    card_row: [1, 2, 3]
+    tribes:
+      "1":
+        units: *two
+        influence: 0
+      "2": *other
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: scout, unit: "0,0", reason: cannot_pay, needs: { Influence: 1 } }
+          - { action: take_card, card: 1, reason: cannot_pay, needs: { Influence: 1 } }
+          - { action: influence_to_craft, reason: cannot_pay, needs: { Influence: 1 } }
+
+- name: The reason names every part of the price that is missing and no other
+  covers: [UI2.12, A1.5, ST1.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        unlocked: [settlement]
+        influence: 1
+        resources: { Production: 1, Culture: 3 }
+      "2": *other
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: build, unit: "0,0", reason: cannot_pay, needs: { Influence: 2, Culture: 4 } }
+
+- name: Without an Idea the reason says that 1 Idea is needed
+  covers: [UI2.12, D5.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        cards:
+          - { card: 1 }
+      "2": *other
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: discover, reason: cannot_pay, needs: { Idea: 1 } }
+
+- name: A steal the player cannot pay for says how much Influence it needs
+  covers: [UI2.12, D4.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        influence: 3
+      "2":
+        units:
+          - { kind: Human, at: "6,0" }
+        cards:
+          - { card: 5 }
+        unspent_influence: 1
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: steal_card, card: 5, reason: cannot_pay, needs: { Influence: 4 } }
+
+- name: Without enough experience the reason says how much experience is needed
+  covers: [UI2.12, TB5.4]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        experience: 4
+        marked_boxes: [1]
+      "2": *other
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: spend_experience, box: 3, reason: none }
+          - { action: spend_experience, box: 5, reason: cannot_pay, needs: { Experience: 5 } }
+          - { action: clear_marks, reason: cannot_pay, needs: { Experience: 6 } }
+
+- name: When the price would leave no Health the reason says how much Health is needed
+  covers: [UI2.12, A1.7]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        unlocked: [settlement]
+        influence: 2
+        health: 1
+        traditions: { More resources: 1 }
+        resources: { Production: 1, Culture: 4 }
+      "2": *other
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: build, unit: "0,0", reason: cannot_pay, needs: { Health: 2 } }
+
+- name: When Health cannot pay for missing Food the reason says how much Food is needed
+  covers: [UI2.12, A1.6, A1.7]
+  given:
+    hexes: *foggy
+    tribes:
+      "1":
+        units: *two
+        food: 0
+        health: 1
+      "2": *other
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: scout, unit: "0,0", reason: cannot_pay, needs: { Food: 1 } }
+
+- name: When there are several reasons the first of the order is given
+  covers: [UI2.12]
+  given:
+    hexes: *map
+    card_row: [5, 6, 7]
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0", tapped: true }
+          - { kind: Human, at: "-1,0" }
+          - { kind: Human, at: "1,0" }
+        action: 0
+        influence: 0
+        cards:
+          - { card: 1 }
+          - { card: 2 }
+          - { card: 3 }
+      "2": *other
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: move, unit: "0,0", reason: unit_tapped }
+          - { action: build, unit: "0,0", reason: unit_tapped }
+          - { action: train, unit: "-1,0", reason: not_unlocked }
+          - { action: take_card, card: 5, reason: holding_places_full }
+          - { action: scout, unit: "-1,0", reason: no_target }
+
+- name: Of several hexes the one that comes nearest to being possible gives the reason
+  covers: [UI2.12, U4.3]
+  given:
+    hexes:
+      - { at: "0,0", hex: 2 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "1,0", hex: 79 }
+      - { at: "0,1", hex: 5 }
+      - { at: "6,0", hex: 63 }
+      - { at: "7,0", hex: 61 }
+    tribes:
+      "1":
+        units: *two
+        action: 0
+      "2": *other
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: move, unit: "0,0", reason: cannot_pay, needs: { Action: 1 } }
+
+- name: No reason tells anything about an undiscovered hex
+  covers: [UI2.12, V2.1]
+  given:
+    hexes:
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 79, face_down: true }
+      - { at: "3,0", hex: 16 }
+      - { at: "4,0", hex: 12, face_down: true }
+      - { at: "6,0", hex: 63 }
+      - { at: "7,0", hex: 61 }
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "3,0" }
+      "2": *other
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: move, unit: "0,0", reason: no_target }
+          - { action: move, unit: "3,0", reason: no_target }
+          - { action: scout, unit: "0,0", reason: none }
+          - { action: scout, unit: "3,0", reason: none }
+
+- name: A close vote already called this round is the reason for its button
+  covers: [UI2.12, SV1.4]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { action: call_close_vote, as: Ann }
+    - { action: answer_close_vote, as: Bob, answer: "no" }
+  then:
+    why_no_close_vote: { Ann: vote_limit, Bob: none }
+
+- name: While a close vote is open that is the reason for its button
+  covers: [UI2.12, SV1.4]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: running, match: { players: 3 } }
+  when:
+    - { action: call_close_vote, as: Ann }
+  then:
+    why_no_close_vote: { Bob: vote_open, Cid: vote_open }

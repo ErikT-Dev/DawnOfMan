@@ -233,6 +233,16 @@ describe("parseClientMessage", () => {
     expect(messages.map(parse)).toEqual(messages.map((value) => ({ ok: true, value })));
   });
 
+  it("reads an order of units and settlements and rejects one that is no list of their numbers", () => {
+    const change = { ...ACTION_ENVELOPE, type: "change_order" };
+    const read = { ...change, order: [2, 1, 3] };
+    expect(parse(read)).toEqual({ ok: true, value: read });
+    const outOfShape = [undefined, "1,2", ["0,0"], [0], [1.5], [null]];
+    expect(outOfShape.map((order) => parse({ ...change, order }))).toEqual(
+      outOfShape.map(() => ({ ok: false, error: "malformed_message" })),
+    );
+  });
+
   it("rejects an experience box or a resource that does not exist as malformed", () => {
     const spend = { ...ACTION_ENVELOPE, type: "spend_experience" };
     expect([parse({ ...spend, box: 2 }), parse({ ...spend, box: 1, makeRoom: "Food" })]).toEqual([

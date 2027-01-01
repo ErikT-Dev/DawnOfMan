@@ -17,6 +17,7 @@ import { answerMakeRoom } from "./answerMakeRoom";
 import { applyScoutingAction } from "./applyScoutingAction";
 import { attackUnit } from "./attackUnit";
 import { buildSettlement } from "./buildSettlement";
+import { changeOrder } from "./changeOrder";
 import { chooseLater } from "./chooseLater";
 import { clearMarks } from "./clearMarks";
 import { closeMatch } from "./closeMatch";
@@ -50,6 +51,7 @@ import { timeOutChoice } from "./timeOutChoice";
 import { timeOutTurn } from "./timeOutTurn";
 import { tradeWithTribe } from "./tradeWithTribe";
 import { trainUnit } from "./trainUnit";
+import type { TurnAction } from "./TurnAction";
 import { turnInfluenceIntoCraft } from "./turnInfluenceIntoCraft";
 import { useAbility } from "./useAbility";
 import { withClocksSettled } from "./withClocksSettled";
@@ -162,7 +164,7 @@ function applyGroupedAction(state: GameState, action: GroupedAction): Result<Gam
   return action.type === "domesticate" ? domesticate(state, action) : buildSettlement(state, action);
 }
 
-function applyAction(state: GameState, action: PlayerAction): Result<GameState, ReasonCode> {
+function applyAction(state: GameState, action: TurnAction): Result<GameState, ReasonCode> {
   if (isGroupedAction(action)) {
     return applyGroupedAction(state, action);
   }
@@ -194,7 +196,7 @@ function applyAction(state: GameState, action: PlayerAction): Result<GameState, 
   }
 }
 
-function applyActionOrAnswer(state: GameState, action: PlayerAction): Result<GameState, ReasonCode> {
+function applyActionOrAnswer(state: GameState, action: TurnAction): Result<GameState, ReasonCode> {
   const choice = state.waitingChoice;
   if (action.by !== (choice === null ? state.turn : choice.by)) {
     return { ok: false, error: "not_your_turn" };
@@ -230,6 +232,9 @@ export function apply(state: GameState, action: GameAction): Result<GameState, R
   if (action.type === "time_out") {
     const timedOut = choiceDeadlineOf(state) === null ? timeOutTurn(state, action) : timeOutChoice(state, action);
     return { ok: true, value: shareUnlockedPartsOfMeetingTribes(timedOut) };
+  }
+  if (action.type === "change_order") {
+    return changeOrder(state, action);
   }
   if (isOutOfTime(state, action.by, action.receivedAt)) {
     return { ok: false, error: "out_of_time" };

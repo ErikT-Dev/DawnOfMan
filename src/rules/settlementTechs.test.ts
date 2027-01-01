@@ -42,8 +42,9 @@ function afterActions(state: GameState, actions: ReadonlyArray<Action>): ReturnT
 }
 
 function abilitiesAfter(given: GivenTribe, actions: ReadonlyArray<Action>): ReadonlyArray<AbilityView> {
-  const tribe = tribeAfter(stateWith(given), actions);
-  return tribe === undefined ? [] : tribeViewOf(tribe).abilities;
+  const state = stateWith(given);
+  const tribe = tribeAfter(state, actions);
+  return tribe === undefined ? [] : tribeViewOf(tribe, state).abilities;
 }
 
 function tribeAfter(state: GameState, actions: ReadonlyArray<Action>, seat: Seat = 1): Tribe | undefined {
@@ -245,7 +246,7 @@ describe("settlement abilities", () => {
       error: "invalid_choice",
     });
     const tribe = firstTribe(state);
-    const abilities = tribe === undefined ? [] : tribeViewOf(tribe).abilities;
+    const abilities = tribe === undefined ? [] : tribeViewOf(tribe, state).abilities;
     expect(abilities).toContainEqual(expect.objectContaining({ tech: "Water Carrying", usesLeft: 0 }));
   });
 });

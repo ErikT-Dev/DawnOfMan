@@ -53,9 +53,10 @@ function makeRoomButtons(view: PlayerView, gained: string): ReadonlyArray<Intent
   return [
     ...held.map((resource): IntentButton => ({
       name: `Give up ${resource}`,
+      whyNot: null,
       intent: { type: "make_room", makeRoom: resource },
     })),
-    { name: `Let the ${gained} go`, intent: { type: "make_room" } },
+    { name: `Let the ${gained} go`, whyNot: null, intent: { type: "make_room" } },
   ];
 }
 

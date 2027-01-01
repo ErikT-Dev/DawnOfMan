@@ -13,7 +13,8 @@ import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { openGameScreen } from "./testing/openGameScreen";
 import { pressButton } from "./testing/pressButton";
 import { tileButtonNames } from "./testing/tileButtonNames";
-import { withEveryBoardAction } from "./testing/withEveryBoardAction";
+import { whyNotOf } from "./testing/whyNotOf";
+import { withActionsRefused } from "./testing/withActionsRefused";
 import { withTileChoices } from "./testing/withTileChoices";
 
 const FIRST_ACTION = v.parse(ACTION_ID_SCHEMA, "action-1");
@@ -27,7 +28,7 @@ function openWithView(view: PlayerView): FakeGameRooms {
 
 function viewWithChoice(choice: WaitingChoice): PlayerView {
   return {
-    ...sampleView(1),
+    ...withActionsRefused(sampleView(1), "choice_waiting"),
     tribes: [sampleTribe(1, ["0,0", "1,0"]), sampleTribe(2, [])],
     waitingChoice: choice,
   };
@@ -56,14 +57,16 @@ function hasNotice(notice: string): boolean {
 
 describe("GameScreen waiting choices", () => {
   it("asks the player to choose a unit to lose and sends the unit chosen", () => {
-    const rooms = openWithView(withEveryBoardAction(viewWithChoice({ kind: "lose_unit", by: 1 })));
+    const rooms = openWithView(viewWithChoice({ kind: "lose_unit", by: 1 }));
     expect(screen.getByRole("heading", { name: "Choose a unit to lose" })).toBeDefined();
     expect(tileButtonNames()).toEqual([
       "Lose this: Human in Forest",
       "Lose this: Human in Meadows",
     ]);
-    expect(screen.queryByRole("button", { name: "End turn" })).toBeNull();
-    expect(screen.queryByRole("region", { name: "Spend experience" })).toBeNull();
+    expect(whyNotOf("End turn")).toBe("A scouting or a choice must be finished first.");
+    expect(whyNotOf("1 Influence: +1 craft")).toBe(
+      "A scouting or a choice must be finished first.",
+    );
     pressButton("Lose this: Human in Meadows");
     expect(rooms.room.sentMessages()).toEqual([]);
     pressButton("Lose: Human in Meadows");
@@ -111,10 +114,13 @@ describe("GameScreen waiting choices", () => {
       turn: 2,
     };
     const rooms = openWithView(
-      withTileChoices(view, { escape: [{ at: "1,0", path: ["0,1", "1,0"] }] }),
+      withActionsRefused(
+        withTileChoices(view, { escape: [{ at: "1,0", path: ["0,1", "1,0"] }] }),
+        "choice_waiting",
+      ),
     );
     expect(screen.getByRole("heading", { name: "Choose where your unit escapes" })).toBeDefined();
-    expect(screen.queryByRole("button", { name: "End turn" })).toBeNull();
+    expect(whyNotOf("End turn")).toBe("A scouting or a choice must be finished first.");
     pressButton("Map hex 0,0");
     expect(tileButtonNames()).toEqual(["Escape here: Human in Meadows"]);
     pressButton("Escape here: Human in Meadows");

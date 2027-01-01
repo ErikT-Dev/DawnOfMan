@@ -1,11 +1,16 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { HexKey } from "../shared/HexKey";
+import { NO_ACTION_CHECKS } from "../shared/NO_ACTION_CHECKS";
 import type { PlayerView } from "../shared/PlayerView";
 import { deliverView } from "./testing/deliverView";
 import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { openGameScreen } from "./testing/openGameScreen";
+import { selectOnMap } from "./testing/selectOnMap";
+import { usableButtonNames } from "./testing/usableButtonNames";
 import { viewWithMoves } from "./testing/viewWithMoves";
+import { whyNotOf } from "./testing/whyNotOf";
+import { withActionsRefused } from "./testing/withActionsRefused";
 
 function openWithView(view: PlayerView): FakeGameRooms {
   const rooms = new FakeGameRooms();
@@ -32,7 +37,7 @@ describe("clicking tiles on the map", () => {
     clickMapHex("2,0");
     const other = screen.getByRole("region", { name: "Human in Taiga" });
     expect(within(other).getByLabelText("Hex board").textContent).toContain(
-      "EventPlenty: foraging gives 1 more of its forage type",
+      "EventPlenty: Foraging one of these tiles gives 1 more of what it gives.",
     );
     expect(within(other).getByText("Bob's Human, untapped")).toBeDefined();
     expect(within(other).queryByRole("list", { name: "Unit actions" })).toBeNull();
@@ -45,7 +50,7 @@ describe("clicking tiles on the map", () => {
     const rooms = openWithView(viewWithMoves(["1,0"]));
     clickMapHex("0,1");
     expect(isMapHexSelected("0,1")).toBe(false);
-    clickMapHex("0,0");
+    selectOnMap("0,0");
     clickMapHex("0,1");
     expect(isMapHexSelected("0,0")).toBe(true);
     expect(rooms.room.sentMessages()).toEqual([]);
@@ -53,26 +58,32 @@ describe("clicking tiles on the map", () => {
 
   it("opens the panel of a tile the selected unit cannot move to", () => {
     const rooms = openWithView(viewWithMoves([]));
-    clickMapHex("0,0");
+    selectOnMap("0,0");
     clickMapHex("1,0");
     expect(screen.getByRole("region", { name: "Meadows with grains" })).toBeDefined();
     expect(rooms.room.sentMessages()).toEqual([]);
   });
 
   it("opens a tile's panel after the match too, without unit actions", () => {
-    openWithView({ ...viewWithMoves([]), winners: [2] });
+    const view = viewWithMoves([]);
+    openWithView({
+      ...view,
+      winners: [2],
+      own: { ...view.own, actionChecks: NO_ACTION_CHECKS },
+    });
     clickMapHex("0,0");
     const hex = screen.getByRole("region", { name: "Human in Forest" });
     expect(within(hex).queryByRole("list", { name: "Unit actions" })).toBeNull();
   });
 
-  it("opens a tile's panel while the player has a choice to make, without unit actions", () => {
+  it("opens a tile's panel while the player has a choice to make, with its actions greyed out", () => {
     openWithView({
-      ...viewWithMoves([]),
+      ...withActionsRefused(viewWithMoves([]), "choice_waiting"),
       waitingChoice: { kind: "make_room", by: 1, resource: "Idea" },
     });
     clickMapHex("0,0");
-    const hex = screen.getByRole("region", { name: "Human in Forest" });
-    expect(within(hex).queryByRole("list", { name: "Unit actions" })).toBeNull();
+    expect(usableButtonNames("Unit actions")).toEqual([]);
+    expect(usableButtonNames("Trade")).toEqual([]);
+    expect(whyNotOf("Train the unit")).toBe("A scouting or a choice must be finished first.");
   });
 });

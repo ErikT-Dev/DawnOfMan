@@ -79,6 +79,7 @@ describe("training a unit", () => {
     });
     const result = train(state, "-1,0");
     expect(result.ok && result.value.tribes[0]?.units[2]).toEqual({
+      id: 3,
       kind: "Warrior",
       at: "-1,0",
       movesUsed: 1,

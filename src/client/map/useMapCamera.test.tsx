@@ -3,25 +3,28 @@ import { useState, type ReactElement } from "react";
 import { describe, expect, it } from "vitest";
 import type { MapCamera } from "./MapCamera";
 import { MapCameraControls } from "./MapCameraControls";
+import type { MapRoom } from "./MapRoom";
 import { useMapCamera } from "./useMapCamera";
 import { usePanByArrowKeys } from "./usePanByArrowKeys";
 import { WHOLE_FOG_CAMERA } from "./WHOLE_FOG_CAMERA";
 
 type ProbeProps = {
-  readonly roomCentre?: { readonly x: number; readonly y: number };
+  readonly room?: MapRoom | null;
   readonly timesShown?: number;
   readonly openingCamera?: MapCamera;
 };
 
 const TILE_PLACE = { x: 300, y: -150 };
 const ROOM_REACH = { x: 200, y: 200 };
+const ROOM: MapRoom = { width: 700, height: 500, offset: { x: 20, y: -10 } };
+const NEAR: MapCamera = { zoom: 2, panX: 0, panY: 0 };
 
 function CameraProbe({
-  roomCentre = { x: 0, y: 0 },
+  room = null,
   openingCamera = WHOLE_FOG_CAMERA,
   timesShown = 1,
 }: ProbeProps): ReactElement {
-  const camera = useMapCamera(roomCentre, openingCamera);
+  const camera = useMapCamera(room, openingCamera);
   usePanByArrowKeys(camera);
   const [chosen, setChosen] = useState(0);
   const { zoom, panX, panY } = camera.camera;
@@ -135,10 +138,10 @@ describe("the map camera", () => {
   });
 
   it("keeps the point under the pointer in place when the room's centre is off the middle", () => {
-    render(<CameraProbe roomCentre={{ x: 20, y: -10 }} />);
+    render(<CameraProbe room={ROOM} openingCamera={NEAR} />);
     const map = screen.getByRole("img", { name: "Map" });
     fireEvent.wheel(map, { deltaY: -100, clientX: 60, clientY: -30 });
-    expect(shown()).toBe("zoom 1.2500 pan -10.0 5.0 chosen 0");
+    expect(shown()).toBe("zoom 2.5000 pan -10.0 5.0 chosen 0");
   });
 
   it("moves the map by the arrow keys", () => {
@@ -191,6 +194,64 @@ describe("the map camera", () => {
       fireEvent.click(screen.getByRole("button", { name: "Zoom out" }));
     }
     expect(shown()).toBe("zoom 1.0000 pan 0.0 0.0 chosen 0");
+  });
+
+  it("stops at the edge of the map, however far it is dragged", () => {
+    render(<CameraProbe room={ROOM} openingCamera={NEAR} />);
+    const map = screen.getByRole("img", { name: "Map" });
+    drag(map, 2000);
+    const atTheEdge = shown();
+    drag(map, 2000);
+    expect(shown()).toBe(atTheEdge);
+  });
+
+  it("follows the pointer again as soon as a drag comes back from beyond the edge", () => {
+    render(<CameraProbe room={ROOM} openingCamera={NEAR} />);
+    const map = screen.getByRole("img", { name: "Map" });
+    fireEvent.pointerDown(map, { button: 0, clientX: 100, clientY: 100 });
+    fireEvent.pointerMove(map, { clientX: 3000, clientY: 3000 });
+    fireEvent.pointerMove(map, { clientX: 130, clientY: 90 });
+    expect(shown()).toBe("zoom 2.0000 pan 30.0 -10.0 chosen 0");
+  });
+
+  it("saves no steps of the arrow keys up beyond the edge", () => {
+    render(<CameraProbe room={ROOM} openingCamera={NEAR} />);
+    for (let step = 0; step < 20; step += 1) {
+      fireEvent.keyDown(document.body, { key: "ArrowUp" });
+    }
+    const atTheEdge = Number(shown().split(" ")[4]);
+    expect(atTheEdge).toBeGreaterThan(120);
+    fireEvent.keyDown(document.body, { key: "ArrowDown" });
+    expect(Number(shown().split(" ")[4])).toBeCloseTo(atTheEdge - 120, 0);
+  });
+
+  it("opens inside the limit, and a drag starts from there", () => {
+    render(<CameraProbe room={ROOM} openingCamera={{ zoom: 2, panX: 0, panY: 2000 }} />);
+    const opened = Number(shown().split(" ")[4]);
+    expect(opened).toBeLessThan(500);
+    const map = screen.getByRole("img", { name: "Map" });
+    fireEvent.pointerDown(map, { button: 0, clientX: 100, clientY: 100 });
+    fireEvent.pointerMove(map, { clientX: 100, clientY: 60 });
+    expect(Number(shown().split(" ")[4])).toBeCloseTo(opened - 40, 0);
+  });
+
+  it("moves back in when the window becomes smaller", () => {
+    const { rerender } = render(<CameraProbe room={ROOM} openingCamera={NEAR} />);
+    drag(screen.getByRole("img", { name: "Map" }), 2000);
+    const across = Number(shown().split(" ")[3]);
+    const smaller = { ...ROOM, width: 350, height: 250 };
+    rerender(<CameraProbe room={smaller} openingCamera={NEAR} />);
+    const acrossSmaller = Number(shown().split(" ")[3]);
+    expect(acrossSmaller).toBeGreaterThan(0);
+    expect(acrossSmaller).toBeLessThan(across * 0.6);
+  });
+
+  it("moves back in when it zooms out near the edge", () => {
+    render(<CameraProbe room={ROOM} openingCamera={NEAR} />);
+    drag(screen.getByRole("img", { name: "Map" }), -2000);
+    const across = Number(shown().split(" ")[3]);
+    fireEvent.click(screen.getByRole("button", { name: "Zoom out" }));
+    expect(Number(shown().split(" ")[3])).toBeGreaterThan(across / 1.25);
   });
 
   it("has no other buttons than + and -", () => {

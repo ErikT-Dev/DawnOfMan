@@ -12,15 +12,18 @@ import { playerOn } from "./playerOn";
 import { readRoomState } from "./readRoomState";
 import { secondWindow } from "./secondWindow";
 import { selectedTilePanel } from "./selectedTilePanel";
+import { selectInList } from "./selectInList";
 import { showMadeUpView } from "./showMadeUpView";
 import { showWholeFog } from "./showWholeFog";
 import { steadyMapPicture } from "./steadyMapPicture";
 import { test } from "./test";
+import { tribeList } from "./tribeList";
 
 const PLAYERS_IN_ROOM = 2;
 const CLOSE_ZOOM_STEPS = 2;
 const COLOURS_OF_A_DRAWN_TILE = 50;
 const HEXES_WITH_OWN_PIECES = 5;
+const HEXES_WITH_A_UNIT_AND_A_SETTLEMENT = 2;
 
 async function expectReachable(button: Locator): Promise<void> {
   await button.scrollIntoViewIfNeeded();
@@ -29,13 +32,10 @@ async function expectReachable(button: Locator): Promise<void> {
 }
 
 async function expectBarListsAndZoomOutReachable(page: Page): Promise<void> {
-  const bar = page.getByRole("region", { name: "Selected unit and turn" });
-  for (const listName of ["Your units", "Your settlements"]) {
-    const buttons = bar.getByRole("list", { name: listName }).getByRole("button");
-    await expect(buttons.first()).toBeVisible();
-    for (const button of await buttons.all()) {
-      await expectReachable(button);
-    }
+  const buttons = tribeList(page).getByRole("button");
+  await expect(buttons).toHaveCount(HEXES_WITH_OWN_PIECES + HEXES_WITH_A_UNIT_AND_A_SETTLEMENT);
+  for (const button of await buttons.all()) {
+    await expectReachable(button);
   }
   await expectReachable(mapViewButtons(page).getByRole("button", { name: "Zoom out" }));
 }
@@ -52,18 +52,12 @@ async function clippedTrackTexts(page: Page): Promise<ReadonlyArray<string>> {
 }
 
 async function expectADrawingOfEachSelectedHex(page: Page): Promise<void> {
-  const bar = page.getByRole("region", { name: "Selected unit and turn" });
   const drawing = selectedTilePanel(page).locator("canvas");
   const drawings: string[] = [];
-  for (const listName of ["Your units", "Your settlements"]) {
-    for (const button of await bar
-      .getByRole("list", { name: listName })
-      .getByRole("button")
-      .all()) {
-      await button.click();
-      await expect.poll(async () => coloursIn(drawing)).toBeGreaterThan(COLOURS_OF_A_DRAWN_TILE);
-      drawings.push(await drawing.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL()));
-    }
+  for (const button of await tribeList(page).getByRole("button").all()) {
+    await selectInList(button);
+    await expect.poll(async () => coloursIn(drawing)).toBeGreaterThan(COLOURS_OF_A_DRAWN_TILE);
+    drawings.push(await drawing.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL()));
   }
   expect(new Set(drawings).size).toBe(HEXES_WITH_OWN_PIECES);
 }

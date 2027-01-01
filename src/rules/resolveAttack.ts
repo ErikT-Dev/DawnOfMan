@@ -8,7 +8,8 @@ import { finishAttack } from "./finishAttack";
 import { forageHexForTribe } from "./forageHexForTribe";
 import type { GameState } from "./GameState";
 import { moveAttacker } from "./moveAttacker";
-import { payAttackCost } from "./payAttackCost";
+import { attackCostOf } from "./attackCostOf";
+import { payHexCost } from "./payHexCost";
 import { woundTribesOfAttack } from "./woundTribesOfAttack";
 
 const FORAGE_SKIPPED_BY: ReadonlyArray<ReasonCode> = ["cannot_forage", "cannot_pay"];
@@ -43,7 +44,7 @@ export function resolveAttack(
   target: AttackTarget,
   strengthGap: number,
 ): Result<GameState, ReasonCode> {
-  const paid = changeTribe(state, attack.by, (tribe) => payAttackCost(tribe, attack));
+  const paid = changeTribe(state, attack.by, (tribe) => payHexCost(tribe, attackCostOf(attack)));
   if (!paid.ok) {
     return paid;
   }

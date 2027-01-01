@@ -10,6 +10,7 @@ export const SIMULATION_OPTIONS_SCHEMA = v.object({
   maxRounds: v.number(),
   acceptedActions: v.number(),
   hostileShare: v.number(),
+  reorderShare: v.number(),
   leavingShare: v.number(),
   leavingWhileClosedShare: v.number(),
   closeVoteShare: v.number(),

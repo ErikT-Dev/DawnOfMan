@@ -3,8 +3,5 @@ export const TRADITION_EFFECTS = {
   resourceLimit: 3,
   healthLimit: 2,
   tradeRange: 1,
-  tradeRangeUpkeep: 1,
-  upkeepPerAdoption: 1,
-  upkeepPerSpiritGuidance: 1,
   homeTerrainFood: 1,
 } as const;

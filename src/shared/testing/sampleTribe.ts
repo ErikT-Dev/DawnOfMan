@@ -1,9 +1,11 @@
+import { FOOD_PER_UNIT } from "../FOOD_PER_UNIT";
 import type { HexKey } from "../HexKey";
 import type { Seat } from "../Seat";
 import type { ResourcePool } from "../ResourcePool";
 import type { TraditionCounts } from "../TraditionCounts";
 import type { TribeView } from "../TribeView";
 import type { UnitView } from "../UnitView";
+import type { UpkeepSum } from "../UpkeepSum";
 
 const NO_TRADITIONS: TraditionCounts = {
   "Choose home terrain": 0,
@@ -27,6 +29,16 @@ const SAMPLE_RESOURCES: ResourcePool = {
 
 function sampleUnitAt(at: HexKey): UnitView {
   return { kind: "Human", at, movesUsed: 0, isTapped: false, isNew: false };
+}
+
+function sampleUpkeepOf(units: number): UpkeepSum {
+  const foodForUnits = units * FOOD_PER_UNIT;
+  return {
+    parts: [],
+    partsAddUpTo: 0,
+    foodForUnits,
+    total: { Food: foodForUnits, Culture: 0, Opportunity: 0 },
+  };
 }
 
 export function sampleTribe(
@@ -61,6 +73,8 @@ export function sampleTribe(
     upgrades: { Influence: 0, Strength: 0, Action: 0 },
     upkeepLevel: 0,
     upkeepCost: { Food: 0, Culture: 0, Opportunity: 0 },
+    upkeep: sampleUpkeepOf(unitPlaces.length),
+    endOfTurnLoss: { food: 0, health: 0, willLoseUnit: false },
     victoryPoints: 0,
     endPoints: 0,
     age: 0,

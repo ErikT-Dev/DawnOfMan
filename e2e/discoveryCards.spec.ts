@@ -15,7 +15,7 @@ import { viewWithCards } from "./viewWithCards";
 
 const TEST_TIME_MS = 180_000;
 
-test("a player takes a card from the row, discovers two of its techs and masters one", async ({
+test("a player takes a card from the row, learns one of its discoveries and masters it", async ({
   page,
   browser,
   baseURL,
@@ -27,7 +27,7 @@ test("a player takes a card from the row, discovers two of its techs and masters
   await checkScreen(match.page, testInfo, "card-mastered");
 });
 
-test("a player takes a card with an ability, discovers the ability and uses it", async ({
+test("a player takes a card with an ability, learns the ability and uses it", async ({
   page,
   browser,
   baseURL,
@@ -58,7 +58,7 @@ test("Discoveries shows every card whole, also the ones with the longest texts",
     await checkScreen(page, testInfo, "discoveries");
   });
 
-  await test.step("long texts, a choice to make and techs to master", async () => {
+  await test.step("long texts, a choice to make and discoveries to master", async () => {
     const held = [
       { card: 138, discovered: ["Fertilizer"], mastered: [], chosen: {} },
       { card: 118, discovered: [], mastered: [], chosen: {} },
@@ -66,7 +66,7 @@ test("Discoveries shows every card whole, also the ones with the longest texts",
     const masterTargets = [{ kind: "tech", tech: "Fertilizer" }] as const;
     await showMadeUpView(page, viewWithCards({ row: [29, 88, 68], held, masterTargets }));
     await openDiscoveries(page);
-    await shown.getByRole("checkbox", { name: "Sailboat" }).check();
+    await shown.getByRole("radio", { name: "Sailboat" }).check();
     await expect(shown.getByRole("group", { name: "Choice for Sailboat" })).toBeVisible();
     const large = page.getByRole("img", { name: "Sailboat, shown large" });
     await expect(large).toBeInViewport({ ratio: 1 });

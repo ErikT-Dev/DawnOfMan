@@ -1,11 +1,12 @@
 import { expect, type Page, type TestInfo } from "@playwright/test";
-import { REASON_TEXTS } from "../src/client/REASON_TEXTS";
+import { SHORT_REASON_TEXTS } from "../src/client/SHORT_REASON_TEXTS";
 import { readBudgetLimits } from "../tools/harness/readBudgetLimits.ts";
 import { areFaceUp } from "./areFaceUp";
 import { checkScreen } from "./checkScreen";
 import { expectMatchStarted } from "./expectMatchStarted";
 import { expectNoLeaks } from "./expectNoLeaks";
 import type { ListedUnit } from "./ListedUnit";
+import { mapViewButtons } from "./mapViewButtons";
 import { moveIfPossible } from "./moveIfPossible";
 import { onlineStatusOf } from "./onlineStatusOf";
 import { ownUnitOn } from "./ownUnitOn";
@@ -13,6 +14,7 @@ import { restartRoomOf } from "./restartRoomOf";
 import { scoutAndMove } from "./scoutAndMove";
 import { screenshot } from "./screenshot";
 import { secondWindow } from "./secondWindow";
+import { selectInList } from "./selectInList";
 import { showWholeFog } from "./showWholeFog";
 import { test } from "./test";
 import { tilesToChoose } from "./tilesToChoose";
@@ -21,6 +23,7 @@ import { waitingRequestsPerMinute } from "./waitingRequestsPerMinute";
 import { WorkerTraffic } from "./WorkerTraffic";
 
 const FRIEND_JOINS_AFTER_MS = 15_000;
+const STEPS_TO_READABLE_LABELS = 3;
 
 type Player = {
   readonly page: Page;
@@ -44,14 +47,13 @@ function playerOn(page: Page, name: string): Player {
   return { page, traffic: new WorkerTraffic(page), username: newUsername(name) };
 }
 
-async function seeNoMoveLeftAndATrainingRejected(page: Page, unit: ListedUnit): Promise<void> {
-  await ownUnitOn(page, unit).click();
-  await expect(page.getByRole("button", { name: "Train the unit" })).toBeVisible();
+async function seeNoMoveLeftAndTrainingGreyedOut(page: Page, unit: ListedUnit): Promise<void> {
+  await selectInList(ownUnitOn(page, unit));
+  const train = page.getByRole("button", { name: "Train the unit" });
+  await expect(train).toHaveAttribute("aria-disabled", "true");
   await expect(tilesToChoose(page)).toHaveCount(0);
-  await page.getByRole("button", { name: "Train the unit" }).click();
-  await expect(page.getByRole("alert")).toHaveText(REASON_TEXTS.not_unlocked);
-  await page.getByRole("button", { name: "Dismiss" }).click();
-  await expect(page.getByRole("alert")).toHaveCount(0);
+  await train.hover();
+  await expect(page.getByRole("tooltip")).toHaveText(SHORT_REASON_TEXTS.not_unlocked);
   await expect(ownUnitOn(page, unit)).toBeVisible();
 }
 
@@ -77,13 +79,20 @@ async function startMatch(first: Player, second: Player, testInfo: TestInfo): Pr
 }
 
 async function inTurnOrder(start: MatchStart): Promise<readonly [Player, Player]> {
-  const isFirstToPlay = await start.first.page.getByText("Your turn").isVisible();
+  const isFirstToPlay = await start.first.page.getByText("Your turn", { exact: true }).isVisible();
   return isFirstToPlay ? [start.first, start.second] : [start.second, start.first];
+}
+
+async function zoomInOn(page: Page): Promise<void> {
+  const zoomIn = mapViewButtons(page).getByRole("button", { name: "Zoom in" });
+  for (let step = 0; step < STEPS_TO_READABLE_LABELS; step += 1) {
+    await zoomIn.click();
+  }
 }
 
 async function endTurn(player: Player, next: Player): Promise<void> {
   await player.page.getByRole("button", { name: "End turn" }).click();
-  await expect(next.page.getByText("Your turn")).toBeVisible();
+  await expect(next.page.getByText("Your turn", { exact: true })).toBeVisible();
   await expect(player.page.getByText(`${next.username}'s turn`)).toBeVisible();
 }
 
@@ -123,7 +132,7 @@ test("two players play the first path through refresh and room restart", async (
   const movedTo =
     await test.step("the first player scouts, moves onto a turned-up hex, has no move left and sees a training rejected", async () => {
       const scouted = await scoutAndMove(firstToPlay.page, match);
-      await seeNoMoveLeftAndATrainingRejected(firstToPlay.page, scouted.movedTo);
+      await seeNoMoveLeftAndTrainingGreyedOut(firstToPlay.page, scouted.movedTo);
       await expect.poll(() => areFaceUp(secondToPlay.traffic, scouted.turnedUp)).toBe(true);
       await screenshot(secondToPlay.page, testInfo, "game-other-player");
       return scouted.movedTo;
@@ -133,11 +142,12 @@ test("two players play the first path through refresh and room restart", async (
     await expect(ownUnitOn(firstToPlay.page, movedTo)).toBeVisible();
     await endTurn(firstToPlay, secondToPlay);
   });
-  await test.step("the second player refreshes, zooms out, scouts, moves and ends the round", async () => {
+  await test.step("the second player refreshes, zooms out and in, scouts, moves and ends the round", async () => {
     await secondToPlay.page.reload();
     await expect(secondToPlay.page.getByRole("heading", { name: "Round 1" })).toBeVisible();
-    await expect(secondToPlay.page.getByText("Your turn")).toBeVisible();
+    await expect(secondToPlay.page.getByText("Your turn", { exact: true })).toBeVisible();
     await showWholeFog(secondToPlay.page);
+    await zoomInOn(secondToPlay.page);
     const scouted = await scoutAndMove(secondToPlay.page, match);
     await expect.poll(() => areFaceUp(firstToPlay.traffic, scouted.turnedUp)).toBe(true);
     await endTurn(secondToPlay, firstToPlay);

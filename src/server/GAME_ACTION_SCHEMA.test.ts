@@ -43,6 +43,11 @@ describe("the logged action schema", () => {
     expect(steps.map((step) => v.parse(GAME_ACTION_SCHEMA, step))).toEqual(steps);
   });
 
+  it("reads a logged change of the order", () => {
+    const action = { type: "change_order", order: [2, 1], by: 2, receivedAt: 0 };
+    expect(v.parse(GAME_ACTION_SCHEMA, action)).toEqual(action);
+  });
+
   it("reads a logged escape", () => {
     const action = { type: "escape", path: ["2,0", "3,0"], by: 2, receivedAt: 0 };
     expect(v.parse(GAME_ACTION_SCHEMA, action)).toEqual(action);

@@ -13,6 +13,8 @@ import { test } from "../test";
 import { tilesToChoose } from "../tilesToChoose";
 import { frameTimesWhile } from "./frameTimesWhile";
 import type { MapMovement } from "./MapMovement";
+import { ownUnits } from "../ownUnits";
+import { ownSettlements } from "../ownSettlements";
 
 const ISLAND_SEED = 11;
 const TILES_OF_FOUR_PLAYERS = 84;
@@ -36,12 +38,8 @@ async function graphicsCardOf(page: Page): Promise<string> {
 }
 
 async function chooseATile(page: Page, isChoosing: boolean): Promise<void> {
-  const list = isChoosing ? "Your units" : "Your settlements";
-  const pieces = page.getByRole("list", { name: list, exact: true });
-  await pieces
-    .getByRole("button")
-    .nth(isChoosing ? 0 : CITY_WITHOUT_A_UNIT)
-    .click();
+  const pieces = isChoosing ? ownUnits(page) : ownSettlements(page);
+  await pieces.nth(isChoosing ? 0 : CITY_WITHOUT_A_UNIT).click();
   await expect(tilesToChoose(page)).toHaveCount(isChoosing ? TILES_TO_CHOOSE : 0);
   await page.waitForTimeout(SETTLING_MS);
 }

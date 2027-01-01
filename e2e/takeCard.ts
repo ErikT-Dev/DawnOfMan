@@ -11,6 +11,6 @@ export async function takeCard(page: Page, card: string): Promise<void> {
   await expect(
     discoveriesWindow(page)
       .getByRole("list", { name: "Cards held", exact: true })
-      .getByRole("list", { name: `Card ${card} techs`, exact: true }),
+      .getByRole("list", { name: `Card ${card} discoveries`, exact: true }),
   ).toBeVisible();
 }

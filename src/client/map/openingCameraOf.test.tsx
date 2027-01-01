@@ -6,6 +6,7 @@ import { sampleTribe } from "../../shared/testing/sampleTribe";
 import { hexCentre } from "../hexCentre";
 import type { MapCamera } from "./MapCamera";
 import { FOG_HEXES } from "./FOG_HEXES";
+import { keepMapInView } from "./limit/keepMapInView";
 import { fittedScaleOf } from "./fittedScaleOf";
 import { openingCameraOf } from "./openingCameraOf";
 import { openingHexesOf } from "./openingHexesOf";
@@ -58,6 +59,18 @@ describe("the view a match opens with", () => {
         expect(places.reduce((sum, [x]) => sum + x, 0)).toBeCloseTo(0);
         expect(places.reduce((sum, [, y]) => sum + y, 0)).toBeCloseTo(0);
         for (const [x, y] of places) {
+          expect(Math.abs(x)).toBeLessThan(room.width / 2);
+          expect(Math.abs(y)).toBeLessThan(room.height / 2);
+        }
+      }
+    }
+  });
+
+  it("still shows every two start hexes when the limit of the map moves it", () => {
+    for (const room of ROOMS) {
+      for (const pair of everyPairOfStartHexes()) {
+        const camera = keepMapInView(openingCameraOf(pair, TILT, room), room);
+        for (const [x, y] of pair.map((at) => placeOnScreen(at, camera, room))) {
           expect(Math.abs(x)).toBeLessThan(room.width / 2);
           expect(Math.abs(y)).toBeLessThan(room.height / 2);
         }

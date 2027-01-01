@@ -4,6 +4,7 @@ import type { PlayerView } from "../shared/PlayerView";
 import type { RoomView } from "../shared/RoomView";
 import { AskedRematch } from "./AskedRematch";
 import { BottomBar } from "./BottomBar";
+import { ForageQuestion } from "./ForageQuestion";
 import type { GameChoices } from "./GameChoices";
 import { GameHud } from "./GameHud";
 import { GameLeftColumn } from "./GameLeftColumn";
@@ -48,9 +49,9 @@ type DrawnGame = Pick<GameMapProps, "view" | "selectedHexPicture"> & {
 };
 
 function mapPropsOf({ choices, found, ...drawn }: DrawnGame): GameMapProps {
-  const { selected, tileChoosing, tilesInView, pointed, chooseHex } = choices;
+  const { selected, tileChoosing, mapActions, tilesInView, pointed, chooseHex } = choices;
   const foundTiles = choices.scouting === null ? found : null;
-  const tiles = { selected, tileChoosing, tilesInView, pointed, foundTiles };
+  const tiles = { selected, tileChoosing, mapActions, tilesInView, pointed, foundTiles };
   return { ...drawn, ...tiles, onChooseHex: chooseHex };
 }
 
@@ -68,7 +69,7 @@ export function GameBoard(props: Props): ReactElement {
     <OpenCloseVote room={room} clockOffsetMs={state.clockOffsetMs} steps={steps} />
   ) : null;
   const shared = { view, players, clockOffsetMs: state.clockOffsetMs };
-  const acts = { onSend: choices.send, onChooseTile: choices.chooseTileFor };
+  const boardSteps = { shownSeat, onSend: choices.send, onChooseTile: choices.chooseTileFor };
   const windows = { openWindow, onToggleWindow: toggleWindow };
   return (
     <section className={styles["screen"]} aria-label="Game">
@@ -88,20 +89,19 @@ export function GameBoard(props: Props): ReactElement {
         />
         <GameSidePanel
           {...props}
-          shownSeat={shownSeat}
           isWindowOpen={openWindow !== null}
           messages={messages}
           vote={vote}
           tileList={choices.tileList}
           tileBonusChoice={tileBonusChoice}
-          {...acts}
+          {...boardSteps}
           onOpenWindow={toggleWindow}
         />
-        <BottomBar {...shared} {...windows} choices={choices} />
+        <BottomBar {...shared} {...windows} choices={choices} store={store} state={state} />
         <OpenGameWindow
           {...props}
           window={openWindow}
-          {...acts}
+          {...boardSteps}
           onOpen={toggleWindow}
           onClose={closeWindow}
         >
@@ -109,6 +109,7 @@ export function GameBoard(props: Props): ReactElement {
           {vote}
           <AskedRematch room={room} store={store} state={state} />
         </OpenGameWindow>
+        <ForageQuestion view={view} mapActions={choices.mapActions} />
       </GameHud>
     </section>
   );

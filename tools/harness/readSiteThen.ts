@@ -7,6 +7,7 @@ import { recordsForThen } from "./recordsForThen.ts";
 import { roomsForThen } from "./roomsForThen.ts";
 import { screensForThen } from "./screensForThen.ts";
 import type { SiteContext } from "./SiteContext.ts";
+import { whyNoCloseVoteForThen } from "./whyNoCloseVoteForThen.ts";
 
 export async function readSiteThen(
   context: SiteContext,
@@ -36,6 +37,8 @@ export async function readSiteThen(
       return historyForThen(context.server, expected);
     case "emails":
       return context.emails.map(({ to, kind }) => ({ to, kind }));
+    case "why_no_close_vote":
+      return whyNoCloseVoteForThen(context, expected);
     default:
       throw new Error(`the site driver does not handle then ${field} yet`);
   }

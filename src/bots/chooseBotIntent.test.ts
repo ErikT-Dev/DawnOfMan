@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { NO_OWN_VIEW } from "../shared/NO_OWN_VIEW";
 import type { FaceUpHexView } from "../shared/FaceUpHexView";
+import type { GameIntent } from "../shared/GameIntent";
 import type { HexKey } from "../shared/HexKey";
 import type { HexView } from "../shared/HexView";
 import type { PlayerView } from "../shared/PlayerView";
@@ -141,7 +142,7 @@ describe("chooseBotIntent", () => {
     expect(chooseBotIntent(view, alwaysFirst)).toEqual({ type: "take_card", card: 4 });
   });
 
-  it("discovers two techs of one card and chooses the option that needs no mastering", () => {
+  it("discovers one tech and chooses the option that needs no mastering", () => {
     const view = viewWith(
       [],
       ownTribe([], {
@@ -151,9 +152,77 @@ describe("chooseBotIntent", () => {
     );
     expect(chooseBotIntent(view, alwaysFirst)).toEqual({
       type: "discover",
-      techs: ["Collective Raising", "Different Skills"],
+      techs: ["Collective Raising"],
       choices: { "Collective Raising": "Birth +1 Food" },
     });
+  });
+
+  it("discovers a tech of the card with the fewest techs left", () => {
+    const view = viewWith(
+      [],
+      ownTribe([], {
+        resources: { ...NO_RESOURCES, Idea: 1 },
+        cards: [
+          { card: 88, discovered: [], mastered: [], chosen: {} },
+          { card: 1, discovered: ["Learning", "Curiosity"], mastered: [], chosen: {} },
+        ],
+      }),
+    );
+    expect(chooseBotIntent(view, alwaysFirst)).toEqual({
+      type: "discover",
+      techs: ["Scanning Nature"],
+    });
+  });
+
+  it("experiments for an Idea when it can pay and has a tech left to discover", () => {
+    const resources = { ...NO_RESOURCES, Production: 3, Skill: 1, Culture: 1 };
+    const experimenting = {
+      ...hexAt("0,0", "Experimenting"),
+      effect: { Idea: 1, Production: -3, Skill: -1, Culture: -1 },
+    };
+    function intentHolding(discovered: ReadonlyArray<string>): GameIntent {
+      const cards = [{ card: 1, discovered, mastered: [], chosen: {} }];
+      return chooseBotIntent(
+        viewWith([experimenting], ownTribe(["0,0"], { food: 6, resources, cards })),
+        alwaysFirst,
+      );
+    }
+    expect(intentHolding(["Learning"])).toEqual({ type: "forage", at: "0,0" });
+    expect(intentHolding(["Learning", "Curiosity", "Scanning Nature"])).not.toEqual({
+      type: "forage",
+      at: "0,0",
+    });
+  });
+
+  it("works toward Production before it feeds its last unit, which it cannot lose", () => {
+    const production = {
+      ...hexAt("0,0", "Production"),
+      effect: { Production: 2, Skill: -2, Morale: -2, Health: -1 },
+    };
+    const tribe = {
+      food: 0,
+      health: 2,
+      resources: { ...NO_RESOURCES, Skill: 2, Morale: 2 },
+      cards: [{ card: 4, discovered: [], mastered: [], chosen: {} }],
+    };
+    const hexes = [production, hexAt("1,0", "Food")];
+    expect(chooseBotIntent(viewWith(hexes, ownTribe(["0,0"], tribe)), alwaysFirst)).toEqual({
+      type: "forage",
+      at: "0,0",
+    });
+    expect(chooseBotIntent(viewWith(hexes, ownTribe(["0,0", "1,0"], tribe)), alwaysFirst)).toEqual({
+      type: "forage",
+      at: "1,0",
+    });
+  });
+
+  it("gives up the resource it can spare the most of for the Idea of a summer morning", () => {
+    const resources = { ...NO_RESOURCES, Opportunity: 1, Skill: 2, Culture: 3 };
+    const view = {
+      ...viewWith([], ownTribe(["0,0"], { resources })),
+      waitingChoice: { kind: "make_room", by: 1, resource: "Idea" } as const,
+    };
+    expect(chooseBotIntent(view, alwaysFirst)).toEqual({ type: "make_room", makeRoom: "Culture" });
   });
 
   it("spends experience on Production when it can", () => {

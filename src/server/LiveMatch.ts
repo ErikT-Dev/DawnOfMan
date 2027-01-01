@@ -77,6 +77,9 @@ export class LiveMatch {
   readonly closeVote = (): CloseVote | null =>
     this.stage() === "running" ? this.closeVotes.current(Date.now()) : null;
 
+  readonly roundOfCloseVoteBy = (account: AccountId): number | null =>
+    this.stage() === "running" ? this.closeVotes.roundOfCallBy(account) : null;
+
   readonly dayActions = (): DayActions => this.memory?.room.dayActions ?? NO_DAY_ACTIONS;
 
   readonly start: StartMatch = async (accounts, dayActions) => {

@@ -5,7 +5,7 @@ import { heldTechNotes } from "./heldTechNotes";
 
 export function heldTechText(held: HeldCard, tech: CardTech): string {
   const status = held.discovered.includes(tech.name)
-    ? ["discovered", ...heldTechNotes(held, tech.name)].join(", ")
-    : "not discovered";
+    ? ["learned", ...heldTechNotes(held, tech.name)].join(", ")
+    : "not learned";
   return `${tech.name}, ${status}: ${cardText(tech.effect)}`;
 }

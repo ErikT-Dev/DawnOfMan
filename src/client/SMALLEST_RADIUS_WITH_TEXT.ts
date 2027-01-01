@@ -1,0 +1,1 @@
+export const SMALLEST_RADIUS_WITH_TEXT = 40;

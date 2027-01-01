@@ -5,20 +5,27 @@ import { SPIRIT_GUIDANCE_COST } from "../shared/SPIRIT_GUIDANCE_COST";
 import { SPIRIT_GUIDANCE_PRICES } from "../shared/SPIRIT_GUIDANCE_PRICES";
 import { SPIRIT_GUIDANCES } from "../shared/SPIRIT_GUIDANCES";
 import type { TribeView } from "../shared/TribeView";
+import { ActionButton } from "./ActionButton";
 import dialog from "./GameDialog.module.css";
 import { hexEffectText } from "./hexEffectText";
 import { StatText } from "./icons/StatText";
+import { MATCH_OVER } from "./MATCH_OVER";
 import { missingFoodPriceOf } from "./missingFoodPriceOf";
+import type { ReasonTexts } from "./ReasonTexts";
 import styles from "./TraditionsWindow.module.css";
+import { whyNotText } from "./whyNotText";
 
 type Props = {
   readonly view: PlayerView;
   readonly tribe: TribeView;
-  readonly canAct: boolean;
   readonly onSend: (intent: GameIntent) => void;
 };
 
-export function SpiritGuidanceList({ view, tribe, canAct, onSend }: Props): ReactElement {
+const GUIDANCE_REASONS: ReasonTexts = {
+  limit_reached: "Your tribe has already received this one.",
+};
+
+export function SpiritGuidanceList({ view, tribe, onSend }: Props): ReactElement {
   const received = SPIRIT_GUIDANCES.filter((number) => tribe.spiritGuidance.includes(number));
   return (
     <section className={styles["column"]}>
@@ -30,13 +37,15 @@ export function SpiritGuidanceList({ view, tribe, canAct, onSend }: Props): Reac
           const price =
             missingFoodPriceOf(view, { type: "receive_spirit_guidance", number }) ??
             hexEffectText(SPIRIT_GUIDANCE_PRICES[number]);
+          const check = view.own.actionChecks.spiritGuidances.find(
+            (candidate) => candidate.number === number,
+          )?.check;
           return (
             <li key={number}>
-              <button
-                type="button"
+              <ActionButton
+                whyNot={whyNotText(check ?? MATCH_OVER, GUIDANCE_REASONS)}
                 className={`${dialog["button"] ?? ""} ${styles["spiritGuidance"] ?? ""}`}
-                aria-label={`Receive spirit guidance ${String(number)}, ${price}`}
-                disabled={!canAct || received.includes(number)}
+                label={`Receive spirit guidance ${String(number)}, ${price}`}
                 onClick={() => {
                   onSend({ type: "receive_spirit_guidance", number });
                 }}
@@ -45,7 +54,7 @@ export function SpiritGuidanceList({ view, tribe, canAct, onSend }: Props): Reac
                 <span className={styles["price"]}>
                   <StatText text={price} tone="own-light" />
                 </span>
-              </button>
+              </ActionButton>
             </li>
           );
         })}

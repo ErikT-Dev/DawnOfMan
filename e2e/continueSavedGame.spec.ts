@@ -7,7 +7,6 @@ import { closedAtIn } from "./closedAtIn";
 import { closeVoteOn } from "./closeVoteOn";
 import { endOfMatchOn } from "./endOfMatchOn";
 import { endTurn } from "./endTurn";
-import { endTurnLosingAUnitIfAsked } from "./endTurnLosingAUnitIfAsked";
 import { expectNoLeaks } from "./expectNoLeaks";
 import { freshWindow } from "./freshWindow";
 import { latestViewIn } from "./latestViewIn";
@@ -127,7 +126,7 @@ test("a match closed by vote goes on in fresh windows from the same turn and clo
     const askedAt = Date.now();
     await acceptMatch([three, one]);
     const seenAt = Date.now();
-    await expect(one.page.getByText("Your turn")).toBeVisible();
+    await expect(one.page.getByText("Your turn", { exact: true })).toBeVisible();
     await expect(two.page.getByText(`${one.username}'s turn`)).toBeVisible();
     await expect(ownUnitOn(one.page, movedTo)).toBeVisible();
 
@@ -180,7 +179,7 @@ test("the others play on without a player who leaves, until the last one wins", 
   await leaveMatch(second.page);
   const farewell = second.page.getByRole("region", { name: "You left the match" });
   await expect(farewell.getByRole("button", { name: "Back to lobby" })).toBeVisible();
-  await expect(third.page.getByText("Your turn")).toBeVisible();
+  await expect(third.page.getByText("Your turn", { exact: true })).toBeVisible();
   for (const { page: window } of inOrder) {
     const tribe = window
       .getByRole("list", { name: "Tribes" })
@@ -192,7 +191,7 @@ test("the others play on without a player who leaves, until the last one wins", 
   await scoutAndMove(third.page, { request, code, players: 3 });
   await endTurn(third, first);
   await expect(first.page.getByRole("heading", { name: "Round 2", exact: true })).toBeVisible();
-  await endTurnLosingAUnitIfAsked(first, third);
+  await endTurn(first, third);
   await expect(second.page.getByText(`${third.username}'s turn`)).toBeVisible();
 
   await leaveMatch(third.page);

@@ -8,6 +8,7 @@ import { useRepeatedClick } from "./useRepeatedClick";
 
 export function useTileChoosing(
   choice: TileChoice | null,
+  isByGame: boolean,
   takeStep: (step: TileStep) => void,
 ): TileChoosing {
   const [chosen, setChosen] = useState<PickedTile | null>(null);
@@ -22,6 +23,7 @@ export function useTileChoosing(
   useEscapeKey(picked === null ? null : letGo);
   return {
     choice,
+    isByGame,
     picked,
     pick: (at) => {
       const tile = choice?.tiles.find((candidate) => candidate.at === at);

@@ -21,7 +21,7 @@ describe("DISCOVERY_DECKS", () => {
     const fromData = readYamlList("harness/spec/data/cards.yaml", "cards").map((entry) => ({
       card: entry["card"],
       age: entry["age"],
-      techs: techsOf(entry["techs"]),
+      techs: techsOf(entry["discoveries"]),
     }));
     const inDecks = DISCOVERY_DECKS.flatMap((deck, age) =>
       deck.map(({ card, techs }) => ({ card, age, techs })),

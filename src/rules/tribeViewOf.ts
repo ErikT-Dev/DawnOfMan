@@ -1,11 +1,14 @@
 import { abilityViewsOf } from "./abilityViewsOf";
+import { endOfTurnLossOf } from "./endOfTurnLossOf";
 import { endPointsOf } from "./endPointsOf";
 import { foodLimitOf } from "./foodLimitOf";
+import type { GameState } from "./GameState";
 import { hasTribeLeft } from "./hasTribeLeft";
 import { healthLimitOf } from "./healthLimitOf";
 import { resourceLimitOf } from "./resourceLimitOf";
 import type { HeldCard } from "../shared/HeldCard";
 import type { TribeView } from "../shared/TribeView";
+import type { UnitView } from "../shared/UnitView";
 import { holdingPlacesOf } from "./holdingPlacesOf";
 import { masterTargetsOf } from "./masterTargetsOf";
 import { namedTechEffectsOf } from "./namedTechEffectsOf";
@@ -13,23 +16,22 @@ import type { Tribe } from "./Tribe";
 import { upkeepCostOf } from "./upkeepCostOf";
 import { tradeResourcesOf } from "./tradeResourcesOf";
 import { upkeepLevelOf } from "./upkeepLevelOf";
+import { upkeepSumOf } from "./upkeepSumOf";
+
+function unitViewOf({ kind, at, movesUsed, isTapped, isNew }: UnitView): UnitView {
+  return { kind, at, movesUsed, isTapped, isNew };
+}
 
 function heldCardViewOf({ card, discovered, mastered, chosen }: HeldCard): HeldCard {
   return { card, discovered: [...discovered], mastered: [...mastered], chosen: { ...chosen } };
 }
 
-export function tribeViewOf(tribe: Tribe): TribeView {
+export function tribeViewOf(tribe: Tribe, state: GameState): TribeView {
   const named = namedTechEffectsOf(tribe);
   const effects = named.map(({ effect }) => effect);
   return {
     seat: tribe.seat,
-    units: tribe.units.map(({ kind, at, movesUsed, isTapped, isNew }) => ({
-      kind,
-      at,
-      movesUsed,
-      isTapped,
-      isNew,
-    })),
+    units: tribe.units.map(unitViewOf),
     food: tribe.food,
     foodLimit: foodLimitOf(tribe, effects),
     health: tribe.health,
@@ -46,6 +48,8 @@ export function tribeViewOf(tribe: Tribe): TribeView {
     upgrades: { ...tribe.upgrades },
     upkeepLevel: upkeepLevelOf(tribe, effects),
     upkeepCost: upkeepCostOf(tribe, effects),
+    upkeep: upkeepSumOf(tribe, effects),
+    endOfTurnLoss: endOfTurnLossOf(tribe, state),
     experience: tribe.experience,
     markedBoxes: [...tribe.markedBoxes],
     craft: tribe.craft,

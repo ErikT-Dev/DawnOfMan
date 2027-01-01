@@ -27,16 +27,8 @@
   padding: 12px 12px 10px;
 }
 
-.third {
-  grid-column: span 2;
-}
-
 .half {
   grid-column: span 3;
-}
-
-.twoThirds {
-  grid-column: span 4;
 }
 
 .full {
@@ -73,34 +65,6 @@
   font-size: var(--font-size-emphasis);
   font-weight: var(--font-weight-bold);
   line-height: 1.35;
-}
-
-.meter {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: var(--space-tiny) var(--space-small);
-  align-items: center;
-}
-
-.meter dd {
-  display: contents;
-}
-
-.meterValue {
-  justify-self: end;
-  font-weight: var(--font-weight-bold);
-}
-
-.meterTrack {
-  grid-column: 1 / -1;
-  height: 11px;
-  background: var(--colour-meter-track);
-  clip-path: var(--brush-stroke-long);
-}
-
-.meterFill {
-  display: block;
-  height: 100%;
 }
 
 .line {

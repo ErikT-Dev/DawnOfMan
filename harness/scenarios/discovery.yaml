@@ -189,7 +189,7 @@
       "1":
         holding_places: 3
 
-- name: A tech that says Can hold 1 discovery card more adds a holding place
+- name: A discovery that says Can hold 1 discovery card more adds a holding place
   covers: [D3.1]
   given:
     hexes: *map
@@ -230,7 +230,7 @@
     card_row: [3, 5, 6]
     decks: { "0": [8, 9] }
   when:
-    - { action: master, tech: Body Language }
+    - { action: master, discovery: Body Language }
     - { action: take_card, card: 3 }
   then:
     tribes:
@@ -244,7 +244,7 @@
           - { card: 2 }
           - { card: 3 }
 
-- name: A card with no techs discovered can be stolen for 3 Influence
+- name: A card with no discovery learned can be stolen for 3 Influence
   covers: [D4.1, A1.4]
   given:
     hexes: *map
@@ -310,7 +310,7 @@
   then:
     rejected: cannot_pay
 
-- name: A card with a discovered tech cannot be stolen
+- name: A card with a learned discovery cannot be stolen
   covers: [D4.1]
   given:
     hexes: *map
@@ -350,69 +350,7 @@
   then:
     rejected: holding_places_full
 
-- name: Discovering costs 1 Idea and 1 Action and discovers 2 techs in any order
-  covers: [D5.2, D5.3, A1.4]
-  given:
-    hexes: *map
-    tribes:
-      "1":
-        units: *twoUnits
-        resources: { Production: 1, Idea: 1 }
-        cards:
-          - { card: 1 }
-      "2": *other
-  when:
-    - { action: discover, techs: [Scanning Nature, Curiosity] }
-  then:
-    tribes:
-      "1":
-        resources: { Production: 1 }
-        action: 1
-        cards:
-          - { card: 1, discovered: [Scanning Nature, Curiosity] }
-
-- name: The two techs discovered can be on different cards
-  covers: [D5.2]
-  given:
-    hexes: *map
-    tribes:
-      "1":
-        units: *twoUnits
-        resources: { Production: 1, Idea: 1 }
-        cards:
-          - { card: 1 }
-          - { card: 2 }
-      "2": *other
-  when:
-    - { action: discover, techs: [Learning, Throwing] }
-  then:
-    tribes:
-      "1":
-        cards:
-          - { card: 1, discovered: [Learning] }
-          - { card: 2, discovered: [Throwing] }
-
-- name: The only tech left to discover can be discovered alone
-  covers: [D5.2, D6.1]
-  given:
-    hexes: *map
-    tribes:
-      "1":
-        units: *twoUnits
-        resources: { Production: 1, Idea: 1 }
-        cards:
-          - { card: 1, discovered: [Learning, Scanning Nature] }
-      "2": *other
-  when:
-    - { action: discover, techs: [Curiosity] }
-  then:
-    tribes:
-      "1":
-        complete: []
-        cards:
-          - { card: 1, discovered: [Learning, Scanning Nature, Curiosity] }
-
-- name: A card with no Master tech is complete once it is also mastered
+- name: A card with no Master discovery is complete once it is also mastered
   covers: [D6.1, D6.2, A2.1, A2.2]
   given:
     hexes: *map
@@ -444,11 +382,11 @@
           - { card: 1 }
       "2": *other
   when:
-    - { action: discover, techs: [Learning, Curiosity] }
+    - { action: discover, discoveries: [Learning] }
   then:
     rejected: cannot_pay
 
-- name: A tech already discovered cannot be discovered again
+- name: A discovery already learned cannot be learned again
   covers: [D5.2]
   given:
     hexes: *map
@@ -460,11 +398,11 @@
           - { card: 1, discovered: [Learning] }
       "2": *other
   when:
-    - { action: discover, techs: [Learning, Curiosity] }
+    - { action: discover, discoveries: [Learning] }
   then:
-    rejected: tech_not_held
+    rejected: discovery_not_held
 
-- name: A tech on a card the player does not hold cannot be discovered
+- name: A discovery on a card the player does not hold cannot be learned
   covers: [D5.2]
   given:
     hexes: *map
@@ -476,11 +414,11 @@
           - { card: 1 }
       "2": *other
   when:
-    - { action: discover, techs: [Learning, Rain Cover] }
+    - { action: discover, discoveries: [Rain Cover] }
   then:
-    rejected: tech_not_held
+    rejected: discovery_not_held
 
-- name: A discovered tech is in effect at once
+- name: A learned discovery is in effect at once
   covers: [D5.5, D7.1]
   given:
     hexes: *map
@@ -493,14 +431,14 @@
           - { card: 5 }
       "2": *other
   when:
-    - { action: discover, techs: [Berry Eating, Rain Cover] }
+    - { action: discover, discoveries: [Berry Eating] }
     - { action: forage, at: "0,0" }
   then:
     tribes:
       "1":
         food: 4
 
-- name: A Master tech is not in effect until it is mastered
+- name: A Master discovery is not in effect until it is mastered
   covers: [D5.5, D7.3]
   given:
     hexes: *map
@@ -515,14 +453,14 @@
           - { card: 9 }
       "2": *other
   when:
-    - { action: discover, techs: [Eating Earth, Digging] }
+    - { action: discover, discoveries: [Eating Earth] }
     - { action: forage, at: "0,1" }
   then:
     tribes:
       "1":
         health: 7
 
-- name: A Master tech is in effect once it is mastered
+- name: A Master discovery is in effect once it is mastered
   covers: [D5.5, D7.3, A2.2]
   given:
     hexes: *map
@@ -534,7 +472,7 @@
           - { card: 9, discovered: [Eating Earth] }
       "2": *other
   when:
-    - { action: master, tech: Eating Earth }
+    - { action: master, discovery: Eating Earth }
     - { action: forage, at: "0,1" }
   then:
     tribes:
@@ -545,7 +483,7 @@
         cards:
           - { card: 9, discovered: [Eating Earth], mastered: [Eating Earth] }
 
-- name: A choice between a Master effect and another is not a Master tech when the other is chosen
+- name: A choice between a Master effect and another is not a Master discovery when the other is chosen
   covers: [D6.3, D6.1, D7.5]
   given:
     hexes: *map
@@ -557,7 +495,7 @@
           - { card: 88, discovered: [Different Skills, Gender Division], mastered: [Gender Division] }
       "2": *other
   when:
-    - { action: discover, techs: [Collective Raising], choices: { Collective Raising: "Birth +1 Food" } }
+    - { action: discover, discoveries: [Collective Raising], choices: { Collective Raising: "Birth +1 Food" } }
   then:
     tribes:
       "1":
@@ -576,7 +514,7 @@
           - { card: 88, discovered: [Different Skills, Gender Division], mastered: [Gender Division] }
       "2": *other
   when:
-    - { action: discover, techs: [Collective Raising], choices: { Collective Raising: "master: increase Action count by 1" } }
+    - { action: discover, discoveries: [Collective Raising], choices: { Collective Raising: "master: increase Action count by 1" } }
   then:
     tribes:
       "1":
@@ -601,14 +539,14 @@
             chosen: { Collective Raising: "master: increase Action count by 1" }
       "2": *other
   when:
-    - { action: master, tech: Collective Raising }
+    - { action: master, discovery: Collective Raising }
   then:
     tribes:
       "1":
         complete: [88]
         age: 3
 
-- name: The choice of a tech whose whole choice is a Master effect is made when it is discovered
+- name: The choice of a discovery whose whole choice is a Master effect is made when it is learned
   covers: [D6.3, D7.5]
   given:
     hexes: *map
@@ -621,17 +559,17 @@
       "2": *other
   when:
     - action: discover
-      techs: [Shamanism, Psychedelics]
-      choices: { Shamanism: "Culture +1 Culture", Psychedelics: "Health +1 Health" }
+      discoveries: [Psychedelics]
+      choices: { Psychedelics: "Health +1 Health" }
   then:
     tribes:
       "1":
         cards:
           - card: 29
-            discovered: [Shamanism, Psychedelics]
-            chosen: { Shamanism: "Culture +1 Culture", Psychedelics: "Health +1 Health" }
+            discovered: [Psychedelics]
+            chosen: { Psychedelics: "Health +1 Health" }
 
-- name: A Choose one tech cannot be discovered without its choice
+- name: A Choose one discovery cannot be learned without its choice
   covers: [D6.3, D7.5]
   given:
     hexes: *map
@@ -643,11 +581,11 @@
           - { card: 29 }
       "2": *other
   when:
-    - { action: discover, techs: [Shamanism, Medicine Man] }
+    - { action: discover, discoveries: [Shamanism] }
   then:
     rejected: invalid_choice
 
-- name: The related techs printed on a card have no effect
+- name: The related discoveries printed on a card have no effect
   covers: [D1.3]
   given:
     hexes: *map
@@ -666,3 +604,173 @@
       "1":
         food: 3
         resources: { Production: 1, Skill: 2 }
+
+- name: One Idea and 1 Action learn one discovery
+  covers: [D5.2, D5.3, A1.4]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *twoUnits
+        resources: { Production: 1, Idea: 1 }
+        cards:
+          - { card: 1 }
+      "2": *other
+  when:
+    - { action: discover, discoveries: [Curiosity] }
+  then:
+    tribes:
+      "1":
+        resources: { Production: 1 }
+        action: 1
+        cards:
+          - { card: 1, discovered: [Curiosity] }
+
+- name: Learning two discoveries takes the action twice and a second Idea
+  covers: [D5.2, TB1.3]
+  given:
+    hexes:
+      - { at: "0,0", hex: 1 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "5,0", hex: 23 }
+    tribes:
+      "1":
+        units: *twoUnits
+        resources: { Production: 3, Skill: 1, Culture: 1, Idea: 1 }
+        cards:
+          - { card: 2 }
+      "2": *other
+  when:
+    - { action: discover, discoveries: [Throwing] }
+    - { action: forage, at: "0,0" }
+    - { action: discover, discoveries: [Hand Using] }
+  then:
+    tribes:
+      "1":
+        resources: {}
+        action: 0
+        cards:
+          - { card: 2, discovered: [Throwing, Hand Using] }
+
+- name: A second discovery without a second Idea is refused
+  covers: [D5.2, A1.5]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *twoUnits
+        resources: { Production: 1, Idea: 1 }
+        cards:
+          - { card: 1 }
+      "2": *other
+  when:
+    - { action: discover, discoveries: [Learning] }
+    - { action: discover, discoveries: [Curiosity] }
+  then:
+    rejected: cannot_pay
+
+- name: Two discoveries at once are refused
+  covers: [D5.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *twoUnits
+        resources: { Production: 1, Idea: 1 }
+        cards:
+          - { card: 1 }
+      "2": *other
+  when:
+    - { action: discover, discoveries: [Learning, Curiosity] }
+  then:
+    rejected: invalid_choice
+    tribes:
+      "1":
+        resources: { Production: 1, Idea: 1 }
+        action: 2
+
+- name: A discovery must be named to learn one
+  covers: [D5.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *twoUnits
+        resources: { Production: 1, Idea: 1 }
+        cards:
+          - { card: 1 }
+      "2": *other
+  when:
+    - { action: discover, discoveries: [] }
+  then:
+    rejected: invalid_choice
+
+- name: The last discovery left on a card is learned like any other
+  covers: [D5.2, D6.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *twoUnits
+        resources: { Production: 1, Idea: 1 }
+        cards:
+          - { card: 1, discovered: [Learning, Scanning Nature] }
+          - { card: 2 }
+      "2": *other
+  when:
+    - { action: discover, discoveries: [Curiosity] }
+  then:
+    tribes:
+      "1":
+        resources: { Production: 1 }
+        action: 1
+        cards:
+          - { card: 1, discovered: [Learning, Scanning Nature, Curiosity] }
+          - { card: 2 }
+
+- name: The discovery can be on any card the player holds
+  covers: [D5.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *twoUnits
+        resources: { Production: 1, Idea: 1 }
+        cards:
+          - { card: 1, discovered: [Learning] }
+          - { card: 2 }
+          - { card: 3 }
+      "2": *other
+  when:
+    - { action: discover, discoveries: [Greens Eating] }
+  then:
+    tribes:
+      "1":
+        cards:
+          - { card: 1, discovered: [Learning] }
+          - { card: 2 }
+          - { card: 3, discovered: [Greens Eating] }
+
+- name: The Idea of a summer morning learns a discovery for 1 Action like any other
+  covers: [D5.1, T1.3]
+  given:
+    round: 2
+    turn: 2
+    hexes: *map
+    tribes:
+      "1":
+        units: *twoUnits
+        cards:
+          - { card: 1 }
+      "2": *other
+  when:
+    - { action: end_turn, by: 2 }
+    - { action: discover, by: 1, discoveries: [Curiosity] }
+  then:
+    round: 3
+    tribes:
+      "1":
+        resources: { Production: 1 }
+        action: 1
+        cards:
+          - { card: 1, discovered: [Curiosity] }

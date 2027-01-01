@@ -6,6 +6,7 @@ import { sampleTribe } from "../shared/testing/sampleTribe";
 import { deliverView } from "./testing/deliverView";
 import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { openGameScreen } from "./testing/openGameScreen";
+import { selectInTribe } from "./testing/selectInTribe";
 
 function openWithView(view: PlayerView): void {
   const rooms = new FakeGameRooms();
@@ -14,11 +15,7 @@ function openWithView(view: PlayerView): void {
 }
 
 function selectUnitOnForest(): void {
-  fireEvent.click(
-    within(screen.getByRole("list", { name: "Your units" })).getByRole("button", {
-      name: "Human in Forest",
-    }),
-  );
+  selectInTribe("Human in Forest");
 }
 
 function bottomBar(): HTMLElement {
@@ -62,7 +59,7 @@ describe("GameScreen selected hex panel and bottom bar", () => {
     selectUnitOnForest();
     const board = within(screen.getByRole("region", { name: "Human in Forest" })).getByRole("img");
     expect(board.getAttribute("alt")).toContain(
-      "foraging gives +5 Food (improved); you have a tech for its food type",
+      "foraging gives +5 Food (improved); you have a discovery for its food type",
     );
     expect(screen.getByLabelText("Hex board").textContent).toContain("Foraging gives+5 Food");
   });
@@ -89,8 +86,7 @@ describe("GameScreen selected hex panel and bottom bar", () => {
         sampleTribe(2, []),
       ],
     });
-    const settlements = within(bottomBar()).getByRole("list", { name: "Your settlements" });
-    fireEvent.click(within(settlements).getByRole("button", { name: "Village in Meadows" }));
+    selectInTribe("Village in Meadows");
     expect(bottomBar().textContent).toContain("SelectedVillage in Meadows");
     const hex = screen.getByRole("region", { name: "Village in Meadows" });
     expect(
@@ -110,6 +106,7 @@ describe("GameScreen selected hex panel and bottom bar", () => {
 
   it("shows the selected unit and End turn in the bottom bar", () => {
     openWithView(sampleView(1));
+    fireEvent.click(screen.getByRole("button", { name: "Map hex 0,0" }));
     expect(bottomBar().textContent).not.toContain("Selected");
     selectUnitOnForest();
     expect(bottomBar().textContent).toContain("SelectedHuman in Forest");
@@ -127,7 +124,7 @@ describe("GameScreen selected hex panel and bottom bar", () => {
     expect(within(window).getByRole("list", { name: "Card row" })).toBeDefined();
     const close = within(window).getByRole("button", { name: "Close" });
     expect(close.matches(":focus")).toBe(true);
-    const lastButton = within(window).getByRole("button", { name: "Take · -1 Influence, card 9" });
+    const lastButton = within(window).getByRole("button", { name: "Master" });
     lastButton.focus();
     fireEvent.keyDown(lastButton, { key: "Tab" });
     expect(close.matches(":focus")).toBe(true);

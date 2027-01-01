@@ -1,7 +1,13 @@
 import { useCallback, useRef, useState, type RefObject, type WheelEvent } from "react";
+import { DRAG_DISTANCE } from "../DRAG_DISTANCE";
+import { cameraShowing } from "./cameraShowing";
+import { keepMapInView } from "./limit/keepMapInView";
+import { panToTheEdge } from "./limit/panToTheEdge";
 import type { MapCamera } from "./MapCamera";
 import type { MapCameraControl } from "./MapCameraControl";
 import type { MapPointerHandlers } from "./MapPointerHandlers";
+import type { MapRoom } from "./MapRoom";
+import { panCamera } from "./panCamera";
 import type { ScreenOffset } from "./ScreenOffset";
 import { zoomCamera } from "./zoomCamera";
 
@@ -9,16 +15,18 @@ type DragStart = ScreenOffset & { readonly camera: MapCamera };
 
 type ChangeCamera = (change: (current: MapCamera) => MapCamera) => void;
 
+type PanCamera = (from: MapCamera, x: number, y: number) => MapCamera;
+
 type Gesture = {
   readonly camera: MapCamera;
   readonly roomCentre: ScreenOffset;
   readonly changeCamera: ChangeCamera;
+  readonly pan: PanCamera;
   readonly dragStart: RefObject<DragStart | null>;
   readonly hasDragged: RefObject<boolean>;
 };
 
 const ZOOM_STEP = 1.25;
-const DRAG_DISTANCE = 4;
 const CENTRE: ScreenOffset = { x: 0, y: 0 };
 const PRIMARY_BUTTON = 0;
 const PAN_STEP = 120;
@@ -34,19 +42,11 @@ function offsetFromRoomCentre(
   };
 }
 
-function panCamera(camera: MapCamera, x: number, y: number): MapCamera {
-  return { ...camera, panX: camera.panX + x, panY: camera.panY + y };
-}
-
-function stepInside(value: number, reach: number): number {
-  const most = Math.max(0, reach);
-  return Math.min(most, Math.max(-most, value)) - value;
-}
-
 function pointerHandlersOf({
   camera,
   roomCentre,
   changeCamera,
+  pan,
   dragStart,
   hasDragged,
 }: Gesture): MapPointerHandlers {
@@ -72,7 +72,7 @@ function pointerHandlersOf({
         return;
       }
       hasDragged.current = true;
-      changeCamera(() => panCamera(start.camera, x, y));
+      changeCamera(() => pan(start.camera, x, y));
     },
     onPointerUp: () => {
       dragStart.current = null;
@@ -86,9 +86,15 @@ function pointerHandlersOf({
   };
 }
 
-export function useMapCamera(roomCentre: ScreenOffset, openingCamera: MapCamera): MapCameraControl {
+export function useMapCamera(room: MapRoom | null, openingCamera: MapCamera): MapCameraControl {
   const [movedCamera, setMovedCamera] = useState<MapCamera | null>(null);
-  const camera = movedCamera ?? openingCamera;
+  function limited(unlimited: MapCamera): MapCamera {
+    return room === null ? unlimited : keepMapInView(unlimited, room);
+  }
+  function pan(from: MapCamera, x: number, y: number): MapCamera {
+    return room === null ? panCamera(from, x, y) : panToTheEdge(from, { x, y }, room);
+  }
+  const camera = limited(movedCamera ?? openingCamera);
   const dragStart = useRef<DragStart | null>(null);
   const hasDragged = useRef(false);
   const unlessDragged = useCallback<MapCameraControl["unlessDragged"]>(
@@ -100,7 +106,7 @@ export function useMapCamera(roomCentre: ScreenOffset, openingCamera: MapCamera)
     [],
   );
   function changeCamera(change: (current: MapCamera) => MapCamera): void {
-    setMovedCamera((current) => change(current ?? openingCamera));
+    setMovedCamera((current) => limited(change(limited(current ?? openingCamera))));
   }
   return {
     camera,
@@ -111,25 +117,31 @@ export function useMapCamera(roomCentre: ScreenOffset, openingCamera: MapCamera)
       changeCamera((current) => zoomCamera(current, 1 / ZOOM_STEP, CENTRE));
     },
     panUp: () => {
-      changeCamera((current) => panCamera(current, 0, PAN_STEP));
+      changeCamera((current) => pan(current, 0, PAN_STEP));
     },
     panDown: () => {
-      changeCamera((current) => panCamera(current, 0, -PAN_STEP));
+      changeCamera((current) => pan(current, 0, -PAN_STEP));
     },
     panLeft: () => {
-      changeCamera((current) => panCamera(current, PAN_STEP, 0));
+      changeCamera((current) => pan(current, PAN_STEP, 0));
     },
     panRight: () => {
-      changeCamera((current) => panCamera(current, -PAN_STEP, 0));
+      changeCamera((current) => pan(current, -PAN_STEP, 0));
     },
     bringIntoView: (place, reach) => {
-      const x = stepInside(place.x, reach.x);
-      const y = stepInside(place.y, reach.y);
-      if (x !== 0 || y !== 0) {
-        setMovedCamera(panCamera(camera, x, y));
+      const shown = cameraShowing(camera, { place, reach, limited });
+      if (shown !== camera) {
+        setMovedCamera(shown);
       }
     },
     unlessDragged,
-    pointerHandlers: pointerHandlersOf({ camera, roomCentre, changeCamera, dragStart, hasDragged }),
+    pointerHandlers: pointerHandlersOf({
+      camera,
+      roomCentre: room?.offset ?? CENTRE,
+      changeCamera,
+      pan,
+      dragStart,
+      hasDragged,
+    }),
   };
 }

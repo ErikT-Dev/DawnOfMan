@@ -1,6 +1,7 @@
 export const MEASURED_INVARIANTS = [
   "one-unit-per-hex",
   "unit-limits",
+  "order-holds-every-piece",
   "units-on-face-up-hexes",
   "face-up-stays-face-up",
   "one-turn-at-a-time",
@@ -9,6 +10,8 @@ export const MEASURED_INVARIANTS = [
   "views-hide-hidden-information",
   "views-hide-the-shoreline",
   "views-show-open-information",
+  "offered-actions-are-legal",
+  "forecast-matches-the-end-of-turn",
   "state-version-moves-only-when-seen",
   "saved-state-loads",
   "discovery-cards-conserved",

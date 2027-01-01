@@ -1,10 +1,5 @@
 import type { BesideBox } from "./BesideBox";
-
-type Screen = {
-  readonly width: number;
-  readonly height: number;
-  readonly scale: number;
-};
+import type { ScaledScreen } from "./ScaledScreen";
 
 type Place = {
   readonly left: number;
@@ -16,7 +11,7 @@ const LARGEST_WIDTH = 640;
 const HEIGHT_PER_WIDTH = 136 / 200;
 const GAP = 12;
 
-export function largePicturePlace(beside: BesideBox, screen: Screen): Place {
+export function largePicturePlace(beside: BesideBox, screen: ScaledScreen): Place {
   const right = beside.right / screen.scale;
   const left = beside.left / screen.scale;
   const middle = (beside.top + beside.bottom) / 2 / screen.scale;

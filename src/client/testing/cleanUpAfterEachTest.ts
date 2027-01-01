@@ -1,7 +1,7 @@
 import { cleanup } from "@testing-library/react";
 import { afterEach } from "vitest";
 import { leaveBrowserAsNew } from "./leaveBrowserAsNew";
-import "./stubScrolling";
+import "./stubLayout";
 
 afterEach(() => {
   cleanup();

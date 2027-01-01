@@ -6946,3 +6946,354 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      Health as lost, and the engine follows the steps of T5 to know whether 0 is reached. The button's total counts all units, as the note says. Gains after the upkeep are not taken off.
   18. **The map's limit** holds for the opening view and after a change of the window's size too, or the map could stand where it cannot be dragged. The fog is the same large hexagon in every match (`FOG_HEXES`), so the limit gives nothing away.
 - **Where:** `docs/plan/phase-19-discoveries-map-buttons-and-upkeep.md`, D18; the spec and the code in phase 19. Readiness is phase 20 from now on.
+
+## Q214. Settled by the starter of phase 19
+
+- **From:** the starter of phase 19 (2026-12-30), who compared the phase file with the owner's note, the approved sketches, the spec and the code.
+- **Questions and solutions.** All easy to undo.
+  1. **How the Discover message names one discovery.** Stored action logs are read with the same schema as new messages (`GAME_ACTION_SCHEMA`), and old logs hold lists of 2. The message keeps its list `techs`; the engine refuses every list
+     that does not name exactly 1, with `invalid_choice`. So old logs load as they are, and the scenario "two at once are refused" can be played. `PROTOCOL_VERSION` still goes to 17, because an old page would send 2. Option: one name in place of
+     the list, with a second schema for old logs.
+  2. **The start of a turn.** The note selects "the untapped unit with the lowest number", and passes over units that can do nothing. At the start the first untapped unit that can do something is selected; when none can, the first untapped one;
+     when all are tapped, none. Option: always the first untapped one, from which the selection would jump on at once.
+  3. **Opening the page again in the middle of the own turn** selects a unit in the same way, since the selection is not kept anywhere. Option: nothing selected.
+  4. **When the selection stays.** After every action that leaves the selected unit able to act, also one that is not the unit's (learning, taking a card). A selected settlement or other tile stays selected too. Ending the turn clears it. When the
+     selected unit is lost, the next in line follows, as when it is tapped. Option: only after the unit's own actions.
+  5. **Forage on the map when there is something to choose.** Today the choices are fields in the tile's panel, filled in before the click. The Forage button on the map opens a small window with the same fields, "Forage" and "Cancel", and nothing is
+     done before "Forage". It opens for a Plenty tile that needs a choice, and when the resources foraging gives do not all fit. Option: forage at once with what the panel's fields say, which the player may not see while the chat is open.
+  6. **Which grey buttons a unit has.** One button for each kind of action. "Rebuild" stands there once for each lost level, and once in grey when none is lost. The two buttons for attacking a settlement (take, destroy) show only beside an enemy
+     settlement, as variants of Attack. The tribe's Exhaust and Recover stay with every unit. Scout stands in the bottom bar while a unit of the player is selected. After the match, and for a player who left, the buttons are gone, as today.
+     Option: every variant in grey, up to 5 buttons more on every unit.
+  7. **The close vote's reason.** The room's view does not say that the player has already called a vote in this round (SV1.4). It gets one field for it, seen only by that player.
+  8. **10 % and the corners of the map.** By calculation, 10 % outside is not enough to show a tile at a corner of the fog whole: that takes 13 to 15 %. The note asks for "about 10%" and for every tile at the edge to be reachable. The limit is 10 %, and
+     only towards the corners as much more as the outermost tile needs. The same holds when the map is zoomed out so far that more than 10 % shows by itself. Option: a strict 10 %, with a corner tile partly under a panel.
+  9. **Names of files and budgets.** The scenario files `techs.yaml` and `settlement-techs.yaml` become `discovery-effects.yaml` and `settlement-discoveries.yaml`, and the two budgets keep their ids but get names without "tech", since the owner sees them in
+     the harness report. The keys `techs:` in `data/cards.yaml` change with the spec. Renamed scenarios keep the phase they had in `harness/required.yaml` (TE-04).
+  10. **The rulebook page is published once for items 1 and 3.** Its own texts (`tools/rulebook/`) change together with the spec in item 1.1. Item 3 then changes nothing on it.
+- **Where:** `docs/plan/phase-19-discoveries-map-buttons-and-upkeep.md`, Progress; the spec in item 1.1, the code in the items named there.
+
+## Q215. Settled while the spec of phase 19 was written (item 1.1)
+
+- **From:** the builder of item 1.1 (2026-12-30).
+- **Questions and solutions.** All easy to undo.
+  1. **Greyed out buttons are a rule of their own, UI2.12,** with the order of the reasons (Q213.6), because they hold for the whole match. UI2.2, UI2.5 and UI2.6 point to it. Option: repeat it in each of those rules.
+  2. **"Give up" on the board stays hidden until the resources are full.** It is a choice that goes with another button, not an action, so it is not greyed out. Option: always there, in grey.
+  3. **A conquered settlement goes to the end of its new tribe's list,** like a new one (UI2.7). Option: none in the note.
+- **Where:** `harness/spec/screens.md`, UI2.6, UI2.7 and UI2.12.
+
+## Q216. Settled while the scenarios of phase 19 were written (item 1.2)
+
+- **From:** the builder of item 1.2 (2026-12-30).
+- **Questions and solutions.** All easy to undo.
+  1. **The Food bar when a city brings in Food.** The note says that this Food "is counted first", and also that the stripes show "what the upkeep cost takes, up to all the Food the player has". The city's Food pays first, so the stripes show only what is gone of the Food the
+     tribe has now. UI2.6 says so. Option: the whole price, at most all the Food, which would show Food as lost that is still there afterwards.
+  2. **An action with several possible tiles or targets** gives the reason of the one that comes nearest to being possible, in the order of UI2.12. Option: the first target, or "no tile" whenever one tile is not possible.
+  3. **"With what is missing"** (UI2.12) names each part of the price the player has too little of, with the amount they must have: "Needs 4 Influence". Health is 1 more than the price, since 1 must be left (A1.7). Food is named when Health cannot pay for what is missing
+     (A1.6). Option: only the difference.
+  4. **Another player's choice in the player's own turn** (an escape, C3) gives "a choice must be finished first", although the engine answers `not_your_turn`. It is the player's turn, so the other sentence would be untrue. Option: "not your turn".
+  5. **An order that is refused** (UI2.7), with a piece missing, named twice or not the player's own, always gets `invalid_choice`. Option: a code for each case.
+- **Where:** `harness/HARNESS.md`, UI2.6, `unavailable-actions.yaml`, `end-of-turn-forecast.yaml`, `tribe-order.yaml`.
+
+## Q217. How the bots play with one discovery for each Idea (phase 19, item 2.1)
+
+- **From:** the builder of item 2.1 (2026-12-30).
+- **Questions and solutions.** Bots play only in tests. All easy to undo.
+  1. **Matches between bots took too long.** One Idea now teaches half as much, and 2 bots needed up to 531 rounds. The limit of 400 stays. The bots now learn on the card with the fewest discoveries left, gain Ideas on Experimenting hexes when they hold enough
+     Production, give up what they need least for the Idea of a summer morning (before, at random, also the Idea itself), and look for undiscovered land when what they need is not on the map. Option: a higher limit, which is the owner's choice.
+  2. **A tribe's last unit** cannot be lost (TB3.3), so its bot works for Production before Food, and pays for it down to 1 Health. Before, such a tribe foraged Food for hundreds of rounds. Option: feed it first, as before.
+  3. **Two seeds in the simulator's own tests** are others, as in Q180.3: the old ones no longer reach a choice that runs out of time and an escape. What the tests expect is unchanged.
+- **Where:** `src/bots/`, `tools/simulator/simulateMatch.test.ts`.
+
+## Q218. Choosing the one discovery in the Discoveries window (phase 19, item 2.2)
+
+- **From:** the builder of item 2.2 (2026-12-30).
+- **Questions and solutions.** All easy to undo.
+  1. **One choice over all cards held.** A round mark stands beside every discovery that can be learned, in place of a tick box. Choosing another one, also on another card, moves the choice, and only the button of that card can be used. Option: a
+     Learn button beside every discovery, which UI2.1 does not say.
+  2. **The button says "Discover"**, without a number, since it is always 1. The card's number is in its name for screen readers. While the server answers, the message is "Learning the discovery.". Option: the discovery's name on the button.
+- **Where:** `src/client/OwnCards.tsx`, `OwnCardTech.tsx`, `DiscoverButton.tsx`.
+
+## Q219. "Learned" in place of "discovered" on the cards (phase 19, item 3.1)
+
+- **From:** the builder of item 3.1 (2026-12-30).
+- **Question.** The screens marked a discovery on a held card "Discovered" or "Not discovered". Q213.2 says that a discovery is learned, and only names the action, its button and the scenarios' words as unchanged.
+- **Solution.** The marks and the messages say "learned"; the button stays "Discover", and tiles are still "discovered". Easy to undo. Option: keep "Discovered" on the cards.
+- **Where:** `src/client/OwnCardTech.tsx`, `heldTechText.ts`, `REASON_TEXTS.ts`.
+
+## Q220. The words of the renamed scenarios (phase 19, item 3.2)
+
+- **From:** the builder of item 3.2 (2026-12-30).
+- **Question.** With "tech" replaced word for word, names read "A discovered discovery is in effect at once" and "discovers 1 discovery".
+- **Solution.** About a discovery the names say "learn" and "learned", as the spec does (D5). The action `discover` and the field `discovered` stay (Q213.2). Only the names change, not what a scenario tests. Easy to undo. Option: word for word.
+- **Where:** `harness/scenarios/`, `harness/required.yaml`, `harness/HARNESS.md`.
+
+## Q221. The reasons for a unit's actions (phase 19, item 4.1)
+
+- **From:** the builder of item 4.1 (2026-12-30).
+- **Questions and solutions.** All easy to undo.
+  1. **An enemy that is too strong.** UI2.12 has "there is no tile or target for it", but an enemy stands there. The reason is `strength_too_low`, before the price, as the engine checks it. Option: "no target".
+  2. **Upgrade.** Without a settlement on the unit's hex nobody can say which level is meant. It is locked until villages or cities are unlocked; after that the reason is that nothing can be upgraded on this hex (`cannot_build_here`). Option: always the second.
+  3. **Rebuild with nothing lost** is locked until any settlement level is unlocked, and then has no target. Option: always "no target".
+  4. **Attacking a settlement has a reason of its own**, one for "take" and "destroy" together, since both cost the same. It is in the view only beside another tribe's settlement (UI2.5). Attack without a settlement keeps its own reason.
+  5. **Domesticate has one reason**, that of the kind that comes nearest; kinds already domesticated do not count unless both are.
+- **Where:** `src/rules/actionChecksOf.ts` and the files it uses, `src/shared/ActionChecks.ts`.
+
+## Q222. The reasons for the tribe's actions and the close vote (phase 19, item 4.2)
+
+- **From:** the builder of item 4.2 (2026-12-30).
+- **Questions and solutions.** All easy to undo.
+  1. **"Use all boxes again" with no used box** has no target. The engine answers `box_marked`, whose sentence says that a box is used, which would be untrue. Option: the engine's code.
+  2. **A box that costs too much** says how much experience it needs ("Needs 5 Experience"), like every other price. Option: only that it cannot be paid.
+  3. **An ability that taps a unit** says "tapped" when every unit of its kind is tapped, and "no target" when the tribe has none. An ability that needs a settlement has no target without one, and drawing a card has none when the deck is empty. Option: `invalid_choice`, as the
+     engine answers, which tells the player nothing.
+  4. **The close vote's field** (Q214.7) is the round in which the player last called a vote, `calledCloseVoteInRound`, seen only by that player. `closeVoteRefusalOf` compares it with the round of the match. Option: the reason itself; the server would then have to send the room's view
+     again at every new round.
+  5. **The simulator checks the offers of the player whose turn it is after every 4th step**, not after every step, to keep `check-time` low. Option: every step. Replaced by Q245.2.
+- **Where:** `src/rules/actionChecksOf.ts` and the files it uses, `src/shared/ActionChecks.ts`, `src/shared/closeVoteRefusalOf.ts`, `tools/simulator/findOfferedActionProblems.ts`; a new scenario in `unavailable-actions.yaml`.
+
+## Q223. The order in the saved state, and matches saved before it (phase 19, item 5.1)
+
+- **From:** the builder of item 5.1 (2026-12-30).
+- **Questions and solutions.** The saved format itself is hard to undo after the deploy (Q213.1); the rest is easy.
+  1. **How the order is kept.** Every unit and settlement of a tribe has a number (`id`) that it keeps for the whole match, and the tribe has the list of these numbers in its order (`pieceOrder`) and the next free number (`nextPieceId`). A lost piece's number is not
+     given to another one, so the screen can follow a unit when it moves (item 11). Option: a place on each piece, which changes for all later pieces when one is added.
+  2. **No view shows the numbers or the order yet**, not even the player's own; item 5.2 adds them to `own`.
+  3. **How a match says that it cannot be replayed.** The replay export has a new field `isReplayable`. It is true only when the match was saved in the present version from its start. A migrated match has `migratedFrom: 9` in its stored setup, which its replay record keeps too.
+     Option: only the version number, which would say 10 for such a match.
+  4. **Only version 9 is migrated.** A room saved in any other older version closes, as before. The migration is one write when the room wakes for the first time after the deploy.
+- **Where:** `src/rules/withPiecesNumbered.ts`, `withNewUnit.ts`, `withNewSettlement.ts`, `withoutPiece.ts`; `src/server/migrateSavedMatch.ts`, `withPieceOrder.ts`, `exportedReplayOf.ts`; the test `src/server/migratedMatch.test.ts` with two saves made by the code on master.
+
+## Q224. Changing the order of the tribe: messages and time (phase 19, item 5.2)
+
+- **From:** the builder of item 5.2 (2026-12-30).
+- **Questions and solutions.** All easy to undo.
+  1. **Time that has run out.** UI2.7 lets a player change the order at any time, also in another player's turn; TL3.3 refuses every message after the player's deadline, and after a turn that ran out it does so until that player's next turn. Changing the order is therefore
+     never out of time: it uses no clock and decides nothing. UI2.7 now says "or after their own time has run out", with a scenario. Option: refuse it until the player's next turn.
+  2. **What the message names.** The new order is the list of the pieces' numbers (`id`, Q223), which only their own player's view holds, in `own.pieces`. An unknown number, one missing or one twice gives `invalid_choice`. Option: name kinds and tiles, which change with every move.
+  3. **An order equal to the present one is accepted** like any other and counts as an action; the screen need not send it. Option: refuse it.
+  4. **The simulator changes orders in the random matches only** (`reorderShare` 0.03, a quarter of them wrong), with random numbers of its own, so the matches that measure the rounds and the budgets play out as before. Option: in all matches.
+- **Where:** `src/rules/changeOrder.ts`, `ownPiecesOf.ts`, `apply.ts`; `src/server/handleActionMessage.ts`; `tools/simulator/reorderStep.ts`; `harness/spec/screens.md` UI2.7; `harness/scenarios/tribe-order.yaml`.
+
+## Q225. What the end of the turn will take (phase 19, item 6.2)
+
+- **From:** the builder of item 6.2 (2026-12-31).
+- **Questions and solutions.** All easy to undo.
+  1. **Health that comes in before upkeep** (a city on a Health tile, or "When [Leader] was connected to your unit +1 Health") pays first, as Food from a city does (Q216.1). UI2.6 only counted 1 for each thing missing and 2 for each unit on an Inhospitable tile; it now adds "less the
+     Health that comes in before upkeep". Option: only the sum of what is lost, which would show more Health as lost than is gone afterwards.
+  2. **While a tribe chooses the unit it loses at the end of its turn,** the stripes show what the steps still to come would take, with one unit fewer. Which unit it will be is not known yet, so one that does not stand on an Inhospitable tile is taken as lost, if there is one. UI2.6 says what
+     the stripes show then. Option: no stripes until the unit is chosen.
+- **Where:** `src/rules/endOfTurnLossOf.ts`, `src/shared/EndOfTurnLoss.ts`; `harness/spec/screens.md` UI2.6; `tools/simulator/findForecastProblems.ts`.
+
+## Q226. The events that matter to a unit after the match (phase 19, item 7)
+
+- **From:** the builder of item 7 (2026-12-31).
+- **Question and solution.** Easy to undo. UI2.2 shows the red mark on every Inhospitable tile with units of the player and does not say what happens when the match is over. The mark says what the player loses when they end their turn, which is no longer true then, so after the match
+  no mark, "Move (free)" or "+1" is shown, as the stripes of upkeep go too (Q213.16). In another player's turn the marks stay. UI2.2 now says so, with a scenario. Option: keep the red mark on the finished map.
+- **Where:** `src/rules/eventHintsOf.ts`; `harness/spec/screens.md` UI2.2; `harness/scenarios/event-hints.yaml`.
+
+## Q227. Greyed out buttons in the tile's panel and the bottom bar (phase 19, item 8.1)
+
+- **From:** the builder of item 8.1 (2026-12-31).
+- **Questions and solutions.** All easy to undo.
+  1. **While the game asks the player for a choice** (making room, losing a unit, an escape), the bottom bar shows that choice where the units and Scout stand, as before, since there is no room for both. Everything in the tile's panel stays, greyed out, and so does End turn. UI2.7 says so now.
+     Option: Scout in grey beside the choice.
+  2. **End turn can be used after "Scout" is pressed and before the first tile is uncovered,** because nothing has been paid and the rules allow it. It was hidden then. Option: greyed out, although no rule refuses it.
+  3. **"Domesticate" is one grey button** while no tile is in reach. When there is one, a button stands there for each kind that has a tile, as before. Option: always one for animals and one for grains.
+  4. **Trade stands with every unit,** as before, like Exhaust and Recover, although only a Human within trade range makes it possible. UI2.5 says so now. Option: only with a Human.
+  5. **A trade that takes resources costs Influence for them,** which the view's reason does not know: it is about the trade itself. A trade with too many resources is still answered by the message above the board. Option: a price for every selection of resources in the view.
+- **Where:** `src/client/ActionButton.tsx`, `unitTileActionsOf.ts`, `unitIntentsOf.ts`, `ScoutButton.tsx`, `BottomBar.tsx`; `harness/spec/screens.md` UI2.5 and UI2.7.
+
+## Q228. Greyed out buttons on the board, in the windows and in the menu (phase 19, item 8.2)
+
+- **From:** the builders of item 8.2 (2026-12-31).
+- **Questions and solutions.** All easy to undo.
+  1. **A trade that takes resources costs Influence for them (TR1.5).** The view now gives the reason for each number of resources taken, so the buttons turn grey as soon as the resources ticked cost too much. This replaces Q227.5. UI2.5 says so, with a scenario. Option: a message after the click.
+  2. **What was hidden on the player's own board stays there in grey** (UI2.12): turning Influence into craft, the experience boxes, "Use all again" while no box is used, and abilities that are used up or have nothing to work on, also in another player's turn or while a choice waits.
+     The choices of what to give up still show only when the player can act. Option: hide what is used up.
+  3. **"Master" is one grey button** while there is nothing to master, as with "Domesticate" (Q227.3). UI2.8 says so. Option: no button.
+  4. **"Discover" is grey until a discovery is chosen on its card,** with the sentence "Choose a discovery on this card first."; a reason from the rules comes first. UI2.8 says so. Option: a message after the click.
+  5. **After the match, and for a player who has left it,** the board and the tile's panel have no action buttons (UI2.5), but the windows Discoveries and Traditions can still be opened, and their buttons stay in grey, as they did before. UI2.8 says so. Option: hide them.
+  6. **The view's `boardActions` goes,** because `actionChecks` says the same with the reason. Two scenarios of `board-help.yaml` now check `why_not` in place of `board_actions`, with the same meaning, and the field leaves `HARNESS.md`. The message's shape changes under `PROTOCOL_VERSION` 17, which this phase raised already. Option: keep both.
+  7. **Buttons that answer a question stay as they are:** the answers to a close vote and leaving the match are switched off only while the server's answer is awaited.
+- **Where:** `src/rules/tradeChecksOf.ts`; `src/client/ActionButton.tsx` and the buttons that use it, `ABILITY_REASON_TEXTS.ts`, `SHORT_REASON_TEXTS.ts`; `harness/spec/screens.md` UI2.5 and UI2.8; `harness/scenarios/unavailable-actions.yaml` and `board-help.yaml`.
+
+## Q229. How the limit of the map is worked out (phase 19, item 9.1)
+
+- **From:** the builder of item 9.1 (2026-12-31).
+- **Questions and solutions.** All easy to undo.
+  1. **What counts as outside.** The map's jagged edge is taken as the 6 straight sides of a hexagon with the same area as all its tiles. Counted tile by tile, 9 to 11 % of the map area is outside at the sides and at the 4 corners at the top and bottom, and 12 to 15 % at the left and
+     right corners. Option: count every tile's own edge, which allows no smooth line to slide along.
+  2. **When more than 10 % shows by itself,** the map moves from the middle only as far as is needed to see the outermost tiles whole. When all of them are seen, it stays in the middle. Option: hold it in the middle always, with some tiles under a panel.
+  3. **A drag that goes beyond the edge and comes back.** The map moves again when the pointer is back at the place it holds the map by, so that place stays under the pointer. The next drag starts at the edge. Option: the map turns back at once, and the pointer then holds another place.
+- **Where:** `src/client/map/limit/`, `src/client/map/useMapCamera.ts`.
+
+## Q230. Bringing a tile at the map's edge into view (phase 19, item 9.2)
+
+- **From:** the builder of item 9.2 (2026-12-31).
+- **Questions and solutions.** Easy to undo.
+  1. **The limit and the card with the scouting steps.** The card lies over the top of the map area. A tile at the top edge can be brought to about 10 % of the height below the top, and the card covers about 17 %. The spec says that the limit holds every time the game moves the map, so the limit goes first:
+     at the opening zoom the card can cover about half of such a tile. The player can move the map sideways or zoom in. Option: let the map go further down by the height of the card while it is there; it would then slide back when the card goes.
+- **Where:** `src/client/map/cameraShowing.ts`, `src/client/map/useMapCamera.ts`.
+
+## Q231. A drag against a slanting part of the map's edge (phase 19, before item 16)
+
+- **From:** the builders of items 9.1 and 9.2, settled 2026-12-31.
+- **Question.** UI2.2 says that dragging further does nothing. A drag straight to the side against a slanting part of the edge still moved the map up or down along it, up to about 100 px a drag, because the map went to the nearest allowed place.
+- **Solution.** The spec stands and the code changes. A drag or an arrow key moves the map only the way it goes: straight to the side, it stops at the edge. A drag at an angle still moves the map along the edge, or it would get stuck there; UI2.2 now says so.
+  Options: let the map slide on, and say so in the spec; or stop every drag dead at the edge. Easy to undo.
+- **Where:** `src/client/map/limit/panToTheEdge.ts`, `src/client/map/useMapCamera.ts`; `harness/spec/screens.md` UI2.2.
+
+## Q232. The check within its time again (phase 19, before item 14.2)
+
+- **From:** the fixer of `check-time` (2026-12-31). The check took 5.13 of its 5 minutes on a quiet computer. It now takes 4.0 to 4.1. No match, seed, scenario, invariant or limit changed.
+- **Questions and solutions:**
+  1. **The rules engine does less for the same answers.** What the cards of a tribe do is read ahead at the start, for each discovery and number of masterings, instead of every time (`techReadingsOf.ts`). While it is not a player's turn, the reasons why their units cannot act are no longer all worked out and then replaced by "not your turn".
+     The 34 simulated matches give exactly the same results as before, and 6,466 views from 10 of them are the same to the letter. The server needs about half the time for an action. Option: the engine as it was, and a check over its time. Easy to undo.
+  2. **The simulator compares views with a comparison of its own** (`isSameData.ts`), twice as fast as the one of Node on a late view, and tested to give the same answers. It checks the same after every step. Option: Node's own. Easy to undo.
+  3. **ESLint runs as two steps side by side:** the source, and everything else (`lint:source`, `lint:others`). Together they look at the same 3,525 files, once each, with the same rules. Option: one step, which ended after the harness. Easy to undo.
+  4. **The site scenarios use 4 local servers instead of 5** on 8 threads (still 2 on GitHub), and the simulator starts with its longest matches. More at once only made everything slower. Easy to undo.
+- **Tried and left out:** playing each long match in two halves side by side (no faster, as the processor is already full), and running ESLint with its own workers (each reads all types again).
+- **Where:** `src/rules/`, `tools/simulator/`, `tools/harness/SITE_SCENARIO_SERVERS.ts`, `package.json`.
+
+## Q233. The texts of the Events window (phase 19, item 14.2)
+
+- **From:** the builder of item 14.2 (2026-12-31).
+- **Questions and solutions.** Easy to undo.
+  1. **One source for the texts.** The tile's panel (UI2.5) now says what its event does in the words of the Events window, after the event's name. They are longer than the ones it had. Option: the short texts stay in the panel, as a second source.
+  2. **Icons.** The approved picture has icons only for Food, Health, Opportunity and Culture. UI2.9 wants one before every stat the game screen names, so Birth, Experimenting, Production, Influence, Strength, Action and Waterbody have theirs too: the spec wins. Option: an exception in UI2.9.
+- **Where:** `src/client/EVENT_SPOT_TEXTS.ts`, `EventColumn.tsx`, `EventsWindow.tsx`, `SelectedHexPanel.tsx`.
+
+## Q234. What the entries of "Your tribe" show (phase 19, item 10.1)
+
+- **From:** the builder of item 10.1 (2026-12-31).
+- **Questions and solutions.** All easy to undo.
+  1. **The number of a tapped unit** is at 80 % and not at 60 % as in the approved sketch: at 60 % its contrast is 3.2, below the 4.5 every text on the screen must have. Option: 60 %, with an exception for this text.
+  2. **One icon for all settlement levels.** The game has no icon of its own for a village or a city, so in the step with icons all three show the settlement's icon. The full text on pointing, and the name for screen readers, tell them apart. That step comes only with very many settlements. Option: two new icons.
+  3. **", new" stays** behind the name of a new unit, as today, until the step with icons. The note and UI2.7 say only what happens to ", tapped". Option: leave it out with the tile.
+  4. **The full text on pointing** comes only when the entry shows less than that: when it is tapped or the list has gone a step further. Otherwise it would repeat the same words. It also comes when the keyboard reaches the entry. Option: always.
+- **Where:** `src/client/TribeList.tsx`, `TribeEntryButton.tsx`, `TribeList.module.css`, `useShownInEntries.ts`.
+
+## Q235. Changing the order of "Your tribe" (phase 19, item 10.2)
+
+- **From:** the builder of item 10.2 (2026-12-31).
+- **Questions and solutions.** All easy to undo.
+  1. **The keys.** UI2.7 says "with the keyboard" and names no keys. Shift with the left or right arrow key moves the entry that has the focus one place; the arrow keys alone move the map, and Alt with them goes back a page in the browser. The order is sent once, when Shift is let go or the focus leaves the entry, so a long way costs one action and one row, not one per step. The entry's tooltip names the keys when the keyboard reaches it, and screen readers hear each new place ("Human is now 2 of 7."). Option: Space to pick up and put down, which would take the place of selecting with Space.
+  2. **The mark while the server has not answered** (FE-04) is a dashed line around the moved entry, beside the usual message "Changing the order.". The new order stays until the view that holds it arrives, because the server's answer comes just before that view and the list would jump back for a moment. Option: only the message.
+  3. **A second change made before the answer** waits and is sent after it; sent at once, the server would refuse it as `stale_state`. Option: no change is possible while one waits. Q245.3 widens this to every action.
+  4. **Escape during a drag** puts the entry back, and nothing is sent. Option: a drag can only be let go.
+  5. **The others slide aside** in 0.14 seconds; with `prefers-reduced-motion` they are in their new places at once, and the dragged entry still follows the mouse. Option: no sliding for anyone.
+- **Where:** `src/client/useTribeReordering.ts`, `useHeldEntry.ts`, `useMovedEntry.ts`, `useMovedAside.ts`, `reorderingHandlersOf.ts`, `GameStore.ts` (`acceptedOrder`).
+
+## Q236. Where the selection goes (phase 19, item 11.1)
+
+- **From:** the builder of item 11.1 (2026-12-31).
+- **Questions and solutions.** All easy to undo.
+  1. **Nobody left to act.** UI2.7 says that nothing new is selected. A tapped unit then stays selected; when the selected unit is lost, nothing is. Option: the lost unit's tile stays selected.
+  2. **A unit and a settlement on one tile.** The selection is of the tile, whose panel holds the unit's actions, so it follows the unit, also when the settlement was clicked in the list. Option: tell the two apart.
+  3. **Double clicks and held keys.** The panel used to close after each action. Now it stays or shows the next unit, so a double click on "Forage the land" would have foraged with two units. The second click of a double click takes no action in the panel, and a key held down presses no action button again. On the map the second click no longer selects or takes the selection away, so a double click on a tile to move to leaves the unit selected. Option: only the buttons on the map (Q213.9).
+  4. **Choices made in the panel** (what to give up, Plenty's choice, resources of a trade) go back to their start after an accepted action, as they did when the panel closed. After a refused action they stay. Option: they stay until changed.
+- **Where:** `src/client/tileSelectionAfter.ts`, `nextUnitInLine.ts`, `useSelectedHex.ts`, `hexClicksOf.ts`, `UnitActions.tsx`, `ActionButton.tsx`, `useStateUntilNextVersion.ts`.
+
+## Q237. How a turn begins with a unit (phase 19, item 11.2)
+
+- **From:** the builder of item 11.2 (2026-12-31).
+- **Questions and solutions.** All easy to undo.
+  1. **Find.** UI2.10 said that a match opens with Find, and UI2.7 that a turn begins with a selected unit. The unit's panel takes the place of Find, also of a Find opened over a tile, as a click in the list does; only an open chat stays. So the first player of a match sees the panel at once. "Find" brings it back. Option: an open Find stays too.
+  2. **A choice in the morning.** While the game asks for it, nothing is selected; the first unit is selected after it. What the player selects themselves meanwhile stays. Option: the first unit all the same.
+  3. **What was selected before the turn.** A tile the player looked at during another player's turn gives way to the first unit. Option: it stays.
+  4. **The keyboard.** When the game selects a unit, the keyboard focus stays where it is, on a button too. Only when it was on something that is gone, and no window is open, does it go to the first glowing tile. Option: always the first glowing tile, as after a selection by the player.
+- **Where:** `src/client/tileSelectionAfter.ts`, `firstUnitOfTurn.ts`, `useSelectedHex.ts`, `useListedTile.ts`, `usePlaceUnderTribes.ts`, `shouldFocusTiles.ts`; UI2.7 and UI2.10 in `harness/spec/screens.md`.
+
+## Q238. Forage and Hunt on the map (phase 19, item 12.1)
+
+- **From:** the builder of item 12.1 (2026-12-31).
+- **Questions and solutions.** All easy to undo.
+  1. **When the window opens.** The page cannot work out by itself whether the resources fit (FE-02), so the view names the tiles where foraging could give more than fits (`own.overflowingForages`). On a Plenty tile it looks at every choice, so there the window may offer to give something up that a choice of Food does not need. A second Idea is no question, since no room can be made for it (TB1.3). Option: the window opens whenever the pool is full.
+  2. **The price for missing Food** (UI2.11) stands on a small dark tag just above "Forage", since "-3 Food -2 Health" beside the word would cover the Move label of the next tile. It covers the lower edge of the tile above. Option: icons with numbers only, on the button.
+  3. **Small zooms.** The approved picture is for the default zoom at 1920x1080. Where hexes are smaller, down to the zoom at which labels lose their words, the text of the two buttons shrinks from 13 to 10 px and their sides get narrower, or they would cover the Move labels at the left and right. They stay at least 24 px high. Option: hide them at such zooms, which at 1280x720 would hide them in the opening view.
+  4. **While an answer is awaited** for a move, a forage or a hunt, the two buttons are gone, as the Move labels are; they come back when the action is refused. Option: they stay, and a second click would be refused.
+  5. **The window's buttons.** "Cancel" stands at the top right, where other windows have "Close". The window closes by itself when the unit can no longer forage. Option: "Cancel" beside "Forage", with "Close" as well.
+  6. **A sentence of the scouting steps** said "so click “Stay here”.". It now says "so let it stay where it is.", since the label is only "Stay". The check of the painted font's letters also took this sentence for the text of a button and refused its quotation marks. Option: "so click “Stay”.", with that check made more exact.
+- **Where:** `src/rules/overflowingForagesOf.ts`; `src/client/useUnitMapActions.ts`, `unitMapButtonsOf.ts`, `UnitMapButtons.tsx`, `unitButtonStyle.ts`, `ForageWindow.tsx`.
+
+## Q239. Scout on the map (phase 19, item 12.2)
+
+- **From:** the builder of item 12.2 (2026-12-31).
+- **Questions and solutions.** All easy to undo.
+  1. **The price for missing Food** (UI2.11) stands on the same small dark tag as at "Forage", above each "Scout". On the tiles at the left of the unit it reaches to the left, or it would lie under "Forage" at small zooms. Option: only one tag for all the Scout buttons.
+  2. **Names for screen readers** give the direction from the unit: "Scout, north-east of Human in Meadows". The undiscovered tiles have no name of their own that tells them apart. Option: none.
+  3. **While the scouting waits for its answer,** the "Move" labels are gone too, and not only the three buttons, since a scouting that has begun is finished before anything else. They come back when it is refused. Option: they stay, and a click on one is refused.
+- **Where:** `src/client/unitMapButtonsOf.ts`, `UnitMapButtons.tsx`, `unitButtonStyle.ts`, `useUnitMapActions.ts`, `useGameChoices.ts`.
+
+## Q240. The red mark on Inhospitable tiles (phase 19, item 13.1)
+
+- **From:** the builder of item 13.1 (2026-12-31).
+- **Questions and solutions.** All easy to undo.
+  1. **Small zooms.** The mark is 27 px at the approved zoom and grows and shrinks with the map, but never below 24 px, so it can always be pointed at. It shows at every zoom, since UI2.2 names no exception for it. Option: hide it where labels have no words.
+  2. **Where the explanation opens.** At the right of the mark as in the picture, and at the left when the mark is in the right half of the map; downwards in the upper half and upwards in the lower half. So it stays in view and moves along with the map. Option: always at the right.
+  3. **A click on the mark** only shows the explanation. The rest of the tile is clicked as before. Option: it selects the unit too.
+  4. **The last step of a scouting** from such a tile: at small zooms the label "Stay" lies over the left edge of the mark. Option: move the mark off its corner.
+- **Where:** `src/client/InhospitableMarks.tsx`, `InhospitableMark.tsx`, `EventExplanation.tsx`, `warningMarkStyle.ts`, `explanationSideOf.ts`; `public/map/warning.svg`.
+
+## Q241. "Move (free)", "Forage +1" and "Hunt +1" on the map (phase 19, item 13.2)
+
+- **From:** the builder of item 13.2 (2026-12-31).
+- **Questions and solutions.** All easy to undo.
+  1. **No room for the longer words.** Under a hex radius of 74 px, as in the opening view at 1280x720, "Forage +1" and "Hunt +1" do not fit side by side between the "Move (free)" labels. There "Hunt +1" stands under "Forage +1", over the unit's picture. Option: smaller words side by side, which would be under 10 px.
+  2. **A red mark at the left.** When the tile at the left has the red mark, the two buttons stand under each other at every zoom, or "Forage +1" would cover the mark. Option: cover a part of it.
+  3. **"Forage +1" stands 40 px left of the tile's middle** at the approved zoom, not 55 px as in the sketch, since it would cover "Move (free)" on the tile at the left, which the sketch did not have. "Hunt +1" is where the sketch has it. Option: 55 px whenever that tile has no label.
+  4. **Where the explanation opens.** Above or below its label, to the side where there is room, so that the label stays readable. Option: beside it, as at the red mark.
+  5. **What "+1" says.** "Foraging here gives 1 Food more", with the tile's own forage type; where the player chooses, "Foraging here also gives 1 Food, Health, Opportunity or Culture, as you choose"; and "Hunting here gives 1 Food more". The sketch names no words. Option: none.
+  6. **Far zoomed out,** where labels have no words, a free move has a mark in the event's colour. Its name and its explanation still say that it is free. Option: the gold mark.
+- **Where:** `src/client/MapLabel.tsx`, `moveChoiceOf.ts`, `plentyHintOf.ts`, `unitButtonLayoutOf.ts`, `unitButtonStyle.ts`, `TileButtons.module.css`; `art/map/pieces/label.mjs`.
+
+## Q242. The upkeep button and the stripes (phase 19, item 15.1)
+
+- **From:** the builder of item 15.1 (2027-01-01).
+- **Questions and solutions.** All easy to undo.
+  1. **The longest total at 1280x720.** The board is too narrow there for Food, Culture and Opportunity on 2 lines beside "Upkeep (level 15)" in the approved letter sizes, so they stand on 3 lines. This happens only from level 14 on; at 1920x1080 and above it is 2 lines, as in the approved picture. Option: smaller letters.
+  2. **The warning on another tribe's board.** "You will lose a unit" would be about the wrong tribe there, so it says "Will lose a unit". UI2.6 now says so. Option: with the player's name, for which there is no room at 1280x720.
+  3. **Words for screen readers.** After the amount they hear "4 would be lost if the turn ended now" in place of "−4". Option: only the number.
+- **Where:** `src/client/UpkeepButton.tsx`, `upkeepTotalText.ts`, `trackMetersOf.ts`, `MeterAmounts.tsx`, `MeterBar.tsx`, `TrackMeters.module.css`; UI2.6 in `harness/spec/screens.md`.
+
+## Q243. The Upkeep window (phase 19, item 15.2)
+
+- **From:** the builder of item 15.2 (2027-01-01).
+- **Questions and solutions.** All easy to undo.
+  1. **A level that has reached a limit.** The tables can add up to more than 16 or less than -5, and then do not match the level shown. The small line under the trail then also says "Everything below adds up to 21, but the level stays between -5 and 16." UI2.6 says so now. Option: say nothing.
+  2. **Icons before every stat,** the window's title included, because UI2.9 asks for them everywhere; the approved picture has them only in the sum and the trail (as in Q233.2). Option: icons only where the picture has them.
+  3. **The words about another tribe:** "It pays now:", "Bob's tribe" on the trail and the column "Tribe" in place of "You". Option: the player's name everywhere, which can be too long for the one line of the sum and for the column.
+  4. **At 1280x720 the parts of the window stand a little closer together,** so that all of it shows without scrolling. Option: the approved distances, with scrolling.
+- **Where:** `src/client/UpkeepWindow.tsx`, `UpkeepSumLine.tsx`, `UpkeepTrail.tsx`, `UpkeepTable.tsx`, `UPKEEP_ROW_TEXTS.ts`, `upkeepTextsFor.ts`, `GameDialog.tsx`; UI2.6 in `harness/spec/screens.md`.
+
+## Q244. The browser tests on GitHub (phase 19, findings F1 to F5)
+
+- **From:** the fixer of F1 and F2 (2027-01-01).
+- **Questions and solutions.** All easy to undo.
+  1. **Labels that touched on Linux only.** Chrome on Linux rounds the width of every letter to whole pixels, so "Forage" was 3 px wider there than on Windows and lay up to 0.2 px over the next label. The labels on the map now ask for exact letter widths (`text-rendering: geometricPrecision`), since they grow and shrink with the zoom. Nothing changes on Windows. Option: smaller words or other places for the two buttons.
+  2. **A third part for the browser tests.** The second part at 1920x1080 ran past its limit of 20 minutes 3 times in a row, with every test that ran passing: the phase has more tests, and GitHub's computers were up to 1.9 times as slow as the day before. Every size now runs in 3 jobs in place of 2. The tests and the limit stay the same; each extra job costs about 2 minutes to set up. Option: a limit of 30 minutes.
+- **Where:** `src/client/TileButtons.module.css`; `.github/workflows/check.yml`.
+
+## Q245. Settled after the review of phase 19 (findings R1, R2 and R5)
+
+- **From:** the fixer of R1 to R5 (2027-01-01).
+- **Questions and solutions.** All easy to undo.
+  1. **Why an enemy beside the unit cannot be attacked.** UI2.12 knew only "no tile or target", so the button said that no enemy was there. It now gives `cannot_enter` when the enemy's tile cannot be entered (C2.1) and `invalid_choice` when the enemy is in a settlement, whose own buttons stand beside it (UI2.5), next to
+     `strength_too_low` (Q221.1). With several enemies, the one that comes nearest to being possible counts: too strong, then the tile, then the settlement. Beside an empty settlement there is still no enemy unit. The buttons for the settlement also say when its tile cannot be entered. Both codes were reasons
+     already, so the message keeps its shape. UI2.12 says so, with 6 scenarios. Option: one sentence that is always true.
+  2. **The check of what a view offers** runs after every step that changes the match, for every player, and no longer after every 4th step for one player (Q222.5). A step that changes nothing would only repeat the check. The simulator alone takes 71 seconds in place of 56, and the check 4.38 of its 5 minutes, in place of 4.09 to 4.21. Option: the sample, named in the invariant.
+  3. **A change of order made while any action waits** is sent after the view that answers it. Before, it waited only for another change of order (Q235.3), and one made right after a Forage or Move was refused with "The game had moved on.". Option: no change is possible while an answer is awaited.
+- **Where:** `src/rules/attackChecksOf.ts`, `checkOfAttempts.ts`; `src/client/UNIT_ACTION_REASON_TEXTS.ts`, `GameStore.ts`, `tribeOrderOf.ts`, `useMovedEntry.ts`; `tools/simulator/findOutcomeProblems.ts`; UI2.12 in `harness/spec/screens.md`; `harness/scenarios/unavailable-actions.yaml`; `harness/invariants.yaml`.
+
+## Q246. The harness run on GitHub within its time, and the browser test of the map's edge (phase 19, findings F7 and F8)
+
+- **From:** the fixer of F7 and F8 (2027-01-01).
+- **What was measured** (this computer, phase-end counts): the simulator takes 337 of the harness run's 381 seconds; the site scenarios run beside it and are done after 89. No single part stands out: the checks after each step take two thirds of the simulator's time, the server's own work a fifth. The other steps of `npm run check` beside it add about 40 seconds here, on 8 threads; GitHub's computers have 4.
+- **Questions and solutions.** All easy to undo.
+  1. **The rules engine and the simulator do less for the same answers.** What whole cards with at most one mastering do is read ahead too, a price is worked out only when it is shown, a face-up tile is in sight without looking at its neighbours, and the check of hidden tiles works out only the reasons it compares. No match, seed, check or limit changed, and the 136 simulated matches give exactly the same results as before. The simulator takes 278 seconds alone, the harness run 317. Option: the engine as it was.
+  2. **Tried and left out:** more matches side by side (no faster, much slower with 8), other memory settings for Node and another comparison of views (no faster).
+     Remembering what each tribe's cards do between calls would save about 14 % more, but the rules engine may keep nothing between calls (AR-02), so only the owner could allow it.
+  3. **The phase-end harness run has a job of its own on GitHub**, in Check and in Deploy, so it no longer shares a computer with ESLint, the type check and the others. `npm run check` there runs the ordinary counts as well, as on this computer. Nothing is checked less: the same counts, scenarios and limits, and Deploy waits for both jobs. Option: one job, with less room under the limit.
+  4. **The harness log says how long the site scenarios and the simulation took**, so a slow run on GitHub can be explained.
+  5. **The map does not pass its edge (F8); the test was wrong.** The two pictures of the failed run differ only in the ring around a "Scout" button. The drag began on that button and gave it the focus, and the arrow key made the browser show the ring, as it should for players who use the keyboard. Whether a button lies there depends on the random island. The test now drops the focus after its drags. Option: none; the ring belongs there.
+- **Where:** `src/rules/` (`cardReadingsOf.ts`, `cardEffectsOf.ts` and others), `tools/simulator/`, `tools/harness/`, `.github/workflows/`, `e2e/mapView.spec.ts`.

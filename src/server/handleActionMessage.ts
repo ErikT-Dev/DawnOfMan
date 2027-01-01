@@ -219,6 +219,8 @@ function intentOf(message: ActionMessage): GameIntent {
       };
     case "escape":
       return { type: "escape", path: message.path };
+    case "change_order":
+      return { type: "change_order", order: [...message.order] };
   }
 }
 
@@ -247,7 +249,7 @@ export function handleActionMessage(
   if (earlier !== undefined) {
     return { room, reply: earlier, views: [], accepted: null };
   }
-  if (isOutOfTime(room.state, player.seat, receivedAt)) {
+  if (message.type !== "change_order" && isOutOfTime(room.state, player.seat, receivedAt)) {
     return rejectAction(room, player.seat, message.actionId, "out_of_time");
   }
   if (message.stateVersion !== player.stateVersion) {

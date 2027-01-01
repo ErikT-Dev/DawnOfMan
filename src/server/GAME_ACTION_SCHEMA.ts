@@ -2,6 +2,7 @@ import * as v from "valibot";
 import type { GameAction } from "../rules/GameAction";
 import { ATTACK_INTENT_ENTRIES } from "../shared/ATTACK_INTENT_ENTRIES";
 import { BUILD_INTENT_ENTRIES } from "../shared/BUILD_INTENT_ENTRIES";
+import { CHANGE_ORDER_INTENT_ENTRIES } from "../shared/CHANGE_ORDER_INTENT_ENTRIES";
 import { CREATE_INTENT_ENTRIES } from "../shared/CREATE_INTENT_ENTRIES";
 import { DOMESTICATE_INTENT_ENTRIES } from "../shared/DOMESTICATE_INTENT_ENTRIES";
 import { ADOPT_TRADITION_INTENT_ENTRIES } from "../shared/ADOPT_TRADITION_INTENT_ENTRIES";
@@ -71,6 +72,7 @@ export const GAME_ACTION_SCHEMA: v.GenericSchema<unknown, GameAction> = v.varian
   v.object({ ...MAKE_ROOM_INTENT_ENTRIES, ...LOGGED_ENTRIES }),
   v.object({ ...LOSE_UNIT_INTENT_ENTRIES, ...LOGGED_ENTRIES }),
   v.object({ ...ESCAPE_INTENT_ENTRIES, ...LOGGED_ENTRIES }),
+  v.object({ ...CHANGE_ORDER_INTENT_ENTRIES, ...LOGGED_ENTRIES }),
   v.object({ type: v.literal("end_turn"), ...LOGGED_ENTRIES }),
   v.object({ type: v.literal("time_out"), ...LOGGED_ENTRIES }),
   v.object({ type: v.literal("close_match"), ...LOGGED_ENTRIES }),

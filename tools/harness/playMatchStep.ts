@@ -67,7 +67,12 @@ async function sendMatchStep(
   const stateVersion = await currentStateVersion(context, connection, player);
   const sentAt = connection.messages().length;
   connection.send(
-    clientMessageForStep(step, { token, actionId: step.action_id ?? randomUUID(), stateVersion }),
+    clientMessageForStep(step, {
+      token,
+      actionId: step.action_id ?? randomUUID(),
+      stateVersion,
+      pieces: latestViewIn(connection.messages())?.own.pieces ?? [],
+    }),
   );
   const reply = await replyAfter(connection, sentAt, `the reply to ${step.action} of ${name}`);
   if (reply !== "accepted" && !(await isConnected(context, player))) {

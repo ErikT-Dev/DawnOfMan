@@ -5,6 +5,7 @@ import { MATCH_SETUP_SCHEMA } from "./MATCH_SETUP_SCHEMA";
 import type { MatchReplay } from "./MatchReplay";
 import { readStoredJson } from "./readStoredJson";
 import type { RoomSql } from "./RoomSql";
+import { SAVE_SCHEMA_VERSION } from "./SAVE_SCHEMA_VERSION";
 
 const REPLAY_ROW_SCHEMA = v.object({
   schemaVersion: v.number(),
@@ -29,10 +30,12 @@ function latestReplayIn(sql: RoomSql): MatchReplay | null {
     return null;
   }
   const { schemaVersion, seed, setup, actionLog } = v.parse(REPLAY_ROW_SCHEMA, row);
+  const playedWith = readStoredJson(setup, MATCH_SETUP_SCHEMA);
   return {
     schemaVersion,
+    isReplayable: schemaVersion === SAVE_SCHEMA_VERSION && playedWith.migratedFrom === undefined,
     seed,
-    setup: readStoredJson(setup, MATCH_SETUP_SCHEMA),
+    setup: playedWith,
     actionLog: readStoredJson(actionLog, ACTION_LOG_SCHEMA),
   };
 }

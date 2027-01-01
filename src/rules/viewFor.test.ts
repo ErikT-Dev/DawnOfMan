@@ -1,13 +1,16 @@
 import { describe, expect, it } from "vitest";
+import { NO_OWN_VIEW } from "../shared/NO_OWN_VIEW";
 import { NO_TILE_CHOICES } from "../shared/NO_TILE_CHOICES";
 import { createMatch } from "./createMatch";
 import { createStateFromGiven } from "./createStateFromGiven";
 import { hexDistance } from "./hexDistance";
 import { sharedViewOf } from "./sharedViewOf";
 import { START_FOOD_PRICES } from "./testing/START_FOOD_PRICES";
+import { upkeepPartsOf } from "./upkeepPartsOf";
 import { viewFor } from "./viewFor";
 
-const NOT_SCOUTING = { hexesPerScouting: 2, scouting: null } as const;
+const { overflowingForages, eventHints, scouting } = NO_OWN_VIEW;
+const UNEVENTFUL = { overflowingForages, eventHints, scouting, hexesPerScouting: 2 };
 const STATE = createStateFromGiven({
   round: 2,
   turn: 2,
@@ -38,6 +41,8 @@ const STATE_ONLY_TRIBE_FIELDS: ReadonlyArray<string> = [
   "turnHunts",
   "freeMovesUsed",
   "departure",
+  "pieceOrder",
+  "nextPieceId",
 ];
 
 describe("viewFor", () => {
@@ -59,6 +64,14 @@ describe("viewFor", () => {
       { Food: 0, Culture: 0, Opportunity: 0 },
       { Food: 1, Culture: 0, Opportunity: 0 },
     ];
+    const upkeepTotals = [
+      { Food: 2, Culture: 0, Opportunity: 0 },
+      { Food: 3, Culture: 0, Opportunity: 0 },
+    ];
+    const endOfTurnLosses = [
+      { food: 2, health: 0, willLoseUnit: false },
+      { food: 3, health: 0, willLoseUnit: false },
+    ];
     const abilities = [
       [],
       [
@@ -76,9 +89,18 @@ describe("viewFor", () => {
       ...Object.fromEntries(
         Object.entries(tribe).filter(([field]) => !STATE_ONLY_TRIBE_FIELDS.includes(field)),
       ),
+      units: tribe.units.map((unit) => ({ ...unit, id: undefined })),
+      settlements: [],
       endPoints: endPoints[index],
       upkeepLevel: upkeepLevels[index],
       upkeepCost: upkeepCosts[index],
+      upkeep: {
+        parts: upkeepPartsOf(tribe),
+        partsAddUpTo: upkeepLevels[index],
+        foodForUnits: 2,
+        total: upkeepTotals[index],
+      },
+      endOfTurnLoss: endOfTurnLosses[index],
       holdingPlaces: 3,
       abilities: abilities[index],
       tradeResources: [],
@@ -132,23 +154,11 @@ describe("viewFor", () => {
   });
 
   it("asks Plenty's choice on the viewer's own settlement hex turned into Birth this turn, for that viewer only", () => {
-    const given = createStateFromGiven({
+    const state = createStateFromGiven({
       hexes: [{ at: "0,0", hex: 2 }],
-      tribes: { 1: { units: [{ at: "0,0" }] }, 2: { units: [] } },
+      tribes: { 1: { units: [{ at: "0,0" }], settlements: [{ level: "settlement", at: "0,0" }], settlementBirthHex: "0,0" }, 2: { units: [] } },
       events: ["Empty", "Empty", "Forest"],
     });
-    const state = {
-      ...given,
-      tribes: given.tribes.map((tribe) =>
-        tribe.seat === 1
-          ? {
-              ...tribe,
-              settlements: [{ level: "settlement", at: "0,0" }] as const,
-              settlementBirthHex: "0,0" as const,
-            }
-          : tribe,
-      ),
-    };
     expect(viewFor(state, 1, 0).hexes).toEqual([
       expect.objectContaining({ at: "0,0", needsPlentyChoice: true }),
     ]);
@@ -175,18 +185,18 @@ describe("viewFor", () => {
         },
       },
     });
-    expect(viewFor(state, 1, 0).own).toEqual({
+    expect({ ...viewFor(state, 1, 0).own, actionChecks: undefined }).toEqual({
       foodPrices: START_FOOD_PRICES,
       hexes: [
         { at: "0,0", effect: { Food: 3 }, hasFoodTypeTech: false },
         { at: "3,0", effect: { Food: 4 }, hasFoodTypeTech: true },
       ],
+      pieces: [{ kind: "unit", id: 1, unitKind: "Human", at: "0,0" }],
       learnings: {
         bonuses: [],
         lasting: [],
       },
       stealPrices: [],
-      boardActions: { boxes: [], clearMarks: false, influenceToCraft: true },
       tileBonuses: [
         {
           hexes: "Berries",
@@ -213,10 +223,11 @@ describe("viewFor", () => {
           },
         ],
       },
-      ...NOT_SCOUTING,
+      ...UNEVENTFUL,
     });
-    expect(viewFor(state, 2, 0).own).toEqual({
+    expect({ ...viewFor(state, 2, 0).own, actionChecks: undefined }).toEqual({
       foodPrices: START_FOOD_PRICES,
+      pieces: [{ kind: "unit", id: 1, unitKind: "Human", at: "3,0" }],
       hexes: [
         { at: "0,0", effect: { Food: 3 }, hasFoodTypeTech: false },
         { at: "3,0", effect: { Food: 3 }, hasFoodTypeTech: false },
@@ -231,30 +242,17 @@ describe("viewFor", () => {
         lasting: [],
       },
       stealPrices: [],
-      boardActions: { boxes: [], clearMarks: false, influenceToCraft: true },
       tileBonuses: [],
       tileChoices: NO_TILE_CHOICES,
-      ...NOT_SCOUTING,
+      ...UNEVENTFUL,
     });
   });
 
   it("shows the viewer's own amounts on their settlement hex turned into Birth this turn", () => {
-    const given = createStateFromGiven({
+    const state = createStateFromGiven({
       hexes: [{ at: "0,0", hex: 2 }],
-      tribes: { 1: { units: [{ at: "0,0" }] }, 2: { units: [] } },
+      tribes: { 1: { units: [{ at: "0,0" }], settlements: [{ level: "settlement", at: "0,0" }], settlementBirthHex: "0,0" }, 2: { units: [] } },
     });
-    const state = {
-      ...given,
-      tribes: given.tribes.map((tribe) =>
-        tribe.seat === 1
-          ? {
-              ...tribe,
-              settlements: [{ level: "settlement", at: "0,0" }] as const,
-              settlementBirthHex: "0,0" as const,
-            }
-          : tribe,
-      ),
-    };
     expect(viewFor(state, 1, 0).own.hexes).toEqual([
       { at: "0,0", effect: { Birth: 1, Food: -6, Health: -2 }, hasFoodTypeTech: false },
     ]);

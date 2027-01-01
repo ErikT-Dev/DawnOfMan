@@ -9,6 +9,7 @@ import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import type { AccountId } from "../shared/AccountId";
 import { createRoomMatch } from "./createRoomMatch";
 import { handleRoomMessage } from "./handleRoomMessage";
+import { makeDueTimeOuts } from "./makeDueTimeOuts";
 import type { RoomMatch } from "./RoomMatch";
 
 const ACCOUNT_ID_SCHEMA = v.pipe(v.string(), v.brand("AccountId"));
@@ -174,6 +175,81 @@ describe("handleRoomMessage", () => {
       reason: "out_of_time",
     });
     expect(outcome.room.state).toEqual(room.state);
+  });
+
+  it("changes the order in another player's turn, for that player only, without touching a clock", () => {
+    const room = newRoom();
+    const change = { type: "change_order", token: "bob-token", stateVersion: 1, order: [2, 1] };
+    const outcome = send(room, { ...change, actionId: "a1" });
+    expect(outcome.reply).toMatchObject({ type: "accepted", actionId: "a1" });
+    expect(
+      outcome.views.map(({ seat, message }) => [seat, message.view.own.pieces.map(({ id }) => id)]),
+    ).toEqual([[2, [2, 1]]]);
+    expect(outcome.room.players.map(({ stateVersion }) => stateVersion)).toEqual([1, 2]);
+    expect(outcome.room.state.turnClock).toEqual(room.state.turnClock);
+    expect(outcome.room.dayActions.actions).toEqual({ bob: 1 });
+
+    const again = send(outcome.room, { ...change, actionId: "a1" });
+    expect([again.reply.type, again.accepted, again.room]).toEqual([
+      "accepted",
+      null,
+      outcome.room,
+    ]);
+  });
+
+  it("refuses an order that names pieces wrongly, is stale or comes from nobody in the room", () => {
+    const room = newRoom();
+    const change = { type: "change_order", token: "bob-token", stateVersion: 1, order: [2, 1] };
+    const attempts = [
+      { order: [1] },
+      { order: [1, 1] },
+      { order: [2, 1, 1] },
+      { order: [1, 3] },
+      { order: [] },
+      { stateVersion: 0 },
+      { token: "forged-token" },
+      { token: "cid-token" },
+      { protocolVersion: PROTOCOL_VERSION - 1 },
+    ];
+    const outcomes = attempts.map((attempt, index) =>
+      send(room, { ...change, ...attempt, actionId: `a${String(index)}` }),
+    );
+    expect(
+      outcomes.map(({ reply }) => (reply.type === "rejected" ? reply.reason : reply.type)),
+    ).toEqual([
+      "invalid_choice",
+      "invalid_choice",
+      "invalid_choice",
+      "invalid_choice",
+      "invalid_choice",
+      "stale_state",
+      "invalid_token",
+      "not_in_room",
+      "wrong_protocol_version",
+    ]);
+    expect(outcomes.every((outcome) => outcome.room.state === room.state)).toBe(true);
+  });
+
+  it("changes the order also for a player whose own turn ran out of time", () => {
+    const [timeOut] = makeDueTimeOuts(newRoom(), FIRST_TURN_DEADLINE);
+    if (timeOut === undefined) {
+      throw new Error("the first turn has run out");
+    }
+    const message = {
+      protocolVersion: PROTOCOL_VERSION,
+      token: "ann-token",
+      stateVersion: timeOut.room.players[0]?.stateVersion,
+    };
+    const replies = [{ type: "end_turn" }, { type: "change_order", order: [2, 1] }].map(
+      (intent) => {
+        const raw = JSON.stringify({ ...message, ...intent, actionId: intent.type });
+        return handleRoomMessage(timeOut.room, raw, accountOf, FIRST_TURN_DEADLINE + 1).reply;
+      },
+    );
+    expect(replies).toMatchObject([
+      { type: "rejected", reason: "out_of_time" },
+      { type: "accepted" },
+    ]);
   });
 
   it("stamps an accepted action and the views it sends with the time the message arrived", () => {

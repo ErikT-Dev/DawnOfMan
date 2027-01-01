@@ -1,13 +1,16 @@
-import type { HexKey } from "../shared/HexKey";
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Result } from "../shared/Result";
 import { breaksUnitLimits } from "./breaksUnitLimits";
+import { changeTribe } from "./changeTribe";
 import type { CreateAction } from "./CreateAction";
+import { createCostOf } from "./createCostOf";
 import { findEntryRejection } from "./findEntryRejection";
 import { findOwnUnit } from "./findOwnUnit";
 import type { GameState } from "./GameState";
 import { hexDistance } from "./hexDistance";
+import { payHexCost } from "./payHexCost";
 import type { Tribe } from "./Tribe";
+import { withNewUnit } from "./withNewUnit";
 
 function findParentRejection(state: GameState, create: CreateAction): ReasonCode | undefined {
   for (const parent of create.parents) {
@@ -53,33 +56,37 @@ function findCreateRejection(
   if (breaksUnitLimits(kinds, [...kinds, "Human"])) {
     return "unit_limit";
   }
-  const placeRejection = findPlaceRejection(state, create, tribe);
-  if (placeRejection !== undefined) {
-    return placeRejection;
-  }
-  return tribe.resources.Birth < tribe.units.length ? "cannot_pay" : undefined;
+  return findPlaceRejection(state, create, tribe);
 }
 
-function withNewHuman(tribe: Tribe, at: HexKey): Tribe {
-  return {
-    ...tribe,
-    resources: { ...tribe.resources, Birth: tribe.resources.Birth - tribe.units.length },
-    units: [...tribe.units, { kind: "Human", at, movesUsed: 0, isTapped: false, isNew: true }],
-    victoryPoints: tribe.victoryPoints + 1,
-  };
-}
-
-export function createHuman(state: GameState, create: CreateAction): Result<GameState, ReasonCode> {
-  const tribe = state.tribes.find((candidate) => candidate.seat === create.by);
-  if (tribe === undefined) {
-    return { ok: false, error: "no_such_unit" };
-  }
+function withNewHuman(
+  state: GameState,
+  create: CreateAction,
+  tribe: Tribe,
+): Result<Tribe, ReasonCode> {
   const rejection = findCreateRejection(state, create, tribe);
   if (rejection !== undefined) {
     return { ok: false, error: rejection };
   }
-  const tribes = state.tribes.map((candidate) =>
-    candidate === tribe ? withNewHuman(candidate, create.at) : candidate,
-  );
-  return { ok: true, value: { ...state, tribes } };
+  const paid = payHexCost(tribe, createCostOf(tribe));
+  if (!paid.ok) {
+    return paid;
+  }
+  return {
+    ok: true,
+    value: {
+      ...withNewUnit(paid.value, {
+        kind: "Human",
+        at: create.at,
+        movesUsed: 0,
+        isTapped: false,
+        isNew: true,
+      }),
+      victoryPoints: tribe.victoryPoints + 1,
+    },
+  };
+}
+
+export function createHuman(state: GameState, create: CreateAction): Result<GameState, ReasonCode> {
+  return changeTribe(state, create.by, (tribe) => withNewHuman(state, create, tribe));
 }

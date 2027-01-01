@@ -8,6 +8,8 @@ import { joinRoom } from "./joinRoom";
 import { playerOn } from "./playerOn";
 import { secondWindow } from "./secondWindow";
 import { test } from "./test";
+import { ownUnits } from "./ownUnits";
+import { selectInList } from "./selectInList";
 
 const SMALLEST_SCREEN = { width: 1280, height: 720 };
 
@@ -19,6 +21,7 @@ async function expectEachGameWindowsTargetsAtLeast24Pixels(page: Page): Promise<
   for (const [opener, window] of [
     [/^Discoveries/u, "Discoveries"],
     [/^Traditions/u, "Traditions"],
+    [/^Inhospitable(?!:)/u, "Events"],
     [/^Menu$/u, "Game menu"],
   ] as const) {
     await page.getByRole("button", { name: opener }).click();
@@ -54,8 +57,7 @@ test("everything a player clicks is at least 24 by 24 pixels at 1280x720", async
   await expectEveryClickTargetAtLeast24Pixels(page);
   await acceptMatch([ann, bob]);
   const [first] = await inTurnOrder(ann, bob);
-  const units = first.page.getByRole("list", { name: "Your units", exact: true });
-  await units.getByRole("button").first().click();
+  await selectInList(ownUnits(first.page).first());
   await expect(first.page.getByLabel("Hex board")).toBeVisible();
   await expectEveryClickTargetAtLeast24Pixels(first.page);
   await expectEachGameWindowsTargetsAtLeast24Pixels(first.page);

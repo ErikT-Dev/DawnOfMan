@@ -3,6 +3,7 @@ import type { DriverSession } from "../../kit/tools/harness-runner/DriverSession
 import type { ScenarioStep } from "../../kit/tools/harness-runner/ScenarioStep.ts";
 import { stepKindOf } from "../../kit/tools/harness-runner/stepKindOf.ts";
 import { createStateFromGiven } from "../../src/rules/createStateFromGiven.ts";
+import type { GameState } from "../../src/rules/GameState.ts";
 import { createRoomMatch } from "../../src/server/createRoomMatch.ts";
 import { handleRoomMessage } from "../../src/server/handleRoomMessage.ts";
 import { makeDueTimeOuts } from "../../src/server/makeDueTimeOuts.ts";
@@ -14,6 +15,7 @@ import type { Seat } from "../../src/shared/Seat.ts";
 import { SEATS } from "../../src/shared/SEATS.ts";
 import type { ServerMessage } from "../../src/shared/ServerMessage.ts";
 import { clientMessageForStep } from "./clientMessageForStep.ts";
+import { GIVEN_LEFT_SCHEMA } from "./GIVEN_LEFT_SCHEMA.ts";
 import { GIVEN_MATCH_SCHEMA } from "./GIVEN_MATCH_SCHEMA.ts";
 import { matchValueForThen } from "./matchValueForThen.ts";
 import { readGameStep } from "./readGameStep.ts";
@@ -21,6 +23,7 @@ import type { SentStep } from "./SentStep.ts";
 import { sentStepsOf } from "./sentStepsOf.ts";
 import { viewsForThen } from "./viewsForThen.ts";
 import { WAIT_STEP_SCHEMA } from "./WAIT_STEP_SCHEMA.ts";
+import { withPlayersGone } from "./withPlayersGone.ts";
 
 const ACCOUNT_ID_SCHEMA = v.pipe(v.string(), v.brand("AccountId"));
 const FORGED_TOKEN = "forged-token";
@@ -97,8 +100,16 @@ function tokenFor(step: SentStep, seat: Seat, seats: ReadonlyArray<Seat>): strin
   }
 }
 
+function givenStateOf(given: Readonly<Record<string, unknown>>): GameState {
+  return withPlayersGone(
+    createStateFromGiven(v.parse(GIVEN_MATCH_SCHEMA, given)),
+    v.parse(GIVEN_LEFT_SCHEMA, given).left,
+    SESSION_STARTED_AT,
+  );
+}
+
 export function startGameSession(given: Readonly<Record<string, unknown>>): DriverSession {
-  const state = createStateFromGiven(v.parse(GIVEN_MATCH_SCHEMA, given));
+  const state = givenStateOf(given);
   const seats = state.tribes.map((tribe) => tribe.seat);
   const members = seats.map(memberOn);
   let room: RoomMatch = { ...createRoomMatch(state, members), awaySeats: v.parse(AWAY_SCHEMA, given["away"]) };
@@ -125,6 +136,7 @@ export function startGameSession(given: Readonly<Record<string, unknown>>): Driv
       token: tokenFor(step, seat, seats),
       actionId: step.action_id ?? `message-${String(messagesSent)}`,
       stateVersion: views.get(seat)?.stateVersion ?? 0,
+      pieces: views.get(seat)?.own.pieces ?? [],
     });
     const before = room;
     const outcome = handleRoomMessage(room, raw, (token) => accountOfToken(members, token), now);

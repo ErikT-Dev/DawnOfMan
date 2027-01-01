@@ -9,6 +9,7 @@ function clearedTribe(tribe: Tribe): Tribe {
     ...tribe,
     units: [],
     settlements: [],
+    pieceOrder: [],
     cards: [],
     complete: [],
     age: ageOfCompleteCards([]),

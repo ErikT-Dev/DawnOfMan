@@ -132,14 +132,14 @@
   measured: harness project check, summing the files
   why: They load beside the paintings of game-assets, and a match must open within seconds.
 - id: tech-picture-small
-  name: The largest small tech picture, the one shown on a card
+  name: The largest small discovery picture, the one shown on a card
   limit: 10
   unit: KB
   measured: harness project check, the largest of the 456 files
   why: The Discoveries window shows up to about 30 at once.
 - id: tech-picture-large
-  name: The largest large tech picture
+  name: The largest large discovery picture
   limit: 100
   unit: KB
   measured: harness project check, the largest of the 456 files
-  why: It loads when a player points at a tech and must show at once; all 456 together stay under 50 MB in the repository and in every deploy.
+  why: It loads when a player points at a discovery and must show at once; all 456 together stay under 50 MB in the repository and in every deploy.

@@ -79,11 +79,11 @@ describe("chooseRandomIntent with discovery cards", () => {
     expect(chooseRandomIntent(stealing(5), randomOf([0.5, 0, 0])).type).not.toBe("steal_card");
   });
 
-  it("discovers two techs of its held cards and makes the choice one of them offers", () => {
+  it("discovers one tech of its held cards and makes the choice it offers", () => {
     const view = viewWith({ resources: { ...RESOURCES, Idea: 1 }, cards: [HELD_CARD] });
     expect(chooseRandomIntent(view, randomOf([0.5, 0, 0, 0.9, 0.9]))).toEqual({
       type: "discover",
-      techs: ["Fire Cult", "Fire"],
+      techs: ["Fire"],
       choices: { Fire: "Opportunity +1 Opportunity" },
     });
   });

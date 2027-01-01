@@ -25,6 +25,9 @@ function withPlayedAction(tally: ActionTally, action: GameAction, states: StepSt
   if (action.type === "adopt_tradition") {
     return { ...tally, traditionsAdopted: tally.traditionsAdopted + 1 };
   }
+  if (action.type === "change_order") {
+    return { ...tally, ordersChanged: tally.ordersChanged + 1 };
+  }
   if (action.type === "leave_match") {
     const leftWhileClosed = states.before.closedAt === null ? 0 : action.seats.length;
     return {

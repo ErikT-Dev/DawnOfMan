@@ -1,25 +1,27 @@
 import type { ReactElement } from "react";
 import type { StealPrice } from "../shared/StealPrice";
+import { ActionButton } from "./ActionButton";
 import { ButtonText } from "./ButtonText";
 import controls from "./controls.module.css";
 
 type Props = {
   readonly price: StealPrice;
+  readonly whyNot: string | null;
   readonly onSteal: (card: number) => void;
 };
 
-export function StealButton({ price, onSteal }: Props): ReactElement {
+export function StealButton({ price, whyNot, onSteal }: Props): ReactElement {
   const stealText = `Steal: ${String(price.influence)} Influence`;
   return (
-    <button
-      type="button"
+    <ActionButton
+      whyNot={whyNot}
       className={controls["button"]}
-      aria-label={`${stealText}, card ${String(price.card)}`}
+      label={`${stealText}, card ${String(price.card)}`}
       onClick={() => {
         onSteal(price.card);
       }}
     >
       <ButtonText text={stealText} />
-    </button>
+    </ActionButton>
   );
 }

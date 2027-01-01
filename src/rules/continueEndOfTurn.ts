@@ -1,53 +1,10 @@
 import { applyHealthAtZero } from "./applyHealthAtZero";
-import { eventGainsOf } from "./eventGainsOf";
-import { forageCityHex } from "./forageCityHex";
-import { gainFoodOnEasyGoingHexes } from "./gainFoodOnEasyGoingHexes";
-import { gainVillageCraft } from "./gainVillageCraft";
-import { gainWhatFits } from "./gainWhatFits";
-import { loseHealthOnInhospitableHexes } from "./loseHealthOnInhospitableHexes";
-import { pastTenseGainsOf } from "./pastTenseGainsOf";
 import type { EndOfTurnStep } from "./EndOfTurnStep";
-import { FOOD_PER_UNIT } from "../shared/FOOD_PER_UNIT";
 import type { GameState } from "./GameState";
-import { payFood } from "./payFood";
-import { payUpkeepPayment } from "./payUpkeepPayment";
-import type { Tribe } from "./Tribe";
+import { passTurn } from "./passTurn";
+import { runEndOfTurnStep } from "./runEndOfTurnStep";
 import { turnTribeOf } from "./turnTribeOf";
 import { upkeepStepsOf } from "./upkeepStepsOf";
-import { passTurn } from "./passTurn";
-
-function fedTribe(tribe: Tribe): Tribe {
-  const cost = tribe.units.length * FOOD_PER_UNIT;
-  const fed = payFood(tribe, cost);
-  return tribe.food < cost ? gainWhatFits(fed, eventGainsOf(tribe, "starved")) : fed;
-}
-
-function runEndOfTurnStep(
-  tribe: Tribe,
-  step: Exclude<EndOfTurnStep, "upkeep">,
-  state: GameState,
-): Tribe {
-  switch (step) {
-    case "city_and_past_tense":
-      return gainVillageCraft(
-        gainWhatFits(forageCityHex(tribe, state), pastTenseGainsOf(tribe, state.hexes)),
-      );
-    case "upkeep_Food":
-      return payUpkeepPayment(tribe, "Food");
-    case "upkeep_Culture":
-      return payUpkeepPayment(tribe, "Culture");
-    case "upkeep_Opportunity":
-      return payUpkeepPayment(tribe, "Opportunity");
-    case "untap_units":
-      return { ...tribe, units: tribe.units.map((unit) => ({ ...unit, isTapped: false })) };
-    case "feeding":
-      return fedTribe(tribe);
-    case "events":
-      return gainFoodOnEasyGoingHexes(loseHealthOnInhospitableHexes(tribe, state), state);
-    case "unspent_influence":
-      return { ...tribe, unspentInfluence: tribe.influence };
-  }
-}
 
 export function continueEndOfTurn(
   state: GameState,

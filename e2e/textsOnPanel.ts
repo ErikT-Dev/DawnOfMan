@@ -31,6 +31,7 @@ export async function textsOnPanel(page: Page, picture: string): Promise<Readonl
           if (!pictures.includes(address)) {
             return [];
           }
+          layers.push(colourOf(style.getPropertyValue("--button-shade") || "transparent", 1));
           const colour = colourOf(getComputedStyle(holder).color, opacity);
           return [{ text, colour, layersOnPanel: layers.reverse() }];
         }

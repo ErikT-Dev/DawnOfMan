@@ -20,7 +20,8 @@
 
 ## 3. Tapped units
 
-- **U3.1** Foraging a hex, building, hunting, some tech abilities and being attacked tap a unit.
+- **U3.1** Foraging a hex, building, hunting, some discovery abilities and being attacked tap a
+  unit.
 - **U3.2** A tapped unit cannot move, act or forage a hex.
 - **U3.3** A tribe's tapped units are untapped in the upkeep step of its own turn (T5.5). A unit
   attacked during another player's turn therefore stays tapped through its owner's next turn.
@@ -34,7 +35,7 @@
 - **U4.3** A unit can only move onto a face-up hex that it is allowed to enter (M4) and that has
   no unit on it.
 - **U4.4** No unit can move onto another tribe's settlement, except by attacking it (C4.1).
-- **U4.5** Techs add moves: some give a [Human] or [Warrior] a second move, some make a move
+- **U4.5** Discoveries add moves: some give a [Human] or [Warrior] a second move, some make a move
   free.
 
 ## 5. Creating units
@@ -58,10 +59,10 @@
 - **U6.3** Then the unit moves onto one of the hexes just turned up, if it can enter it, or
   stays where it is. This move costs nothing more. When the player's time runs out during a
   scouting (TL3.1), the hexes turned up stay face up and the unit stays where it is.
-- **U6.4** Each "Scouting +1 hex" tech turns up 1 more face-down hex next to the unit, chosen
+- **U6.4** Each "Scouting +1 hex" discovery turns up 1 more face-down hex next to the unit, chosen
   after the second.
 - **U6.5** Each scout gives 1 craft (TB6.2), however many hexes it turns up. The craft, and
-  what techs give for scouting, come with the first hex.
+  what discoveries give for scouting, come with the first hex.
 
 ## 7. Training
 

@@ -10,17 +10,16 @@ import { createRandom } from "../map/paint/random.mjs";
 import { withFreeClearing } from "../map/paint/scatter.mjs";
 import { drawThings } from "../map/paint/things.mjs";
 
-const SCALE = 3;
 const STAG = { kind: "stag", x: -56, y: -62, size: 0.76, isMirrored: false, rgb: [156, 84, 44] };
 const FULL_BASKET = { x: 6, y: -44, width: 74, filling: "both" };
 const SMALL_BASKET = { x: 66, y: -38, width: 42, filling: "few-berries" };
 
-const frameAround = (x, y, size) => ({
+const frameAround = (x, y, size, scale) => ({
   width: size,
   height: size,
   centreX: size / 2 - x,
   centreY: size / 2 - y,
-  scale: SCALE,
+  scale,
 });
 
 const paintOnLand = (frame, { landName, seed, draw }) => {
@@ -38,8 +37,8 @@ const paintOnLand = (frame, { landName, seed, draw }) => {
   });
 };
 
-const paintStorm = () => {
-  const brush = createBrush(frameAround(0, -74, 210));
+const paintStorm = (scale) => {
+  const brush = createBrush(frameAround(0, -74, 210, scale));
   const random = createRandom(7);
   stormClouds(brush, random);
   rain(brush, random, false);
@@ -49,14 +48,14 @@ const paintStorm = () => {
 
 export const EVENT_SCENES = {
   inhospitable: paintStorm,
-  "easy-going": () =>
-    paintOnLand(frameAround(-54, -77, 136), {
+  "easy-going": (scale) =>
+    paintOnLand(frameAround(-54, -77, 136, scale), {
       landName: "tundra",
       seed: 12,
       draw: (brush, random) => beast(brush, random, STAG),
     }),
-  plenty: () =>
-    paintOnLand(frameAround(10, -74, 124), {
+  plenty: (scale) =>
+    paintOnLand(frameAround(10, -74, 124, scale), {
       landName: "shrublands",
       seed: 21,
       draw: (brush, random) =>

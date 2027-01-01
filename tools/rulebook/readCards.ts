@@ -21,7 +21,7 @@ function unlocksOfCard(techs: ReadonlyArray<Tech>): ReadonlyArray<string> {
 
 export function readCards(): ReadonlyArray<DiscoveryCard> {
   return readYamlList(RULEBOOK_PATHS.cards, "cards").map((entry) => {
-    const techs = recordListField(entry, "techs").map(readTech);
+    const techs = recordListField(entry, "discoveries").map(readTech);
     return {
       card: numberField(entry, "card"),
       age: numberField(entry, "age"),

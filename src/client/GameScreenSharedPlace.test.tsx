@@ -17,8 +17,12 @@ function openWithView(view: PlayerView, rooms = new FakeGameRooms()): FakeGameRo
   return rooms;
 }
 
+function viewOffTurn(): PlayerView {
+  return { ...viewWithMoves([]), turn: 2 };
+}
+
 function viewWithBonusAndHealth(): PlayerView {
-  const view = viewWithMoves([]);
+  const view = viewOffTurn();
   const hexes = view.own.hexes.map((hex) =>
     hex.at === "1,0" ? { ...hex, effect: { Food: 1, Health: 2, Culture: -1 } } : hex,
   );
@@ -100,7 +104,7 @@ describe("Find on the map", () => {
 
 describe("the place under the tribes", () => {
   it("shows Find, the chat or the selected tile, and brings back what the chat hid", () => {
-    openWithView(viewWithMoves([]));
+    openWithView(viewOffTurn());
     expect(shownPanels()).toEqual([FIND]);
     pressButton("Chat");
     expect(shownPanels()).toEqual(["Chat"]);
@@ -117,7 +121,7 @@ describe("the place under the tribes", () => {
   });
 
   it("shows the panel of a clicked tile over the chat and over Find, also of the tile selected before", () => {
-    openWithView(viewWithMoves([]));
+    openWithView(viewOffTurn());
     clickMapHex("1,0");
     pressButton("Chat");
     clickMapHex("1,0");
@@ -137,14 +141,14 @@ describe("the place under the tribes", () => {
   it("keeps Find closed once the player closed it, also in a later match", () => {
     const rooms = new FakeGameRooms();
     const firstMatch = openGameScreen(rooms);
-    deliverView(rooms, viewWithMoves([]));
+    deliverView(rooms, viewOffTurn());
     pressButton("Close Find on the map");
     expect(screen.getByRole("button", { name: "Find" }).matches(":focus")).toBe(true);
     clickMapHex("1,0");
     clickMapHex("1,0");
     expect(shownPanels()).toEqual([]);
     firstMatch.unmount();
-    openWithView(viewWithMoves([]), rooms);
+    openWithView(viewOffTurn(), rooms);
     expect(shownPanels()).toEqual([]);
     pressButton("Find");
     expect(shownPanels()).toEqual([FIND]);
@@ -153,7 +157,7 @@ describe("the place under the tribes", () => {
   });
 
   it("leaves the keyboard where it is when a click on a tile closes the chat, and keeps the draft", () => {
-    openWithView(viewWithMoves([]));
+    openWithView(viewOffTurn());
     pressButton("Chat");
     fireEvent.change(screen.getByRole("textbox", { name: "Message" }), {
       target: { value: "wait" },

@@ -10,13 +10,14 @@ import { deliverView } from "./testing/deliverView";
 import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { openGameScreen } from "./testing/openGameScreen";
 import { pressButton } from "./testing/pressButton";
-import { pressInList } from "./testing/pressInList";
+import { selectInTribe } from "./testing/selectInTribe";
+import { selectOnMap } from "./testing/selectOnMap";
 import { tileButtonNames } from "./testing/tileButtonNames";
 import { viewWithMoves } from "./testing/viewWithMoves";
 
 const FIRST_ACTION = v.parse(ACTION_ID_SCHEMA, "action-1");
-const TO_MEADOWS = "Move here: Meadows with grains";
-const TO_TAIGA = "Move here: Human in Taiga";
+const TO_MEADOWS = "Move: Meadows with grains";
+const TO_TAIGA = "Move: Human in Taiga";
 
 function openWithView(view: PlayerView): FakeGameRooms {
   const rooms = new FakeGameRooms();
@@ -27,7 +28,7 @@ function openWithView(view: PlayerView): FakeGameRooms {
 
 function openWithUnitSelected(move: ReadonlyArray<HexKey>): FakeGameRooms {
   const rooms = openWithView(viewWithMoves(move));
-  pressButton("Map hex 0,0");
+  selectOnMap("0,0");
   return rooms;
 }
 
@@ -45,7 +46,8 @@ describe("choosing a tile on the map", () => {
       expect.objectContaining({ type: "move", from: "0,0", to: "1,0" }),
     ]);
     expect(tileButtonNames()).toEqual([]);
-    expect(screen.getByRole("status").textContent).toBe("Moving the unit.");
+    const message = screen.getByRole("status");
+    expect(message.textContent).toBe("Moving the unit.");
     act(() => {
       rooms.room.deliver({
         type: "accepted",
@@ -53,7 +55,7 @@ describe("choosing a tile on the map", () => {
         actionId: FIRST_ACTION,
       });
     });
-    expect(screen.getByRole("status").textContent).toBe("");
+    expect(message.textContent).toBe("");
   });
 
   it("moves a unit with one click on the label of a glowing tile", () => {
@@ -81,8 +83,8 @@ describe("choosing a tile on the map", () => {
       ...view,
       tribes: [sampleTribe(1, ["0,0"], { settlements }), sampleTribe(2, [])],
     });
-    pressButton("Map hex 0,0");
-    pressInList("Your settlements", "Village in Meadows");
+    selectOnMap("0,0");
+    selectInTribe("Village in Meadows");
     expect(screen.getByRole("region", { name: "Village in Meadows" })).toBeDefined();
     expect(tileButtonNames()).toEqual([]);
     pressButton("Map hex 0,0");
@@ -100,8 +102,9 @@ describe("choosing a tile on the map", () => {
 
   it("goes to the first glowing tile when a unit is selected by keyboard", () => {
     openWithView(viewWithMoves(["1,0", "2,0"]));
-    const unit = within(screen.getByRole("list", { name: "Your units" })).getByRole("button");
+    const unit = within(screen.getByRole("list", { name: "Your tribe" })).getByRole("button");
     unit.focus();
+    fireEvent.click(unit);
     fireEvent.click(unit);
     const first = screen.getByRole("button", { name: TO_MEADOWS });
     expect(first.matches(":focus")).toBe(true);

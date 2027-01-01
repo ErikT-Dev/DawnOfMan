@@ -6,5 +6,5 @@ export const CHOICE_STEP_KINDS = [
   "escape_by_other_seat",
   "escape_off_path",
   "card_not_in_row",
-  "tech_not_held",
+  "discovery_not_held",
 ] as const;

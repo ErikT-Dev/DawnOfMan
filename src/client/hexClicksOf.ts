@@ -1,3 +1,4 @@
+import type { RefObject } from "react";
 import type { HexKey } from "../shared/HexKey";
 import type { PlayerView } from "../shared/PlayerView";
 import { chooseHex } from "./chooseHex";
@@ -8,6 +9,7 @@ type ClickedGame = Pick<
   "selected" | "scouting" | "isChoosingForAction" | "tileChoosing"
 > & {
   readonly view: PlayerView;
+  readonly isRepeatedClick: RefObject<boolean>;
   readonly select: (at: HexKey | null) => void;
   readonly show: (at: HexKey) => void;
 };
@@ -17,14 +19,25 @@ type HexClicks = Pick<GameChoices, "chooseHex"> & {
 };
 
 export function hexClicksOf(game: ClickedGame): HexClicks {
-  const { view, selected, scouting, isChoosingForAction, tileChoosing, select, show } = game;
+  const {
+    view,
+    selected,
+    scouting,
+    isChoosingForAction,
+    tileChoosing,
+    select,
+    show,
+    isRepeatedClick,
+  } = game;
   return {
     chooseHex: (at) => {
       const choice = chooseHex({ view, selected, ...tileChoosing }, at);
       if (choice.kind === "pick") {
         tileChoosing.pick(choice.at);
       } else if (choice.kind === "select" && scouting === null) {
-        select(isChoosingForAction ? at : choice.at);
+        if (!isRepeatedClick.current) {
+          select(isChoosingForAction ? at : choice.at);
+        }
       } else {
         tileChoosing.letGo();
       }

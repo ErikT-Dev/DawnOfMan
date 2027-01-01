@@ -4,8 +4,7 @@ import type { PlayerView } from "../shared/PlayerView";
 import type { Seat } from "../shared/Seat";
 import { AbilityControls } from "./AbilityControls";
 import { BoardActions } from "./BoardActions";
-import styles from "./GameScreen.module.css";
-import { isFreeToAct } from "./isFreeToAct";
+import { BoardHeading } from "./BoardHeading";
 import { isStillPlaying } from "./isStillPlaying";
 import { LearningsList } from "./LearningsList";
 import { playerName } from "./playerName";
@@ -24,6 +23,7 @@ import { trackLinesOf } from "./trackLinesOf";
 import { TrackMeters } from "./TrackMeters";
 import { trackMetersOf } from "./trackMetersOf";
 import { TribePieces } from "./TribePieces";
+import { UpkeepButton } from "./UpkeepButton";
 
 type Props = {
   readonly view: PlayerView;
@@ -33,6 +33,7 @@ type Props = {
   readonly tileBonusChoice: TileBonusChoice;
   readonly onSend: (intent: GameIntent) => void;
   readonly onChooseTile: (action: TileAction | null) => void;
+  readonly onOpenUpkeep: () => void;
 };
 
 export function TribeBoard(props: Props): ReactElement | null {
@@ -43,22 +44,17 @@ export function TribeBoard(props: Props): ReactElement | null {
     return null;
   }
   const isOwnBoard = seat === view.seat;
-  const canActOnBoard = isOwnBoard && isStillPlaying(view) && view.waitingChoice?.by !== view.seat;
-  const canPlayCards = isFreeToAct(view);
+  const canActOnBoard = isOwnBoard && isStillPlaying(view);
   return (
     <section className={stats["board"]} aria-labelledby={headingId}>
-      <h3 id={headingId} className={styles["panelTitle"]}>
-        {isOwnBoard ? (
-          "Your board"
-        ) : (
-          <>
-            <span className={styles["username"]}>{playerName(players, seat)}</span>
-            {"'s board"}
-          </>
-        )}
-      </h3>
+      <BoardHeading
+        nameId={headingId}
+        seat={seat}
+        username={isOwnBoard ? null : playerName(players, seat)}
+      />
       <TrackBoxes label="Points" boxes={pointBoxesOf(tribe, view.winners !== null)} />
-      <TrackMeters meters={trackMetersOf(tribe)} />
+      <TrackMeters meters={trackMetersOf(tribe, isOwnBoard)} />
+      <UpkeepButton tribe={tribe} onOpen={props.onOpenUpkeep} />
       <ResourceRow tribe={tribe} />
       <TrackBoxes label="Tracks" boxes={trackBoxesOf(tribe)} />
       <TribePieces view={view} tribe={tribe} tileList={tileList} />
@@ -70,15 +66,15 @@ export function TribeBoard(props: Props): ReactElement | null {
         />
       ) : null}
       {canActOnBoard ? (
-        <BoardActions tribe={tribe} payable={view.own.boardActions} onSend={onSend} />
+        <BoardActions tribe={tribe} checks={view.own.actionChecks} onSend={onSend} />
       ) : null}
       <TrackLines lines={trackLinesOf(tribe)} />
       {isOwnBoard ? (
         <LearningsList learnings={view.own.learnings} />
       ) : (
-        <StealableCards view={view} tribe={tribe} canSteal={canPlayCards} onSend={onSend} />
+        <StealableCards view={view} tribe={tribe} onSend={onSend} />
       )}
-      {canPlayCards && isOwnBoard ? (
+      {canActOnBoard ? (
         <AbilityControls view={view} tribe={tribe} onSend={onSend} onChooseTile={onChooseTile} />
       ) : null}
     </section>

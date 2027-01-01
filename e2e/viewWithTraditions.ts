@@ -19,6 +19,12 @@ export function viewWithTraditions(): PlayerView {
     ),
     own: {
       ...view.own,
+      actionChecks: {
+        ...view.own.actionChecks,
+        spiritGuidances: view.own.actionChecks.spiritGuidances.map((guidance) =>
+          guidance.number === 5 ? { ...guidance, check: { kind: "possible" } } : guidance,
+        ),
+      },
       foodPrices: [
         {
           action: { type: "receive_spirit_guidance", number: 4 },

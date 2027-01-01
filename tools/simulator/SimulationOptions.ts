@@ -9,6 +9,7 @@ export type SimulationOptions = {
   readonly maxRounds: number;
   readonly acceptedActions: number;
   readonly hostileShare: number;
+  readonly reorderShare: number;
   readonly leavingShare: number;
   readonly leavingWhileClosedShare: number;
   readonly closeVoteShare: number;

@@ -1,8 +1,12 @@
-import { useEffect, useRef, type KeyboardEvent, type ReactElement, type RefObject } from "react";
+import { useEffect, useRef, type ReactElement, type RefObject } from "react";
 import type { HexKey } from "../shared/HexKey";
 import type { PlayerView } from "../shared/PlayerView";
+import { SMALLEST_RADIUS_WITH_TEXT } from "./SMALLEST_RADIUS_WITH_TEXT";
+import { shouldFocusTiles } from "./shouldFocusTiles";
 import { StatText } from "./icons/StatText";
 import { isDiscoveredHex } from "./isDiscoveredHex";
+import { labelSidePadding } from "./labelSidePadding";
+import { MapLabel } from "./MapLabel";
 import styles from "./TileButtons.module.css";
 import { tileLabelStyle } from "./tileLabelStyle";
 import { tileName } from "./tileName";
@@ -20,10 +24,6 @@ type Props = {
   readonly onFocusTile: (at: HexKey) => void;
 };
 
-const SMALLEST_RADIUS_WITH_TEXT = 40;
-const PRESSING_KEYS: ReadonlyArray<string> = ["Enter", " "];
-const KEYBOARD_FOCUS = "button:focus-visible";
-
 function lookOf({ tone }: TileToChoose, isPicked: boolean, isMark: boolean): string {
   const look = isPicked ? "action" : "label";
   return [look, isPicked ? "" : tone, isMark ? "mark" : ""]
@@ -31,54 +31,49 @@ function lookOf({ tone }: TileToChoose, isPicked: boolean, isMark: boolean): str
     .join(" ");
 }
 
-function ignoreHeldKey(event: KeyboardEvent): void {
-  if (event.repeat && PRESSING_KEYS.includes(event.key)) {
-    event.preventDefault();
-  }
-}
-
 export function TileChoiceButtons(props: Props): ReactElement {
   const { view, choice, choosing, placeOf, isKeyboardInUse, onFocusTile } = props;
-  const { picked, pick, take } = choosing;
+  const { isByGame, picked, pick, take } = choosing;
   const firstTile = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    const focused = document.activeElement;
-    const hasLostFocus = focused === document.body && isKeyboardInUse.current;
-    if (hasLostFocus || focused?.matches(KEYBOARD_FOCUS) === true) {
+    if (shouldFocusTiles({ isByGame, isKeyboardInUse: isKeyboardInUse.current })) {
       firstTile.current?.focus();
     }
-  }, [choice.id, isKeyboardInUse]);
+  }, [choice.id, isByGame, isKeyboardInUse]);
   return (
     <ul className={styles["tiles"]} aria-label="Tiles to choose">
       {choice.tiles.map((tile, index) => {
-        const { at, label, action } = tile;
+        const { at, label, action, hint } = tile;
         const place = placeOf(at);
         const isPicked = picked?.at === at;
         const isMark = !isPicked && place.hexRadius < SMALLEST_RADIUS_WITH_TEXT;
         const text = isPicked ? action : label;
         return (
-          <li key={at}>
-            <button
-              ref={index === 0 ? firstTile : null}
-              type="button"
-              className={lookOf(tile, isPicked, isMark)}
-              style={tileLabelStyle(place, isDiscoveredHex(view, at) ? "above_board" : "middle")}
-              aria-label={`${text ?? label}: ${tileName(view, at)}`}
-              onFocus={() => {
-                onFocusTile(at);
-              }}
-              onKeyDown={ignoreHeldKey}
-              onClick={() => {
-                if (isPicked) {
-                  take();
-                } else {
-                  pick(at);
-                }
-              }}
-            >
-              {isMark || text === null ? null : <StatText text={text} tone="own-dark" />}
-            </button>
-          </li>
+          <MapLabel
+            key={at}
+            buttonRef={index === 0 ? firstTile : null}
+            tile={place}
+            look={lookOf(tile, isPicked, isMark)}
+            style={tileLabelStyle(place, isDiscoveredHex(view, at) ? "above_board" : "middle")}
+            sidePadding={
+              isMark || hint === null ? undefined : labelSidePadding(place.hexRadius, "0.75em")
+            }
+            name={`${text ?? label}: ${tileName(view, at)}`}
+            hint={hint}
+            isRaised={isPicked}
+            onFocus={() => {
+              onFocusTile(at);
+            }}
+            onClick={() => {
+              if (isPicked) {
+                take();
+              } else {
+                pick(at);
+              }
+            }}
+          >
+            {isMark || text === null ? null : <StatText text={text} tone="own-dark" />}
+          </MapLabel>
         );
       })}
     </ul>

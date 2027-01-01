@@ -160,7 +160,7 @@
         cards:
           - { card: 5 }
 
-- name: Discovering costs 1 Idea and 1 Action and discovers 2 techs
+- name: Learning a discovery costs 1 Idea and 1 Action
   covers: [A1.4, D5.2]
   given:
     hexes: *map
@@ -173,14 +173,14 @@
         resources: { Production: 1, Idea: 1 }
       "2": *other
   when:
-    - { action: discover, techs: [Scanning Nature, Curiosity] }
+    - { action: discover, discoveries: [Scanning Nature] }
   then:
     tribes:
       "1":
         action: 1
         resources: { Production: 1 }
         cards:
-          - { card: 1, discovered: [Scanning Nature, Curiosity] }
+          - { card: 1, discovered: [Scanning Nature] }
 
 - name: Mastering costs 1 Action and 1 Production and gives 2 craft
   covers: [A1.4, A2.2]
@@ -195,7 +195,7 @@
         resources: { Production: 1, Culture: 1 }
       "2": *other
   when:
-    - { action: master, tech: Wood Hut }
+    - { action: master, discovery: Wood Hut }
   then:
     tribes:
       "1":
