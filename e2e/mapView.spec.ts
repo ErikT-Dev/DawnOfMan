@@ -173,6 +173,14 @@ async function expectStillPicture(page: Page, cause: string, before: Buffer): Pr
   );
 }
 
+async function dropFocus(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+  });
+}
+
 async function dragMapRight(page: Page, times: number): Promise<void> {
   const { x, y } = await middleOf(page.getByRole("img", { name: "Map of the island" }));
   for (let time = 0; time < times; time += 1) {
@@ -181,6 +189,7 @@ async function dragMapRight(page: Page, times: number): Promise<void> {
     await page.mouse.move(x + 2 * x * SHARE_OF_THE_WIDTH_DRAGGED, y, { steps: 3 });
     await page.mouse.up();
   }
+  await dropFocus(page);
 }
 
 test("the map stops at its edge, also after the window has changed its size", async ({
