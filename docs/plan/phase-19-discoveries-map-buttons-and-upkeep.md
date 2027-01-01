@@ -1,6 +1,6 @@
 # Phase 19: Discoveries, map buttons and upkeep
 
-Status: in progress
+Status: ready to deploy
 
 ## Goal
 
@@ -753,7 +753,7 @@ Not reviewed: the bots, most of `tools/harness/`, the tally and hostile-step par
 
 ## Report
 
-2027-01-01. Status: **in progress**, waiting for the fix of F7 (under Finish). Nothing is merged or deployed yet; the live site is unchanged.
+2027-01-01. Status: **ready to deploy**, once the check on GitHub of this report's commit is green and you have approved. Nothing is merged or deployed yet; the live site is unchanged.
 
 ### What was built
 
@@ -783,17 +783,18 @@ Each has its line under **For the owner's approval**.
 - The card with the scouting steps can cover a tile at the top edge of the map.
 - Small differences from the approved pictures in the Events window and the Upkeep window.
 - The browser tests on GitHub run in 3 groups per screen size instead of 2, because one group ran out of time. This is a change to a protected file.
+- On GitHub, the long run of all checks at the end of a phase has a job of its own, because beside the other checks it ran out of time (F7). The same checks run, with the same limits, and a deploy waits for both jobs. This is a change to a protected file.
+- The rules engine and the simulator that plays test matches now do less work for the same results, so that the checks are faster. Nothing changes in the game.
 - The rulebook page was published again once, with your go-ahead, and already shows the new rules and words although the live game does not have them yet.
 
 Matches and saved games from the live version go on after the deploy. This is the one decision that is **hard to undo**: they can no longer be replayed from the beginning to look into a fault, and the older version of the site could not open them again. A match saved by the live version was played on the new code for more than 20 rounds without a rejected action or an error ("Hunt" was never possible in it, so it was not tried there).
 
 ### Checks
 
-- `npm run check` on the finished code, after the fix of F6: green.
-- `check-time`: 4.53 of 5 minutes. 2 runs on this computer took 5.3 and 5.47 minutes, over the limit, while another program used about one processor core.
-- The phase-end run of all checks (`npm run harness:phase-end`): green, 1006 of 1006 scenarios. It ran before the fix of F6; only browser tests and documents changed since. A simulated match takes at most 281 of 400 rounds, and the server uses 3.23 of 10 ms for an action.
+- `npm run check` on the finished code, after the fixes of F7 and F8: green, in 4.1 of 5 minutes (`check-time`). Earlier in the phase, 2 runs on this computer took 5.3 and 5.47 minutes while another program used about one processor core.
+- The phase-end run of all checks (`npm run harness:phase-end`) on the finished code: green, in 317 seconds (381 before F7). All 1006 scenarios passed in the last run that counted them. A simulated match takes at most 281 of 400 rounds, and the server uses 3.23 of 10 ms for an action.
 - The first screen loads 174 of 200 KB, the game screen 449 of 600 KB.
-- GitHub's check on this report's commit is the one the deploy relies on. The first one failed on F6 only.
+- GitHub's check on this report's commit is the one the deploy relies on. The first one failed on F6, the second on F7 and F8.
 
 ### How it went
 
@@ -808,6 +809,8 @@ Findings of the final checks, all fixed:
 | F4 | A browser test found no "Scout" on islands that open zoomed far out | The test zooms in first |
 | F5 | One group of browser tests ran out of time on GitHub | 3 groups per screen size instead of 2 |
 | F6 | A browser test stopped when a random island made a tribe lose a unit at the end of a turn, which the rules allow | The test now chooses the unit to lose. The other browser tests were checked for the same and need no fix |
+| F7 | On GitHub the long run of all checks passed its limit of 9 minutes | The checks now cost less work, and this run has a job of its own |
+| F8 | A browser test at 2560x1440 once took a ring around a button for a map that had moved past its edge | The test was wrong, the map stops at its edge; the test is corrected |
 
 Findings of the review (ready after small fixes, nothing that blocks), all fixed:
 
