@@ -26,7 +26,9 @@ export async function useAnAbility(page: Page, { card, tech }: CardToUse): Promi
   await expect(use).toBeVisible();
   const foodBefore = await foodOf(page);
   await use.click();
-  const human = tilesToChoose(page).first();
+  const human = tilesToChoose(page)
+    .and(page.getByRole("button", { name: /^Use this: / }))
+    .first();
   await expect(async () => {
     expect((await human.isVisible()) || (await foodOf(page)) > foodBefore).toBe(true);
   }).toPass({ timeout: ANSWER_TIME_MS });
