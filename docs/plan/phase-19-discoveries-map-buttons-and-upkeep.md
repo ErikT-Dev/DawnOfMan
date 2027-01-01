@@ -1,6 +1,6 @@
 # Phase 19: Discoveries, map buttons and upkeep
 
-Status: in progress
+Status: ready to deploy
 
 ## Goal
 
@@ -738,7 +738,7 @@ Not reviewed: the bots, most of `tools/harness/`, the tally and hostile-step par
 
 ## Report
 
-2027-01-01. Status: **in progress**, waiting for the fix of F6 (under Finish). Nothing is merged or deployed yet; the live site is unchanged.
+2027-01-01. Status: **ready to deploy**. Nothing is merged or deployed yet; the live site is unchanged.
 
 ### What was built
 
@@ -774,10 +774,11 @@ Matches and saved games from the live version go on after the deploy. This is th
 
 ### Checks
 
-- `npm run check` on the finished code: green, 4.37 of 5 minutes. Only documents changed since.
-- The phase-end run of all checks (`npm run harness:phase-end`): green, 1006 of 1006 scenarios. A simulated match takes at most 281 of 400 rounds, and the server uses 3.23 of 10 ms for an action.
+- `npm run check` on the finished code, after the fix of F6: green.
+- `check-time`: 4.53 of 5 minutes. 2 runs on this computer took 5.3 and 5.47 minutes, over the limit, while another program used about one processor core.
+- The phase-end run of all checks (`npm run harness:phase-end`): green, 1006 of 1006 scenarios. It ran before the fix of F6; only browser tests and documents changed since. A simulated match takes at most 281 of 400 rounds, and the server uses 3.23 of 10 ms for an action.
 - The first screen loads 174 of 200 KB, the game screen 449 of 600 KB.
-- GitHub's check on this report's commit is the one the deploy relies on.
+- GitHub's check on this report's commit is the one the deploy relies on. The first one failed on F6 only.
 
 ### How it went
 
@@ -791,6 +792,7 @@ Findings of the final checks, all fixed:
 | F3 | A browser test clicked the wrong label | The test looks for the right one |
 | F4 | A browser test found no "Scout" on islands that open zoomed far out | The test zooms in first |
 | F5 | One group of browser tests ran out of time on GitHub | 3 groups per screen size instead of 2 |
+| F6 | A browser test stopped when a random island made a tribe lose a unit at the end of a turn, which the rules allow | The test now chooses the unit to lose. The other browser tests were checked for the same and need no fix |
 
 Findings of the review (ready after small fixes, nothing that blocks), all fixed:
 
