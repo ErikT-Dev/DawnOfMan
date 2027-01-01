@@ -70,7 +70,9 @@ function shownOrder(): ReadonlyArray<string | null> {
     .map((button) => button.getAttribute("aria-label"));
 }
 
-function sentOrders(rooms: FakeGameRooms): ReadonlyArray<unknown> {
+function sentOrders(
+  rooms: FakeGameRooms,
+): ReadonlyArray<{ readonly type: string; readonly order: ReadonlyArray<number> | undefined }> {
   return rooms.room.sentMessages().map((message) => {
     const { type, order } = v.parse(
       v.looseObject({ type: v.string(), order: v.optional(v.array(v.number())) }),
@@ -214,6 +216,43 @@ describe("the order of the player's tribe", () => {
     expect(sentOrders(rooms)).toEqual([]);
     fireEvent.keyUp(entry(CITY), { key: "Shift" });
     expect(sentOrders(rooms)).toEqual([{ type: "change_order", order: [7, 1, 2] }]);
+  });
+
+  it("sends a change made while another action waits only after the view that answers it", () => {
+    const rooms = openTribe();
+    fireEvent.click(screen.getByRole("button", { name: "End turn" }));
+    expect(sentOrders(rooms)).toHaveLength(1);
+    dragTo(CITY, 10, 15);
+    release(CITY, 10, 15);
+    expect(shownOrder()).toEqual(CITY_FIRST);
+    expect(isWaiting(CITY)).toBe(true);
+    expect(sentOrders(rooms)).toHaveLength(1);
+    answer(rooms, "accepted");
+    expect(sentOrders(rooms)).toHaveLength(1);
+    deliverView(rooms, viewInOrder(2, [1, 2, 7]));
+    expect(sentOrders(rooms).at(-1)).toEqual({ type: "change_order", order: [7, 1, 2] });
+    expect(sentOrders(rooms)).toHaveLength(2);
+  });
+
+  it("sends a change after an action refused as stale only once the latest view is there", () => {
+    const rooms = openTribe();
+    fireEvent.click(screen.getByRole("button", { name: "End turn" }));
+    dragTo(CITY, 10, 15);
+    release(CITY, 10, 15);
+    answer(rooms, "refused");
+    expect(sentOrders(rooms).filter(({ type }) => type === "change_order")).toEqual([]);
+    deliverView(rooms, viewInOrder(2, [1, 2, 7]));
+    expect(sentOrders(rooms).at(-1)).toEqual({ type: "change_order", order: [7, 1, 2] });
+  });
+
+  it("sends a change once when an action is answered again after a lost connection", () => {
+    const rooms = openTribe();
+    fireEvent.click(screen.getByRole("button", { name: "End turn" }));
+    deliverView(rooms, viewInOrder(2, [1, 2, 7]));
+    answer(rooms, "accepted");
+    dragTo(CITY, 10, 15);
+    release(CITY, 10, 15);
+    expect(sentOrders(rooms).at(-1)).toEqual({ type: "change_order", order: [7, 1, 2] });
   });
 
   it("sends a second change only after the server has answered the first", () => {

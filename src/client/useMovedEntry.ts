@@ -22,10 +22,10 @@ function withIdsOf(
 
 export function useMovedEntry(
   present: ReadonlyArray<number>,
-  { waiting, change }: TribeOrder,
+  { canChangeNow, change }: TribeOrder,
 ): MovedEntryControl {
   const [moved, setMoved] = useState<MovedEntry | null>(null);
-  const canSend = moved?.step === "to_send" && waiting === null;
+  const canSend = moved?.step === "to_send" && canChangeNow;
   const send = useEffectEvent((): void => {
     if (moved === null) {
       return;

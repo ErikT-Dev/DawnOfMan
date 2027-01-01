@@ -64,6 +64,7 @@ describe("GameStore", () => {
       view: null,
       connection: "connecting",
       pending: [],
+      isViewAwaited: false,
       acceptedOrder: null,
       rejection: null,
       rematch: { sending: null, isAsked: false, isCalledOff: false },
@@ -94,12 +95,12 @@ describe("GameStore", () => {
     store.sendIntent(MOVE);
     store.sendIntent({ type: "end_turn" });
     expect(store.getState().pending).toEqual([
-      { actionId: actionId("action-1"), intent: MOVE },
-      { actionId: actionId("action-2"), intent: { type: "end_turn" } },
+      { actionId: actionId("action-1"), intent: MOVE, stateVersion: null },
+      { actionId: actionId("action-2"), intent: { type: "end_turn" }, stateVersion: null },
     ]);
     host.tell({ type: "accepted", actionId: actionId("action-1") });
     expect(store.getState().pending).toEqual([
-      { actionId: actionId("action-2"), intent: { type: "end_turn" } },
+      { actionId: actionId("action-2"), intent: { type: "end_turn" }, stateVersion: null },
     ]);
   });
 
