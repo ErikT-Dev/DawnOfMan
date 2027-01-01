@@ -52,7 +52,7 @@ The Status column is the one source of truth for each phase's status (`kit/proce
 | 16 | [Map, panels and tech pictures](phase-16-map-panels-and-tech-pictures.md) | 3 The look | 14 | done            |
 | 17 | [Rules, moving and icons](phase-17-rules-moving-and-icons.md) | 3 The look | 16 | done |
 | 18 | [The new look](phase-18-the-new-look.md) | 3 The look | 17 | done |
-| 19 | [Discoveries, map buttons and upkeep](phase-19-discoveries-map-buttons-and-upkeep.md) | 3 The look | 18 | ready to deploy |
+| 19 | [Discoveries, map buttons and upkeep](phase-19-discoveries-map-buttons-and-upkeep.md) | 3 The look | 18 | done |
 | 20 | [Readiness](phase-20-readiness.md) | 5 Release | 14, 16, 18, 19 | approved |
 
 Phases run one after another;

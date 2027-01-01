@@ -1,6 +1,6 @@
 # Phase 19: Discoveries, map buttons and upkeep
 
-Status: ready to deploy
+Status: done
 
 ## Goal
 
@@ -144,147 +144,147 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 The numbers in brackets point to `docs/plan/open-questions.md`. The first line is **hard to undo**; the others are easy to undo.
 
-- **Hard to undo. Matches and saved games from before the deploy go on**, with the new rules and the starting order (units
+- approved (2027-01-02). **Hard to undo. Matches and saved games from before the deploy go on**, with the new rules and the starting order (units
   first, then settlements). They can no longer be played back from the beginning to look into a fault. Option: close them all for good. After the deploy the older version
   of the site could not open them any more. Shows up in the list of saved games. (Q213.1)
-- **The export of a match for the people who run the site says whether it can be replayed**, which is "no" for matches begun before the deploy. Option: only the version number, which would be misleading. Players see nothing of it. (Q223.3)
-- **Only matches saved by the version that is live now go on.** A room saved by an even older version closes, as before. Option: bring those over too, with more code to test. Shows up in the list of saved games, if such a match is still there. (Q223.4)
+- approved (2027-01-02). **The export of a match for the people who run the site says whether it can be replayed**, which is "no" for matches begun before the deploy. Option: only the version number, which would be misleading. Players see nothing of it. (Q223.3)
+- approved (2027-01-02). **Only matches saved by the version that is live now go on.** A room saved by an even older version closes, as before. Option: bring those over too, with more code to test. Shows up in the list of saved games, if such a match is still there. (Q223.4)
 
 **The rules and the word**
 
-- **A discovery is "learned"**, and the action and its button stay "Discover". Option: "discover a discovery". Shows up in all texts. (Q213.2)
-- **Gathering stays as it is**: it copies another player's bonus, and that is the effect of a learned discovery, not a free one. Option: drop it. Shows up on that card. (Q213.3)
-- **Names inside the code, picture files and two budget names keep "tech"**, because no player sees them. Option: rename about 200 files more. Shows up nowhere in the game. (Q213.4)
-- **3 scenarios leave** because they say the opposite of point 1, and many others get new names because of point 2. Option: none; they would fail. Shows up in the harness report. (Q213.5)
-- **Two scenario files and two budgets lose "tech" from their names.** Option: keep them. Shows up in the harness report. (Q214.9)
-- **Renamed scenarios say "learned" where they said "discovered"** about a discovery. Option: "A discovered discovery is in effect at once". Shows up in the harness report. (Q220)
+- approved (2027-01-02). **A discovery is "learned"**, and the action and its button stay "Discover". Option: "discover a discovery". Shows up in all texts. (Q213.2)
+- approved (2027-01-02). **Gathering stays as it is**: it copies another player's bonus, and that is the effect of a learned discovery, not a free one. Option: drop it. Shows up on that card. (Q213.3)
+- approved (2027-01-02). **Names inside the code, picture files and two budget names keep "tech"**, because no player sees them. Option: rename about 200 files more. Shows up nowhere in the game. (Q213.4)
+- approved (2027-01-02). **3 scenarios leave** because they say the opposite of point 1, and many others get new names because of point 2. Option: none; they would fail. Shows up in the harness report. (Q213.5)
+- approved (2027-01-02). **Two scenario files and two budgets lose "tech" from their names.** Option: keep them. Shows up in the harness report. (Q214.9)
+- approved (2027-01-02). **Renamed scenarios say "learned" where they said "discovered"** about a discovery. Option: "A discovered discovery is in effect at once". Shows up in the harness report. (Q220)
 
 **Greyed out buttons**
 
-- **When there are several reasons, a grey button says the first**: not your turn, something to finish first, tapped, locked, a limit, no tile or target, the
+- approved (2027-01-02). **When there are several reasons, a grey button says the first**: not your turn, something to finish first, tapped, locked, a limit, no tile or target, the
   price. Option: all of them. (Q213.6)
-- **A unit shows the actions its kind can ever take**, locked ones in grey. A Warrior has no Forage button and a Human no Attack button. Option: every action on every unit. Shows up in the tile's panel. (Q213.7)
-- **Buttons that are no action of the game stay as they are**: menu, chat, Find, zoom, Close, Cancel. The site's 2,000 actions a day still answer with a message. Option: none. (Q213.8)
-- **Rare variants show only when they mean something**: "take" and "destroy" only beside an enemy settlement, "Rebuild" once in grey when nothing is lost. Option: all of them in grey, up to 5 buttons more. (Q214.6)
-- **"Give up" on the board shows only when the resources are full**, as today, because it is a choice and not an action. Option: always there, in grey. (Q215.2)
+- approved (2027-01-02). **A unit shows the actions its kind can ever take**, locked ones in grey. A Warrior has no Forage button and a Human no Attack button. Option: every action on every unit. Shows up in the tile's panel. (Q213.7)
+- approved (2027-01-02). **Buttons that are no action of the game stay as they are**: menu, chat, Find, zoom, Close, Cancel. The site's 2,000 actions a day still answer with a message. Option: none. (Q213.8)
+- approved (2027-01-02). **Rare variants show only when they mean something**: "take" and "destroy" only beside an enemy settlement, "Rebuild" once in grey when nothing is lost. Option: all of them in grey, up to 5 buttons more. (Q214.6)
+- approved (2027-01-02). **"Give up" on the board shows only when the resources are full**, as today, because it is a choice and not an action. Option: always there, in grey. (Q215.2)
 
-- **Of several tiles, the one that comes nearest to being possible gives the reason**: with a free tile beside the unit but no Action, "Needs 1 Action", not "No tile to move to". Option: the first tile. (Q216.2)
-- **"Needs 4 Influence" names what the player must have**, not how much more. Option: "Needs 1 more". Shows up in the short sentence at a grey button. (Q216.3)
-- **While another player chooses an escape in your turn**, your buttons say that this choice comes first, not that it is not your turn. Option: the other. (Q216.4)
-- **Beside an enemy that cannot be attacked, Attack says what is in the way:** the enemy is too strong, its tile cannot be entered, or it is in a settlement, which has its own buttons. Option: one sentence for all, such as "There is no target". Shows up in the short sentence at the grey Attack buttons. (Q221.1, Q245.1)
-- **"Use all boxes again" says that there is nothing to use it on** while no box is used, and a box that is too expensive says how much experience it needs. Option: the engine's sentence about a used box. Shows up on "Your board". (Q222.1, Q222.2)
-- **An ability that taps a unit says "tapped" when all units of that kind are tapped.** Option: "no target". Shows up in the short sentence at the grey button. (Q222.3)
-- **Upgrade and Rebuild say "locked" until a settlement level they could give is unlocked**, and only then that there is nothing to upgrade or rebuild. Option: always the second. (Q221.2, Q221.3)
-- **While the game asks you for a choice, it stands in the bottom bar in place of your units and Scout**, as before; the tile's buttons and End turn stay, in grey. Option: Scout in grey beside it. (Q227.1)
-- **End turn works after you press Scout and before you uncover the first tile**, because nothing has been paid yet. Option: grey until you cancel. (Q227.2)
-- **"Domesticate" is one grey button while no tile is in reach**, and one button for animals and one for grains when there is. Option: always both. (Q227.3)
-- **Trade stands with every unit**, like Exhaust and Recover, although only a Human near another tribe's Human makes a trade possible. Option: only with a Human. Shows up in the tile's panel. (Q227.4)
-- **A trade is grey also when the resources you tick cost more Influence than you have** ("Needs 2 Influence"). Option: a message after the click. (Q228.1, in place of Q227.5)
-- **The board's buttons, "Use all again" and all abilities always stand there on your own board**, in grey while they cannot be used, also in another player's turn; until now they were hidden then. Option: hide those that are used up. (Q228.2)
-- **"Master" is one grey button while there is nothing to master**, and one button for each thing there is. Option: no button. (Q228.3)
-- **"Discover" is grey until you choose a discovery on its card**, and says so. Option: a message after the click. (Q228.4)
-- **After the match the buttons in Discoveries and Traditions stay, in grey**, while those on the board and in the tile's panel go. Option: hide them all. (Q228.5)
+- approved (2027-01-02). **Of several tiles, the one that comes nearest to being possible gives the reason**: with a free tile beside the unit but no Action, "Needs 1 Action", not "No tile to move to". Option: the first tile. (Q216.2)
+- approved (2027-01-02). **"Needs 4 Influence" names what the player must have**, not how much more. Option: "Needs 1 more". Shows up in the short sentence at a grey button. (Q216.3)
+- approved (2027-01-02). **While another player chooses an escape in your turn**, your buttons say that this choice comes first, not that it is not your turn. Option: the other. (Q216.4)
+- approved (2027-01-02). **Beside an enemy that cannot be attacked, Attack says what is in the way:** the enemy is too strong, its tile cannot be entered, or it is in a settlement, which has its own buttons. Option: one sentence for all, such as "There is no target". Shows up in the short sentence at the grey Attack buttons. (Q221.1, Q245.1)
+- approved (2027-01-02). **"Use all boxes again" says that there is nothing to use it on** while no box is used, and a box that is too expensive says how much experience it needs. Option: the engine's sentence about a used box. Shows up on "Your board". (Q222.1, Q222.2)
+- approved (2027-01-02). **An ability that taps a unit says "tapped" when all units of that kind are tapped.** Option: "no target". Shows up in the short sentence at the grey button. (Q222.3)
+- approved (2027-01-02). **Upgrade and Rebuild say "locked" until a settlement level they could give is unlocked**, and only then that there is nothing to upgrade or rebuild. Option: always the second. (Q221.2, Q221.3)
+- approved (2027-01-02). **While the game asks you for a choice, it stands in the bottom bar in place of your units and Scout**, as before; the tile's buttons and End turn stay, in grey. Option: Scout in grey beside it. (Q227.1)
+- approved (2027-01-02). **End turn works after you press Scout and before you uncover the first tile**, because nothing has been paid yet. Option: grey until you cancel. (Q227.2)
+- approved (2027-01-02). **"Domesticate" is one grey button while no tile is in reach**, and one button for animals and one for grains when there is. Option: always both. (Q227.3)
+- approved (2027-01-02). **Trade stands with every unit**, like Exhaust and Recover, although only a Human near another tribe's Human makes a trade possible. Option: only with a Human. Shows up in the tile's panel. (Q227.4)
+- approved (2027-01-02). **A trade is grey also when the resources you tick cost more Influence than you have** ("Needs 2 Influence"). Option: a message after the click. (Q228.1, in place of Q227.5)
+- approved (2027-01-02). **The board's buttons, "Use all again" and all abilities always stand there on your own board**, in grey while they cannot be used, also in another player's turn; until now they were hidden then. Option: hide those that are used up. (Q228.2)
+- approved (2027-01-02). **"Master" is one grey button while there is nothing to master**, and one button for each thing there is. Option: no button. (Q228.3)
+- approved (2027-01-02). **"Discover" is grey until you choose a discovery on its card**, and says so. Option: a message after the click. (Q228.4)
+- approved (2027-01-02). **After the match the buttons in Discoveries and Traditions stay, in grey**, while those on the board and in the tile's panel go. Option: hide them all. (Q228.5)
 
 **The map's buttons**
 
-- **Only the Scout button scouts, not a click elsewhere on its tile**, because a scouting costs Food, Action and Influence. Option: the whole tile, as with Move. (Q213.9)
-- **The second click of a double click, or a held key, does nothing on Forage, Hunt and Scout**, as with Move today. Option: it counts. (Q213.9)
-- **The new buttons hide while another choice is made on the map**, and far out, where the Move labels show no word. On some islands the match already opens that far out, because the opening view shows all the land you have discovered: the wider it spreads, the further out. Then
+- approved (2027-01-02). **Only the Scout button scouts, not a click elsewhere on its tile**, because a scouting costs Food, Action and Influence. Option: the whole tile, as with Move. (Q213.9)
+- approved (2027-01-02). **The second click of a double click, or a held key, does nothing on Forage, Hunt and Scout**, as with Move today. Option: it counts. (Q213.9)
+- approved (2027-01-02). **The new buttons hide while another choice is made on the map**, and far out, where the Move labels show no word. On some islands the match already opens that far out, because the opening view shows all the land you have discovered: the wider it spreads, the further out. Then
   Forage, Hunt and Scout are not on the map until you zoom in, but Forage and Hunt are in the tile's panel and Scout in the bar at the bottom. Option: always there. (Q213.9)
-- **Forage on the map opens a small window when there is something to choose** (a Plenty tile, or resources that do not fit), with "Forage" and "Cancel". Option: forage with what the tile's panel says. (Q214.5)
+- approved (2027-01-02). **Forage on the map opens a small window when there is something to choose** (a Plenty tile, or resources that do not fit), with "Forage" and "Cancel". Option: forage with what the tile's panel says. (Q214.5)
 
 **The turn and "Your tribe"**
 
-- **The order is kept with the match on the server**, so it is there on every computer. Each change counts as one of the day's 2,000 actions. Option: only in the browser. (Q213.10)
-- **A unit "can do something" when an action of its own is possible now**, such as moving, foraging or exhausting a tile beside it. Learning, traditions and
+- approved (2027-01-02). **The order is kept with the match on the server**, so it is there on every computer. Each change counts as one of the day's 2,000 actions. Option: only in the browser. (Q213.10)
+- approved (2027-01-02). **A unit "can do something" when an action of its own is possible now**, such as moving, foraging or exhausting a tile beside it. Learning, traditions and
   other actions of the tribe do not count. Option: count only moving, foraging, hunting and scouting. (Q213.11)
-- **When the game selects a unit while you have the chat open, the chat stays open** and you can go on typing. Option: the tile's panel takes its place. (Q213.12)
-- **The list of units on "Your board" has no numbers** and keeps its own order. Option: the same order there. (Q213.13)
-- **A turn begins with the first untapped unit that can do something**, also when you open the page again during your turn. Option: always the first untapped one, and nothing after opening the page again. (Q214.2, Q214.3)
-- **What is selected stays selected after every action**, also after learning or taking a card, and ending the turn clears it. Option: only after the unit's own actions. (Q214.4)
-- **You can change the order also after your own time has run out**, because it uses no time and decides nothing. Option: only again from your next turn. Shows up in "Your tribe". (Q224.1)
-- **The number of a tapped unit is a little brighter than in the approved picture**, because it was too faint to read well. Option: as faint as in the picture. (Q234.1)
-- **With very many settlements, the entries of "Your tribe" show icons, and a village and a city have the icon of a settlement**; pointing at one says which it is. Option: two new icons. (Q234.2)
-- **A new unit keeps the word "new" in "Your tribe"**, and pointing at an entry shows its full text only when the entry shows less than that. Option: no "new"; always the full text. (Q234.3, Q234.4)
-- **A conquered settlement goes to the end of "Your tribe"**, like a new one. Option: at the place of your choice, or first. (Q215.3)
-- **With the keyboard, Shift and the left or right arrow key move an entry of "Your tribe"** one place at a time; the new order is saved when Shift is let go. The entry says so when the keyboard reaches it. Option: other keys, or picking the entry up and putting it down with Space. (Q235.1)
-- **A changed order that still waits for the server has a dashed line around the moved entry.** Option: no mark, only the message "Changing the order." as for every action. (Q235.2)
-- **A change of order made while the server still has to answer something else waits for that answer** and is then sent by itself. Option: no change is possible while an answer is awaited. Shows up in "Your tribe" as the dashed line, for a moment. (Q235.3, Q245.3)
-- **While you drag an entry, the others slide aside** in 0.14 seconds; for players whose computer asks for less motion they jump to their places. Option: no sliding for anyone. (Q235.5)
-- **Escape during a drag puts the entry back.** Option: a drag can only be let go. (Q235.4)
-- **When the selected unit is lost and no other can act, nothing is selected.** A unit that is only tapped stays selected then. Option: the tile stays selected. (Q236.1)
-- **On a tile with a unit and a settlement of the player, the selection follows the unit,** also when the settlement was clicked. Option: tell the two apart. (Q236.2)
-- **The second click of a double click, and a key held down, take no action for the next unit,** and a double click on the map no longer takes the selection away. Option: only for the buttons on the map. (Q236.3)
-- **Choices made in the tile's panel go back to their start after each action**, such as what to give up or which resources to take in a trade. After a refused action they stay. Option: they stay until you change them. (Q236.4)
-- **When your turn begins, the first unit's panel takes the place of "Find on the map",** so the first player of a match does not see Find until they press its button. An open chat stays. Option: an open Find stays too. (Q237.1)
-- **A choice the game asks for in the morning comes first,** and the first unit is selected after it. A tile you looked at during another player's turn gives way to that unit. Option: the tile stays. (Q237.2, Q237.3)
-- **The keyboard focus stays on the button it is on when the game selects a unit.** Option: it goes to the first glowing tile, as when you select a unit yourself. (Q237.4)
-- **"Forage" on the map asks what to give up only where foraging could give more resources than fit,** and on a Plenty tile that needs a choice. Option: always when the pool is full. (Q238.1)
-- **What missing Food costs stands on a small dark tag above "Forage" on the map.** Option: icons with numbers on the button. (Q238.2)
-- **When the map is small, the words "Forage" and "Hunt" get smaller, down to 10 px,** so that they cover no "Move" label. This is so in the opening view at 1280x720. Option: hide them there. (Q238.3)
-- **Forage and Hunt on the map are gone while an action waits for its answer,** and the window they open has "Cancel" where others have "Close". (Q238.4, Q238.5)
-- **When a scouting unit can enter no uncovered tile, the sentence at the top says "so let it stay where it is",** in place of "so click “Stay here”". Option: "so click “Stay”". (Q238.6)
-- **When Food is missing, every "Scout" on the map has its own price tag.** Option: only one for all of them. (Q239.1)
-- **Screen readers hear where each "Scout" is seen from the unit**, such as "Scout, north-east of Human in Meadows". Option: none. (Q239.2)
-- **After a click on "Scout", the "Move" labels are gone too until the server has answered.** Option: they stay. (Q239.3)
+- approved (2027-01-02). **When the game selects a unit while you have the chat open, the chat stays open** and you can go on typing. Option: the tile's panel takes its place. (Q213.12)
+- approved (2027-01-02). **The list of units on "Your board" has no numbers** and keeps its own order. Option: the same order there. (Q213.13)
+- approved (2027-01-02). **A turn begins with the first untapped unit that can do something**, also when you open the page again during your turn. Option: always the first untapped one, and nothing after opening the page again. (Q214.2, Q214.3)
+- approved (2027-01-02). **What is selected stays selected after every action**, also after learning or taking a card, and ending the turn clears it. Option: only after the unit's own actions. (Q214.4)
+- approved (2027-01-02). **You can change the order also after your own time has run out**, because it uses no time and decides nothing. Option: only again from your next turn. Shows up in "Your tribe". (Q224.1)
+- approved (2027-01-02). **The number of a tapped unit is a little brighter than in the approved picture**, because it was too faint to read well. Option: as faint as in the picture. (Q234.1)
+- approved (2027-01-02). **With very many settlements, the entries of "Your tribe" show icons, and a village and a city have the icon of a settlement**; pointing at one says which it is. Option: two new icons. (Q234.2)
+- approved (2027-01-02). **A new unit keeps the word "new" in "Your tribe"**, and pointing at an entry shows its full text only when the entry shows less than that. Option: no "new"; always the full text. (Q234.3, Q234.4)
+- approved (2027-01-02). **A conquered settlement goes to the end of "Your tribe"**, like a new one. Option: at the place of your choice, or first. (Q215.3)
+- approved (2027-01-02). **With the keyboard, Shift and the left or right arrow key move an entry of "Your tribe"** one place at a time; the new order is saved when Shift is let go. The entry says so when the keyboard reaches it. Option: other keys, or picking the entry up and putting it down with Space. (Q235.1)
+- approved (2027-01-02). **A changed order that still waits for the server has a dashed line around the moved entry.** Option: no mark, only the message "Changing the order." as for every action. (Q235.2)
+- approved (2027-01-02). **A change of order made while the server still has to answer something else waits for that answer** and is then sent by itself. Option: no change is possible while an answer is awaited. Shows up in "Your tribe" as the dashed line, for a moment. (Q235.3, Q245.3)
+- approved (2027-01-02). **While you drag an entry, the others slide aside** in 0.14 seconds; for players whose computer asks for less motion they jump to their places. Option: no sliding for anyone. (Q235.5)
+- approved (2027-01-02). **Escape during a drag puts the entry back.** Option: a drag can only be let go. (Q235.4)
+- approved (2027-01-02). **When the selected unit is lost and no other can act, nothing is selected.** A unit that is only tapped stays selected then. Option: the tile stays selected. (Q236.1)
+- approved (2027-01-02). **On a tile with a unit and a settlement of the player, the selection follows the unit,** also when the settlement was clicked. Option: tell the two apart. (Q236.2)
+- approved (2027-01-02). **The second click of a double click, and a key held down, take no action for the next unit,** and a double click on the map no longer takes the selection away. Option: only for the buttons on the map. (Q236.3)
+- approved (2027-01-02). **Choices made in the tile's panel go back to their start after each action**, such as what to give up or which resources to take in a trade. After a refused action they stay. Option: they stay until you change them. (Q236.4)
+- approved (2027-01-02). **When your turn begins, the first unit's panel takes the place of "Find on the map",** so the first player of a match does not see Find until they press its button. An open chat stays. Option: an open Find stays too. (Q237.1)
+- approved (2027-01-02). **A choice the game asks for in the morning comes first,** and the first unit is selected after it. A tile you looked at during another player's turn gives way to that unit. Option: the tile stays. (Q237.2, Q237.3)
+- approved (2027-01-02). **The keyboard focus stays on the button it is on when the game selects a unit.** Option: it goes to the first glowing tile, as when you select a unit yourself. (Q237.4)
+- approved (2027-01-02). **"Forage" on the map asks what to give up only where foraging could give more resources than fit,** and on a Plenty tile that needs a choice. Option: always when the pool is full. (Q238.1)
+- approved (2027-01-02). **What missing Food costs stands on a small dark tag above "Forage" on the map.** Option: icons with numbers on the button. (Q238.2)
+- approved (2027-01-02). **When the map is small, the words "Forage" and "Hunt" get smaller, down to 10 px,** so that they cover no "Move" label. This is so in the opening view at 1280x720. Option: hide them there. (Q238.3)
+- approved (2027-01-02). **Forage and Hunt on the map are gone while an action waits for its answer,** and the window they open has "Cancel" where others have "Close". (Q238.4, Q238.5)
+- approved (2027-01-02). **When a scouting unit can enter no uncovered tile, the sentence at the top says "so let it stay where it is",** in place of "so click “Stay here”". Option: "so click “Stay”". (Q238.6)
+- approved (2027-01-02). **When Food is missing, every "Scout" on the map has its own price tag.** Option: only one for all of them. (Q239.1)
+- approved (2027-01-02). **Screen readers hear where each "Scout" is seen from the unit**, such as "Scout, north-east of Human in Meadows". Option: none. (Q239.2)
+- approved (2027-01-02). **After a click on "Scout", the "Move" labels are gone too until the server has answered.** Option: they stay. (Q239.3)
 
 **Events on the map**
 
-- **Only an event colours the Move label.** A move that a discovery makes free stays yellow, and so does the last step of a scouting, which costs nothing anyway. Option: say "free" there too. (Q213.14)
-- **"+1" shows whenever Plenty adds something**, also when your Food is already at its limit, as the numbers on the boards do. Option: hide it then. (Q213.15)
-- **After the match the red mark is gone**, because nobody ends a turn any more. Option: keep it on the finished map. (Q226)
-- **The red mark shows at every zoom and is never smaller than 24 px**, so far out it covers more of its tile. Option: hide it far out, as the words on labels are. (Q240.1)
-- **Its explanation opens to the right or left, wherever there is room**, and a click on the mark only shows it. Option: always at the right; the click selects the unit too. (Q240.2, Q240.3)
-- **In the last step of a scouting from an Inhospitable tile, "Stay" lies over the edge of the mark when the map is small.** Option: move the mark. (Q240.4)
-- **"Hunt +1" stands under "Forage +1" when the map is small, and then lies over the unit and its board,** although your note's point 3 says that the buttons cover neither. You see it on a Plenty tile in the opening view at 1280x720, and at every zoom when the tile at the left has a
+- approved (2027-01-02). **Only an event colours the Move label.** A move that a discovery makes free stays yellow, and so does the last step of a scouting, which costs nothing anyway. Option: say "free" there too. (Q213.14)
+- approved (2027-01-02). **"+1" shows whenever Plenty adds something**, also when your Food is already at its limit, as the numbers on the boards do. Option: hide it then. (Q213.15)
+- approved (2027-01-02). **After the match the red mark is gone**, because nobody ends a turn any more. Option: keep it on the finished map. (Q226)
+- approved (2027-01-02). **The red mark shows at every zoom and is never smaller than 24 px**, so far out it covers more of its tile. Option: hide it far out, as the words on labels are. (Q240.1)
+- approved (2027-01-02). **Its explanation opens to the right or left, wherever there is room**, and a click on the mark only shows it. Option: always at the right; the click selects the unit too. (Q240.2, Q240.3)
+- approved (2027-01-02). **In the last step of a scouting from an Inhospitable tile, "Stay" lies over the edge of the mark when the map is small.** Option: move the mark. (Q240.4)
+- approved (2027-01-02). **"Hunt +1" stands under "Forage +1" when the map is small, and then lies over the unit and its board,** although your note's point 3 says that the buttons cover neither. You see it on a Plenty tile in the opening view at 1280x720, and at every zoom when the tile at the left has a
   red mark. Side by side the two would cover the labels of the next tiles. Option: both side by side with words smaller than 10 px, which are hard to read. (Q241.1, Q241.2)
-- **"Forage +1" stands a little closer to the unit than in the sketch,** or it would cover "Move (free)" on the tile at the left. Option: as in the sketch whenever that tile has no label. (Q241.3)
-- **The explanation of a label or button opens above or below it,** and says "Foraging here gives 1 Food more" or, where you choose, "also gives 1 Food, Health, Opportunity or Culture, as you choose". Option: beside it; other words. (Q241.4, Q241.5)
-- **Far zoomed out, a free move has a mark in the colour of Easy going** in place of gold. Option: gold. (Q241.6)
+- approved (2027-01-02). **"Forage +1" stands a little closer to the unit than in the sketch,** or it would cover "Move (free)" on the tile at the left. Option: as in the sketch whenever that tile has no label. (Q241.3)
+- approved (2027-01-02). **The explanation of a label or button opens above or below it,** and says "Foraging here gives 1 Food more" or, where you choose, "also gives 1 Food, Health, Opportunity or Culture, as you choose". Option: beside it; other words. (Q241.4, Q241.5)
+- approved (2027-01-02). **Far zoomed out, a free move has a mark in the colour of Easy going** in place of gold. Option: gold. (Q241.6)
 
 **Upkeep**
 
-- **In another player's turn, the stripes count from what the tribe has now, as if its turn ended now.** What a tribe earned by moves and hunts of a turn that is over
+- approved (2027-01-02). **In another player's turn, the stripes count from what the tribe has now, as if its turn ended now.** What a tribe earned by moves and hunts of a turn that is over
   is not counted again. Option: no stripes then. (Q213.16)
-- **Food from a city pays first**, so the Food bar shows as lost only what is gone of the Food the tribe has now: with 2 Food, 4 from the city and 5 to pay, 1. Option: all 5, although the city gives most of it. (Q216.1)
-- **When Health would reach 0, all of it is striped**, with "You will lose a unit", or without those words for a last unit. Health becomes 6 after that. Option: show the 6. (Q213.17)
-- **Stripes show only what is lost.** Food that Easy going gives after upkeep is not taken off. Option: take it off. (Q213.17)
-- **After the match, and for a tribe that has left, there are no stripes.** Option: keep them. (Q213.16)
-- **Health that comes in before upkeep pays first**, as Food from a city does: with 1 Health from a discovery and 5 to lose, 4 are striped. Option: all 5. (Q225.1)
-- **While you choose the unit you lose at the end of your turn, the stripes show what the steps still to come would take.** Option: no stripes until the unit is chosen. (Q225.2)
-- **At 1280x720 the longest total on the upkeep button stands on 3 lines**, because the board is too narrow for 2 in the approved letter sizes. This happens only from upkeep level 14 on. Option: smaller letters. (Q242.1)
-- **On another tribe's board the warning says "Will lose a unit"**, in place of "You will lose a unit". Option: with the player's name, which does not fit at 1280x720. (Q242.2)
-- **Screen readers hear "4 would be lost if the turn ended now"** in place of "−4". Option: only the number. (Q242.3)
-- **When the upkeep level has reached its limit, the Upkeep window says what everything adds up to**: "Everything below adds up to 21, but the level stays between -5 and 16." Option: say nothing, and the tables do not match the level. (Q243.1)
-- **Every stat in the Upkeep window has its icon**, the title too, where the approved picture has them only in the sum and the trail, because UI2.9 asks for it everywhere. Option: icons only where the picture has them. (Q243.2)
-- **About another tribe the window says "It pays now:", "Bob's tribe" and, above the column, "Tribe".** Option: the player's name everywhere, which can be too long. (Q243.3)
-- **At 1280x720 the parts of the window stand a little closer together**, so that nothing has to be scrolled. Option: the approved distances. (Q243.4)
+- approved (2027-01-02). **Food from a city pays first**, so the Food bar shows as lost only what is gone of the Food the tribe has now: with 2 Food, 4 from the city and 5 to pay, 1. Option: all 5, although the city gives most of it. (Q216.1)
+- approved (2027-01-02). **When Health would reach 0, all of it is striped**, with "You will lose a unit", or without those words for a last unit. Health becomes 6 after that. Option: show the 6. (Q213.17)
+- approved (2027-01-02). **Stripes show only what is lost.** Food that Easy going gives after upkeep is not taken off. Option: take it off. (Q213.17)
+- approved (2027-01-02). **After the match, and for a tribe that has left, there are no stripes.** Option: keep them. (Q213.16)
+- approved (2027-01-02). **Health that comes in before upkeep pays first**, as Food from a city does: with 1 Health from a discovery and 5 to lose, 4 are striped. Option: all 5. (Q225.1)
+- approved (2027-01-02). **While you choose the unit you lose at the end of your turn, the stripes show what the steps still to come would take.** Option: no stripes until the unit is chosen. (Q225.2)
+- approved (2027-01-02). **At 1280x720 the longest total on the upkeep button stands on 3 lines**, because the board is too narrow for 2 in the approved letter sizes. This happens only from upkeep level 14 on. Option: smaller letters. (Q242.1)
+- approved (2027-01-02). **On another tribe's board the warning says "Will lose a unit"**, in place of "You will lose a unit". Option: with the player's name, which does not fit at 1280x720. (Q242.2)
+- approved (2027-01-02). **Screen readers hear "4 would be lost if the turn ended now"** in place of "−4". Option: only the number. (Q242.3)
+- approved (2027-01-02). **When the upkeep level has reached its limit, the Upkeep window says what everything adds up to**: "Everything below adds up to 21, but the level stays between -5 and 16." Option: say nothing, and the tables do not match the level. (Q243.1)
+- approved (2027-01-02). **Every stat in the Upkeep window has its icon**, the title too, where the approved picture has them only in the sum and the trail, because UI2.9 asks for it everywhere. Option: icons only where the picture has them. (Q243.2)
+- approved (2027-01-02). **About another tribe the window says "It pays now:", "Bob's tribe" and, above the column, "Tribe".** Option: the player's name everywhere, which can be too long. (Q243.3)
+- approved (2027-01-02). **At 1280x720 the parts of the window stand a little closer together**, so that nothing has to be scrolled. Option: the approved distances. (Q243.4)
 
 **The map's edge**
 
-- **The limit also holds when a match opens and when the window changes size.** Option: only for what the note names. (Q213.18)
-- **Towards the 6 corners of the map up to about 15 % of the outside can show**, because with 10 % the outermost tile stays partly under a panel. Option: a strict 10 %. (Q214.8)
-- **What counts as outside is measured from 6 straight sides**, not from the jagged edge of the tiles, so the map slides smoothly along its edge. Counted tile by tile, 9 to 11 % shows at the sides and up to 15 % at the left and right corners. Option: count every tile's own edge. (Q229.1)
-- **When more than 10 % of the outside shows by itself, the map leaves the middle only as far as needed to see the outermost tiles whole.** Option: always in the middle, with some tiles under a panel. Shows up when zoomed far out. (Q229.2)
-- **When a drag goes beyond the edge and comes back, the map moves again once the pointer is back at the place it holds.** Option: at once. (Q229.3)
-- **When the game brings a tile at the edge into view, the limit goes first.** The card with the scouting steps can then cover a tile at the top edge, about half of it at the opening zoom; the player can move the map sideways or zoom in. Option: let the map go further down while that card is there. (Q230.1)
-- **A drag straight against a slanting part of the edge stops there; only a drag at an angle moves the map along the edge**, as far as the drag goes that way. Option: the map slides along the edge with every drag, up to about 100 px. (Q231)
+- approved (2027-01-02). **The limit also holds when a match opens and when the window changes size.** Option: only for what the note names. (Q213.18)
+- approved (2027-01-02). **Towards the 6 corners of the map up to about 15 % of the outside can show**, because with 10 % the outermost tile stays partly under a panel. Option: a strict 10 %. (Q214.8)
+- approved (2027-01-02). **What counts as outside is measured from 6 straight sides**, not from the jagged edge of the tiles, so the map slides smoothly along its edge. Counted tile by tile, 9 to 11 % shows at the sides and up to 15 % at the left and right corners. Option: count every tile's own edge. (Q229.1)
+- approved (2027-01-02). **When more than 10 % of the outside shows by itself, the map leaves the middle only as far as needed to see the outermost tiles whole.** Option: always in the middle, with some tiles under a panel. Shows up when zoomed far out. (Q229.2)
+- approved (2027-01-02). **When a drag goes beyond the edge and comes back, the map moves again once the pointer is back at the place it holds.** Option: at once. (Q229.3)
+- approved (2027-01-02). **When the game brings a tile at the edge into view, the limit goes first.** The card with the scouting steps can then cover a tile at the top edge, about half of it at the opening zoom; the player can move the map sideways or zoom in. Option: let the map go further down while that card is there. (Q230.1)
+- approved (2027-01-02). **A drag straight against a slanting part of the edge stops there; only a drag at an angle moves the map along the edge**, as far as the drag goes that way. Option: the map slides along the edge with every drag, up to about 100 px. (Q231)
 
 **The Discoveries window**
 
-- **A round mark beside each discovery, one choice over all your cards**, and the button of that card says "Discover". Option: a Learn button beside every discovery. (Q218)
-- **A discovery on a card is marked "Learned" or "Not learned"**, for screen readers and on the boards, in place of "Discovered". Option: keep "Discovered". (Q219)
-- **The tile's panel says what its event does in the same words as the Events window**, which are longer than before. Option: keep the short texts there, as a second source. Shows up in the panel of a tile with an event. (Q233.1)
-- **Every stat in the Events window has its icon**, also Birth, Production and Action, where the approved picture has none, because UI2.9 asks for it everywhere. Option: icons only where the picture has them. (Q233.2)
+- approved (2027-01-02). **A round mark beside each discovery, one choice over all your cards**, and the button of that card says "Discover". Option: a Learn button beside every discovery. (Q218)
+- approved (2027-01-02). **A discovery on a card is marked "Learned" or "Not learned"**, for screen readers and on the boards, in place of "Discovered". Option: keep "Discovered". (Q219)
+- approved (2027-01-02). **The tile's panel says what its event does in the same words as the Events window**, which are longer than before. Option: keep the short texts there, as a second source. Shows up in the panel of a tile with an event. (Q233.1)
+- approved (2027-01-02). **Every stat in the Events window has its icon**, also Birth, Production and Action, where the approved picture has none, because UI2.9 asks for it everywhere. Option: icons only where the picture has them. (Q233.2)
 
 **The simulator**
 
-- **The bots that play the test matches play better**, so that a match still ends well within 400 rounds; no limit is raised. Option: leave them as they were, and a match between 2 bots takes up to 531 rounds. Shows up nowhere in the game. (Q217.1)
+- approved (2027-01-02). **The bots that play the test matches play better**, so that a match still ends well within 400 rounds; no limit is raised. Option: leave them as they were, and a match between 2 bots takes up to 531 rounds. Shows up nowhere in the game. (Q217.1)
 
 **How it is built**
 
-- **The game works out what a tribe's cards do once, ahead of time,** and not again at every step, so the server needs about half the time for an action. The 34 test matches give exactly the same results. Option: as it was, and the checks take longer than their 5 minutes. Shows up nowhere in the game. (Q232.1)
-- **Choices inside the code and the tests, which you do not see in the game.** Option for each: the other way named in `open-questions.md`.
+- approved (2027-01-02). **The game works out what a tribe's cards do once, ahead of time,** and not again at every step, so the server needs about half the time for an action. The 34 test matches give exactly the same results. Option: as it was, and the checks take longer than their 5 minutes. Shows up nowhere in the game. (Q232.1)
+- approved (2027-01-02). **Choices inside the code and the tests, which you do not see in the game.** Option for each: the other way named in `open-questions.md`.
   - Messages and stored data: the message for Discover keeps its list, which must now hold exactly 1 discovery, so that older matches still load (Q214.1); the server tells a player in which round they last called a close vote (Q214.7, Q222.4); each unit and settlement has a number for the whole match,
     which only its own player receives (Q223.1, Q223.2, Q224.2); an order equal to the present one is accepted (Q224.3); every wrong order is refused with the same code (Q216.5).
   - Grey buttons: they are a rule of their own in the spec, UI2.12 (Q215.1); attacking a settlement has a reason of its own, one for conquering and destroying together (Q221.4); Domesticate gives the reason of the kind, animals or grains, that comes nearest (Q221.5); an older field that said the same as the
@@ -294,42 +294,42 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 **Protected files** (WF-04), expected: `harness/required.yaml`, `tools/harness/`, `tools/simulator/`, `tools/rulebook/` and
 `docs/rulebook/published.json`. The helper that changes one writes its line here.
 
-- `tools/rulebook/` (`readCards.ts`, `renderGameDataSections.ts`, `page/cards.js`): the rules page reads the cards' new key `discoveries:` and says "discovery" in its own texts. (item 1.1)
-- `harness/required.yaml`: 8 new scenarios of `discovery.yaml`, the 4 new scenario files and 3 new invariants, all with phase 19. (item 1.2)
-- `harness/required.yaml`: the 3 scenarios that contradict point 1 leave, and "Discovering costs 1 Idea and 1 Action and discovers 2 techs" now ends in "1 tech". (item 2.1)
-- `tools/simulator/simulateMatch.test.ts` and `createMemoryRoomStorage.test.ts`: two other seeds, because the matches play out differently, and a test that the log of an older match still loads. (item 2.1, Q217.3)
-- `tools/check/textsNamingTechs.ts` and its test (new): the check fails when a text of the site says "tech". (item 3.1)
-- `harness/required.yaml`: the scenarios named "tech" are renamed and 2 groups follow their files' new names. All 1,046 entries are still there, each with its phase. (item 3.2)
-- `tools/harness/` and `tools/simulator/`: they read the scenarios' new fields `discoveries` and `discovery`, and the code `discovery_not_held`. (item 3.2)
-- `tools/harness/` (`viewsForThen.ts`, `whyNotForThen.ts` new) and `tools/simulator/findViewProblems.ts`: they read what the view now says about a unit's actions. (item 4.1)
-- `harness/required.yaml`: 1 new scenario of `unavailable-actions.yaml`, about missing experience, with phase 19. (item 4.2)
-- `tools/harness/` (`whyNotForThen.ts`, `SITE_DRIVER.ts`, `readSiteThen.ts`, `deliveredForThen.ts`; new `whyNoCloseVoteForThen.ts`, `receiveEverythingSent.ts`): they read the reasons for the tribe's actions and the close vote. (item 4.2)
-- `tools/simulator/` (`findOfferedActionProblems.ts` and the 4 files it uses, new; `findOutcomeProblems.ts`, `MEASURED_INVARIANTS.ts`, `findViewProblems.ts`): the new invariant that what is offered is accepted and what is greyed out is refused, checked after every step that changes the match, for every player. (item 4.2, finding R2, Q245.2)
-- `harness/required.yaml`: 6 new scenarios of `unavailable-actions.yaml`, about what keeps an enemy from being attacked, with phase 19; and `tools/harness/whyNotForThen.ts` reads the reason of the buttons for attacking a settlement. (finding R1, Q245.1)
-- `tools/simulator/invariantChecks.test.ts` and `settlementInvariantChecks.test.ts`: the units and settlements they make up have a number. (item 5.1)
-- `harness/required.yaml`: 1 new scenario of `tribe-order.yaml`, about a player whose time ran out, with phase 19. (item 5.2)
-- `tools/harness/` (`GAME_STEP_SCHEMA.ts`, `MessageSender.ts`, `clientMessageForStep.ts`, `tribesForThen.ts`, the 4 files that call them, `pieceForThen.ts` new): they send and read the order of a tribe. (item 5.2)
-- `tools/simulator/`: players change their order now and then, also wrongly (`reorderStep.ts`, `playMessageStep.ts` and `stepContextOf.ts` new, split from `simulateMatch.ts`); the new invariant `order-holds-every-piece`, and no view shows another player's order (`findOrderProblems.ts`, `findOrderLeaks.ts`, `findShownOrderProblems.ts`). (item 5.2)
-- `tools/harness/` (`tribesForThen.ts`; new `upkeepForThen.ts`, `countsAboveZero.ts`): they read the parts of the upkeep level and the total. (item 6.1)
-- `tools/harness/` (`tribesForThen.ts`, `startGameSession.ts`, `giveMatch.ts` and 3 more; new `endOfTurnLossForThen.ts`, `withPlayersGone.ts`, `GIVEN_LEFT_SCHEMA.ts`): they read what a tribe would lose, and a rules scenario can now begin with a player who has left. (item 6.2)
-- `tools/simulator/` (`findForecastProblems.ts` and its test, new; `findOutcomeProblems.ts`, `MEASURED_INVARIANTS.ts`, `findViewProblems.ts`): the new invariant that the end of a turn takes what the view said. (item 6.2)
-- `harness/required.yaml`: 1 new scenario of `event-hints.yaml`, about the finished match, with phase 19. (item 7)
-- `tools/harness/viewsForThen.ts` and `tools/simulator/findViewProblems.ts`: they read what the view now says about the events on a unit's tile. (item 7)
-- `tools/check/headingAndButtonTexts.ts`: the check that the painted font has every letter of the buttons also reads the buttons that can be greyed out, which are a part of their own now (`ActionButton`). (item 8.1)
-- `harness/required.yaml`: 1 new scenario of `unavailable-actions.yaml`, about a trade that takes too many resources, with phase 19. (item 8.2)
-- `tools/harness/` (`viewsForThen.ts`, `whyNotForThen.ts`) and `tools/simulator/` (`findViewProblems.ts`, `tribeActionsOffered.ts`): the field `board_actions` goes, because `why_not` says the same and more, and a trade is checked with every number of resources. (item 8.2)
-- `package.json`: ESLint runs as two steps side by side, `lint:source` and `lint:others`, both named in `check`; together they look at the same files with the same rules. (Q232.3)
-- `tools/harness/SITE_SCENARIO_SERVERS.ts`: 4 local servers for the site scenarios instead of 5. (Q232.4)
-- `tools/simulator/` (`isSameData.ts` new, the 5 files that compare with it, `findStepProblems.ts`, `findShorelineLeaks.ts`, `simulateInParallel.ts`): the same checks after every step with less computing, and the longest matches first. (Q232.2, Q232.4)
-- `harness/required.yaml`: 2 new scenarios of `event-hints.yaml`, about resources that do not all fit, with phase 19. (item 12.1)
-- `tools/harness/viewsForThen.ts` and `tools/simulator/findViewProblems.ts`: they read where foraging gives more than fits. (item 12.1)
-- `tools/simulator/` (`findForecastProblems.ts`, `findTribeProblems.ts`): only the place they read the limits of the upkeep level from, which the window now uses too. (item 15.2)
-- **Labels on the map ask for exact letter widths** (`text-rendering: geometricPrecision`), because Chrome on Linux drew "Forage" 3 px wider and it touched the next label. Nothing changes on Windows. Option: smaller words or other places for the buttons. (findings F1 and F2, Q244.1)
-- `.github/workflows/check.yml`: the browser tests of every size run in 3 jobs in place of 2, because one job ran past its 20 minutes 3 times. The same tests and the same limit. (finding F5, Q244.2)
-- `.github/workflows/check.yml` and `deploy.yml`: the phase-end harness run has a job of its own, because it ran past its 9 minutes beside the other checks. The same counts and the same limit; a deploy waits for both jobs. Option: one job, with less room. (finding F7, Q246.3)
-- `tools/simulator/findOfferedActionProblems.ts`, `findViewProblems.ts`: the same checks after the same steps, with less work. (finding F7, Q246.1)
-- `tools/harness/runProjectHarness.test.ts`, `withTimeLogged.ts` (new): the log says how long the site scenarios and the simulation took. (finding F7, Q246.4)
-- **The rules engine reads more of the cards ahead**, so that it is faster; every answer stays the same. Option: the engine as it was. Shows up nowhere in the game. (finding F7, Q246.1)
+- approved (2027-01-02). `tools/rulebook/` (`readCards.ts`, `renderGameDataSections.ts`, `page/cards.js`): the rules page reads the cards' new key `discoveries:` and says "discovery" in its own texts. (item 1.1)
+- approved (2027-01-02). `harness/required.yaml`: 8 new scenarios of `discovery.yaml`, the 4 new scenario files and 3 new invariants, all with phase 19. (item 1.2)
+- approved (2027-01-02). `harness/required.yaml`: the 3 scenarios that contradict point 1 leave, and "Discovering costs 1 Idea and 1 Action and discovers 2 techs" now ends in "1 tech". (item 2.1)
+- approved (2027-01-02). `tools/simulator/simulateMatch.test.ts` and `createMemoryRoomStorage.test.ts`: two other seeds, because the matches play out differently, and a test that the log of an older match still loads. (item 2.1, Q217.3)
+- approved (2027-01-02). `tools/check/textsNamingTechs.ts` and its test (new): the check fails when a text of the site says "tech". (item 3.1)
+- approved (2027-01-02). `harness/required.yaml`: the scenarios named "tech" are renamed and 2 groups follow their files' new names. All 1,046 entries are still there, each with its phase. (item 3.2)
+- approved (2027-01-02). `tools/harness/` and `tools/simulator/`: they read the scenarios' new fields `discoveries` and `discovery`, and the code `discovery_not_held`. (item 3.2)
+- approved (2027-01-02). `tools/harness/` (`viewsForThen.ts`, `whyNotForThen.ts` new) and `tools/simulator/findViewProblems.ts`: they read what the view now says about a unit's actions. (item 4.1)
+- approved (2027-01-02). `harness/required.yaml`: 1 new scenario of `unavailable-actions.yaml`, about missing experience, with phase 19. (item 4.2)
+- approved (2027-01-02). `tools/harness/` (`whyNotForThen.ts`, `SITE_DRIVER.ts`, `readSiteThen.ts`, `deliveredForThen.ts`; new `whyNoCloseVoteForThen.ts`, `receiveEverythingSent.ts`): they read the reasons for the tribe's actions and the close vote. (item 4.2)
+- approved (2027-01-02). `tools/simulator/` (`findOfferedActionProblems.ts` and the 4 files it uses, new; `findOutcomeProblems.ts`, `MEASURED_INVARIANTS.ts`, `findViewProblems.ts`): the new invariant that what is offered is accepted and what is greyed out is refused, checked after every step that changes the match, for every player. (item 4.2, finding R2, Q245.2)
+- approved (2027-01-02). `harness/required.yaml`: 6 new scenarios of `unavailable-actions.yaml`, about what keeps an enemy from being attacked, with phase 19; and `tools/harness/whyNotForThen.ts` reads the reason of the buttons for attacking a settlement. (finding R1, Q245.1)
+- approved (2027-01-02). `tools/simulator/invariantChecks.test.ts` and `settlementInvariantChecks.test.ts`: the units and settlements they make up have a number. (item 5.1)
+- approved (2027-01-02). `harness/required.yaml`: 1 new scenario of `tribe-order.yaml`, about a player whose time ran out, with phase 19. (item 5.2)
+- approved (2027-01-02). `tools/harness/` (`GAME_STEP_SCHEMA.ts`, `MessageSender.ts`, `clientMessageForStep.ts`, `tribesForThen.ts`, the 4 files that call them, `pieceForThen.ts` new): they send and read the order of a tribe. (item 5.2)
+- approved (2027-01-02). `tools/simulator/`: players change their order now and then, also wrongly (`reorderStep.ts`, `playMessageStep.ts` and `stepContextOf.ts` new, split from `simulateMatch.ts`); the new invariant `order-holds-every-piece`, and no view shows another player's order (`findOrderProblems.ts`, `findOrderLeaks.ts`, `findShownOrderProblems.ts`). (item 5.2)
+- approved (2027-01-02). `tools/harness/` (`tribesForThen.ts`; new `upkeepForThen.ts`, `countsAboveZero.ts`): they read the parts of the upkeep level and the total. (item 6.1)
+- approved (2027-01-02). `tools/harness/` (`tribesForThen.ts`, `startGameSession.ts`, `giveMatch.ts` and 3 more; new `endOfTurnLossForThen.ts`, `withPlayersGone.ts`, `GIVEN_LEFT_SCHEMA.ts`): they read what a tribe would lose, and a rules scenario can now begin with a player who has left. (item 6.2)
+- approved (2027-01-02). `tools/simulator/` (`findForecastProblems.ts` and its test, new; `findOutcomeProblems.ts`, `MEASURED_INVARIANTS.ts`, `findViewProblems.ts`): the new invariant that the end of a turn takes what the view said. (item 6.2)
+- approved (2027-01-02). `harness/required.yaml`: 1 new scenario of `event-hints.yaml`, about the finished match, with phase 19. (item 7)
+- approved (2027-01-02). `tools/harness/viewsForThen.ts` and `tools/simulator/findViewProblems.ts`: they read what the view now says about the events on a unit's tile. (item 7)
+- approved (2027-01-02). `tools/check/headingAndButtonTexts.ts`: the check that the painted font has every letter of the buttons also reads the buttons that can be greyed out, which are a part of their own now (`ActionButton`). (item 8.1)
+- approved (2027-01-02). `harness/required.yaml`: 1 new scenario of `unavailable-actions.yaml`, about a trade that takes too many resources, with phase 19. (item 8.2)
+- approved (2027-01-02). `tools/harness/` (`viewsForThen.ts`, `whyNotForThen.ts`) and `tools/simulator/` (`findViewProblems.ts`, `tribeActionsOffered.ts`): the field `board_actions` goes, because `why_not` says the same and more, and a trade is checked with every number of resources. (item 8.2)
+- approved (2027-01-02). `package.json`: ESLint runs as two steps side by side, `lint:source` and `lint:others`, both named in `check`; together they look at the same files with the same rules. (Q232.3)
+- approved (2027-01-02). `tools/harness/SITE_SCENARIO_SERVERS.ts`: 4 local servers for the site scenarios instead of 5. (Q232.4)
+- approved (2027-01-02). `tools/simulator/` (`isSameData.ts` new, the 5 files that compare with it, `findStepProblems.ts`, `findShorelineLeaks.ts`, `simulateInParallel.ts`): the same checks after every step with less computing, and the longest matches first. (Q232.2, Q232.4)
+- approved (2027-01-02). `harness/required.yaml`: 2 new scenarios of `event-hints.yaml`, about resources that do not all fit, with phase 19. (item 12.1)
+- approved (2027-01-02). `tools/harness/viewsForThen.ts` and `tools/simulator/findViewProblems.ts`: they read where foraging gives more than fits. (item 12.1)
+- approved (2027-01-02). `tools/simulator/` (`findForecastProblems.ts`, `findTribeProblems.ts`): only the place they read the limits of the upkeep level from, which the window now uses too. (item 15.2)
+- approved (2027-01-02). **Labels on the map ask for exact letter widths** (`text-rendering: geometricPrecision`), because Chrome on Linux drew "Forage" 3 px wider and it touched the next label. Nothing changes on Windows. Option: smaller words or other places for the buttons. (findings F1 and F2, Q244.1)
+- approved (2027-01-02). `.github/workflows/check.yml`: the browser tests of every size run in 3 jobs in place of 2, because one job ran past its 20 minutes 3 times. The same tests and the same limit. (finding F5, Q244.2)
+- approved (2027-01-02). `.github/workflows/check.yml` and `deploy.yml`: the phase-end harness run has a job of its own, because it ran past its 9 minutes beside the other checks. The same counts and the same limit; a deploy waits for both jobs. Option: one job, with less room. (finding F7, Q246.3)
+- approved (2027-01-02). `tools/simulator/findOfferedActionProblems.ts`, `findViewProblems.ts`: the same checks after the same steps, with less work. (finding F7, Q246.1)
+- approved (2027-01-02). `tools/harness/runProjectHarness.test.ts`, `withTimeLogged.ts` (new): the log says how long the site scenarios and the simulation took. (finding F7, Q246.4)
+- approved (2027-01-02). **The rules engine reads more of the cards ahead**, so that it is faster; every answer stays the same. Option: the engine as it was. Shows up nowhere in the game. (finding F7, Q246.1)
 
 ## Waiting for the owner
 
@@ -755,7 +755,7 @@ Not reviewed: the bots, most of `tools/harness/`, the tally and hostile-step par
 
 ## Report
 
-2027-01-01. Status: **ready to deploy**, once the check on GitHub of this report's commit is green and you have approved. Nothing is merged or deployed yet; the live site is unchanged.
+2027-01-02. Status: **done**: approved, merged (5cdf1200) and deployed (Deploy run 53206936198, all jobs that had to run succeeded, the site reopened). On the live site the new texts are in the bundle and the site is open. No match was played there: creating a room asks for a human check, which the deployer does not answer, so playing a turn with the new map buttons is left to you. The text below was written before the deploy.
 
 ### What was built
 
