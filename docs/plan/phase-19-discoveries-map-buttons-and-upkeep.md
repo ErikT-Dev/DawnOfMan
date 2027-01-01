@@ -1,6 +1,6 @@
 # Phase 19: Discoveries, map buttons and upkeep
 
-Status: ready to deploy
+Status: in progress
 
 ## Goal
 
@@ -672,6 +672,8 @@ The note's 10 points (`docs/feedback-notes/2026.12.30 - ready.txt`):
 
 The drafts for the match saved by version 9 (`v9-specs`) and the failure traces of run 53052360428 (`gh-art`) are kept in `node_modules/.cache/phase-19-drafts/`, only on this computer.
 
+- **F6** (run 53139463084 on the report's commit, 2560x1440, job 3/3; the other 9 jobs are green): `e2e/turnFlow.spec.ts` line 170, "ending the turn clears the selection": the other player never saw "Your turn" (`e2e/endTurn.ts` line 8). The page in the trace folder shows "Bob-gvi866's Health reached 0: Bob-gvi866 is choosing a unit to lose." The game did what the rules say; the test assumes the turn always passes at once, which depends on the random island. Item 12.1 made the other test of this file choose a unit; `endTurn.ts` and this test do not. Not run again, since it is not a time-out.
+
 **Phase review (2027-01-01): ready after small fixes, no blocker.**
 
 - **R1** (should fix): the grey "Attack" button says "There is no enemy unit next to this one." beside some enemies. `checkOfAttempts.ts` turns every refusal except `strength_too_low` and `cannot_pay` into `no_target` (`attackChecksOf.ts`, `UNIT_ACTION_REASON_TEXTS.ts:16`). Confirmed with the engine: a Warrior beside an enemy in its own settlement (`findConquestRejection` gives `invalid_choice`; the two settlement buttons show beside it, so the panel contradicts itself), and beside an enemy on an Inhospitable tile (it cannot be entered, C2.1). From reading, the same for a tile this unit cannot enter, such as Waterbody or Mountain straight from another one. Breaks the note's point 4, UI2.12 and Q221.1. Fix: a separate true reason for each case, or at least a text that is always true; a scenario for each. `GameScreenUnavailableActions.test.tsx:97` feeds in a made-up check, and the only "no target" scenario for Attack has no enemy nearby.
@@ -731,7 +733,7 @@ Not reviewed: the bots, most of `tools/harness/`, the tally and hostile-step par
 
 ## Report
 
-2027-01-01. Status: **ready to deploy**. Nothing is merged or deployed yet; the live site is unchanged.
+2027-01-01. Status: **in progress**, waiting for the fix of F6 (under Finish). Nothing is merged or deployed yet; the live site is unchanged.
 
 ### What was built
 
