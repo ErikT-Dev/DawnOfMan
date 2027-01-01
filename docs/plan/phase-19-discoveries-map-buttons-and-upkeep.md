@@ -305,6 +305,7 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - `harness/required.yaml`: 2 new scenarios of `event-hints.yaml`, about resources that do not all fit, with phase 19. (item 12.1)
 - `tools/harness/viewsForThen.ts` and `tools/simulator/findViewProblems.ts`: they read where foraging gives more than fits. (item 12.1)
 - `tools/simulator/` (`findForecastProblems.ts`, `findTribeProblems.ts`): only the place they read the limits of the upkeep level from, which the window now uses too. (item 15.2)
+- **Labels on the map ask for exact letter widths** (`text-rendering: geometricPrecision`), because Chrome on Linux drew "Forage" 3 px wider and it touched the next label. Nothing changes on Windows. Option: smaller words or other places for the buttons. (findings F1 and F2, Q244.1)
 - `.github/workflows/check.yml`: the browser tests of every size run in 3 jobs in place of 2, because one job ran past its 20 minutes 3 times. The same tests and the same limit. (finding F5, Q244.2)
 
 ## Waiting for the owner
@@ -670,6 +671,7 @@ The drafts for the match saved by version 9 (`v9-specs`, never run) and the fail
 | Builder 15.1 | 24.0 | 195 k | 39 | built; the full check waits for port 2049 |
 | Builder 15.2 | 25.6 | 220 k | 43 | built; the full check waits for port 2049 |
 | Builder 17 and finisher | 38.2 | 212 k | 88 | stopped by the owner: 17 done; findings F1 and F2; the rest under Finish |
+| Fixer, F1 to F5 | 108.7 | 213 k | 79 | done |
 
 ## Report
 
