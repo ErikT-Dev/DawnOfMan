@@ -7048,7 +7048,7 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      engine answers, which tells the player nothing.
   4. **The close vote's field** (Q214.7) is the round in which the player last called a vote, `calledCloseVoteInRound`, seen only by that player. `closeVoteRefusalOf` compares it with the round of the match. Option: the reason itself; the server would then have to send the room's view
      again at every new round.
-  5. **The simulator checks the offers of the player whose turn it is after every 4th step**, not after every step, to keep `check-time` low. Option: every step.
+  5. **The simulator checks the offers of the player whose turn it is after every 4th step**, not after every step, to keep `check-time` low. Option: every step. Replaced by Q245.2.
 - **Where:** `src/rules/actionChecksOf.ts` and the files it uses, `src/shared/ActionChecks.ts`, `src/shared/closeVoteRefusalOf.ts`, `tools/simulator/findOfferedActionProblems.ts`; a new scenario in `unavailable-actions.yaml`.
 
 ## Q223. The order in the saved state, and matches saved before it (phase 19, item 5.1)
@@ -7179,7 +7179,7 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Questions and solutions.** All easy to undo.
   1. **The keys.** UI2.7 says "with the keyboard" and names no keys. Shift with the left or right arrow key moves the entry that has the focus one place; the arrow keys alone move the map, and Alt with them goes back a page in the browser. The order is sent once, when Shift is let go or the focus leaves the entry, so a long way costs one action and one row, not one per step. The entry's tooltip names the keys when the keyboard reaches it, and screen readers hear each new place ("Human is now 2 of 7."). Option: Space to pick up and put down, which would take the place of selecting with Space.
   2. **The mark while the server has not answered** (FE-04) is a dashed line around the moved entry, beside the usual message "Changing the order.". The new order stays until the view that holds it arrives, because the server's answer comes just before that view and the list would jump back for a moment. Option: only the message.
-  3. **A second change made before the answer** waits and is sent after it; sent at once, the server would refuse it as `stale_state`. Option: no change is possible while one waits.
+  3. **A second change made before the answer** waits and is sent after it; sent at once, the server would refuse it as `stale_state`. Option: no change is possible while one waits. Q245.3 widens this to every action.
   4. **Escape during a drag** puts the entry back, and nothing is sent. Option: a drag can only be let go.
   5. **The others slide aside** in 0.14 seconds; with `prefers-reduced-motion` they are in their new places at once, and the dragged entry still follows the mouse. Option: no sliding for anyone.
 - **Where:** `src/client/useTribeReordering.ts`, `useHeldEntry.ts`, `useMovedEntry.ts`, `useMovedAside.ts`, `reorderingHandlersOf.ts`, `GameStore.ts` (`acceptedOrder`).
@@ -7273,3 +7273,14 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   1. **Labels that touched on Linux only.** Chrome on Linux rounds the width of every letter to whole pixels, so "Forage" was 3 px wider there than on Windows and lay up to 0.2 px over the next label. The labels on the map now ask for exact letter widths (`text-rendering: geometricPrecision`), since they grow and shrink with the zoom. Nothing changes on Windows. Option: smaller words or other places for the two buttons.
   2. **A third part for the browser tests.** The second part at 1920x1080 ran past its limit of 20 minutes 3 times in a row, with every test that ran passing: the phase has more tests, and GitHub's computers were up to 1.9 times as slow as the day before. Every size now runs in 3 jobs in place of 2. The tests and the limit stay the same; each extra job costs about 2 minutes to set up. Option: a limit of 30 minutes.
 - **Where:** `src/client/TileButtons.module.css`; `.github/workflows/check.yml`.
+
+## Q245. Settled after the review of phase 19 (findings R1, R2 and R5)
+
+- **From:** the fixer of R1 to R5 (2027-01-01).
+- **Questions and solutions.** All easy to undo.
+  1. **Why an enemy beside the unit cannot be attacked.** UI2.12 knew only "no tile or target", so the button said that no enemy was there. It now gives `cannot_enter` when the enemy's tile cannot be entered (C2.1) and `invalid_choice` when the enemy is in a settlement, whose own buttons stand beside it (UI2.5), next to
+     `strength_too_low` (Q221.1). With several enemies, the one that comes nearest to being possible counts: too strong, then the tile, then the settlement. Beside an empty settlement there is still no enemy unit. The buttons for the settlement also say when its tile cannot be entered. Both codes were reasons
+     already, so the message keeps its shape. UI2.12 says so, with 6 scenarios. Option: one sentence that is always true.
+  2. **The check of what a view offers** runs after every step that changes the match, for every player, and no longer after every 4th step for one player (Q222.5). A step that changes nothing would only repeat the check. The simulator alone takes 71 seconds in place of 56, and the check 4.38 of its 5 minutes, in place of 4.09 to 4.21. Option: the sample, named in the invariant.
+  3. **A change of order made while any action waits** is sent after the view that answers it. Before, it waited only for another change of order (Q235.3), and one made right after a Forage or Move was refused with "The game had moved on.". Option: no change is possible while an answer is awaited.
+- **Where:** `src/rules/attackChecksOf.ts`, `checkOfAttempts.ts`; `src/client/UNIT_ACTION_REASON_TEXTS.ts`, `GameStore.ts`, `tribeOrderOf.ts`, `useMovedEntry.ts`; `tools/simulator/findOutcomeProblems.ts`; UI2.12 in `harness/spec/screens.md`; `harness/scenarios/unavailable-actions.yaml`; `harness/invariants.yaml`.

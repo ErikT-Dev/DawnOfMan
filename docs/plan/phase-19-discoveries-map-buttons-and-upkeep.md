@@ -148,6 +148,7 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
   first, then settlements). They can no longer be played back from the beginning to look into a fault. Option: close them all for good. After the deploy the older version
   of the site could not open them any more. Shows up in the list of saved games. (Q213.1)
 - **The export of a match for the people who run the site says whether it can be replayed**, which is "no" for matches begun before the deploy. Option: only the version number, which would be misleading. Players see nothing of it. (Q223.3)
+- **Only matches saved by the version that is live now go on.** A room saved by an even older version closes, as before. Option: bring those over too, with more code to test. Shows up in the list of saved games, if such a match is still there. (Q223.4)
 
 **The rules and the word**
 
@@ -170,13 +171,14 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - **Of several tiles, the one that comes nearest to being possible gives the reason**: with a free tile beside the unit but no Action, "Needs 1 Action", not "No tile to move to". Option: the first tile. (Q216.2)
 - **"Needs 4 Influence" names what the player must have**, not how much more. Option: "Needs 1 more". Shows up in the short sentence at a grey button. (Q216.3)
 - **While another player chooses an escape in your turn**, your buttons say that this choice comes first, not that it is not your turn. Option: the other. (Q216.4)
-- **Beside an enemy that is too strong, Attack says so**, not "no target". Option: "no target". Shows up in the short sentence at the grey button. (Q221.1)
+- **Beside an enemy that cannot be attacked, Attack says what is in the way:** the enemy is too strong, its tile cannot be entered, or it is in a settlement, which has its own buttons. Option: one sentence for all, such as "There is no target". Shows up in the short sentence at the grey Attack buttons. (Q221.1, Q245.1)
 - **"Use all boxes again" says that there is nothing to use it on** while no box is used, and a box that is too expensive says how much experience it needs. Option: the engine's sentence about a used box. Shows up on "Your board". (Q222.1, Q222.2)
 - **An ability that taps a unit says "tapped" when all units of that kind are tapped.** Option: "no target". Shows up in the short sentence at the grey button. (Q222.3)
 - **Upgrade and Rebuild say "locked" until a settlement level they could give is unlocked**, and only then that there is nothing to upgrade or rebuild. Option: always the second. (Q221.2, Q221.3)
 - **While the game asks you for a choice, it stands in the bottom bar in place of your units and Scout**, as before; the tile's buttons and End turn stay, in grey. Option: Scout in grey beside it. (Q227.1)
 - **End turn works after you press Scout and before you uncover the first tile**, because nothing has been paid yet. Option: grey until you cancel. (Q227.2)
 - **"Domesticate" is one grey button while no tile is in reach**, and one button for animals and one for grains when there is. Option: always both. (Q227.3)
+- **Trade stands with every unit**, like Exhaust and Recover, although only a Human near another tribe's Human makes a trade possible. Option: only with a Human. Shows up in the tile's panel. (Q227.4)
 - **A trade is grey also when the resources you tick cost more Influence than you have** ("Needs 2 Influence"). Option: a message after the click. (Q228.1, in place of Q227.5)
 - **The board's buttons, "Use all again" and all abilities always stand there on your own board**, in grey while they cannot be used, also in another player's turn; until now they were hidden then. Option: hide those that are used up. (Q228.2)
 - **"Master" is one grey button while there is nothing to master**, and one button for each thing there is. Option: no button. (Q228.3)
@@ -187,7 +189,8 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 
 - **Only the Scout button scouts, not a click elsewhere on its tile**, because a scouting costs Food, Action and Influence. Option: the whole tile, as with Move. (Q213.9)
 - **The second click of a double click, or a held key, does nothing on Forage, Hunt and Scout**, as with Move today. Option: it counts. (Q213.9)
-- **The new buttons hide while another choice is made on the map**, and far out, where the Move labels show no word. Option: always there. (Q213.9)
+- **The new buttons hide while another choice is made on the map**, and far out, where the Move labels show no word. On some islands the match already opens that far out, because the opening view shows all the land you have discovered: the wider it spreads, the further out. Then
+  Forage, Hunt and Scout are not on the map until you zoom in, but Forage and Hunt are in the tile's panel and Scout in the bar at the bottom. Option: always there. (Q213.9)
 - **Forage on the map opens a small window when there is something to choose** (a Plenty tile, or resources that do not fit), with "Forage" and "Cancel". Option: forage with what the tile's panel says. (Q214.5)
 
 **The turn and "Your tribe"**
@@ -203,12 +206,16 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - **The number of a tapped unit is a little brighter than in the approved picture**, because it was too faint to read well. Option: as faint as in the picture. (Q234.1)
 - **With very many settlements, the entries of "Your tribe" show icons, and a village and a city have the icon of a settlement**; pointing at one says which it is. Option: two new icons. (Q234.2)
 - **A new unit keeps the word "new" in "Your tribe"**, and pointing at an entry shows its full text only when the entry shows less than that. Option: no "new"; always the full text. (Q234.3, Q234.4)
+- **A conquered settlement goes to the end of "Your tribe"**, like a new one. Option: at the place of your choice, or first. (Q215.3)
 - **With the keyboard, Shift and the left or right arrow key move an entry of "Your tribe"** one place at a time; the new order is saved when Shift is let go. The entry says so when the keyboard reaches it. Option: other keys, or picking the entry up and putting it down with Space. (Q235.1)
 - **A changed order that still waits for the server has a dashed line around the moved entry.** Option: no mark, only the message "Changing the order." as for every action. (Q235.2)
+- **A change of order made while the server still has to answer something else waits for that answer** and is then sent by itself. Option: no change is possible while an answer is awaited. Shows up in "Your tribe" as the dashed line, for a moment. (Q235.3, Q245.3)
+- **While you drag an entry, the others slide aside** in 0.14 seconds; for players whose computer asks for less motion they jump to their places. Option: no sliding for anyone. (Q235.5)
 - **Escape during a drag puts the entry back.** Option: a drag can only be let go. (Q235.4)
 - **When the selected unit is lost and no other can act, nothing is selected.** A unit that is only tapped stays selected then. Option: the tile stays selected. (Q236.1)
 - **On a tile with a unit and a settlement of the player, the selection follows the unit,** also when the settlement was clicked. Option: tell the two apart. (Q236.2)
 - **The second click of a double click, and a key held down, take no action for the next unit,** and a double click on the map no longer takes the selection away. Option: only for the buttons on the map. (Q236.3)
+- **Choices made in the tile's panel go back to their start after each action**, such as what to give up or which resources to take in a trade. After a refused action they stay. Option: they stay until you change them. (Q236.4)
 - **When your turn begins, the first unit's panel takes the place of "Find on the map",** so the first player of a match does not see Find until they press its button. An open chat stays. Option: an open Find stays too. (Q237.1)
 - **A choice the game asks for in the morning comes first,** and the first unit is selected after it. A tile you looked at during another player's turn gives way to that unit. Option: the tile stays. (Q237.2, Q237.3)
 - **The keyboard focus stays on the button it is on when the game selects a unit.** Option: it goes to the first glowing tile, as when you select a unit yourself. (Q237.4)
@@ -229,7 +236,8 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - **The red mark shows at every zoom and is never smaller than 24 px**, so far out it covers more of its tile. Option: hide it far out, as the words on labels are. (Q240.1)
 - **Its explanation opens to the right or left, wherever there is room**, and a click on the mark only shows it. Option: always at the right; the click selects the unit too. (Q240.2, Q240.3)
 - **In the last step of a scouting from an Inhospitable tile, "Stay" lies over the edge of the mark when the map is small.** Option: move the mark. (Q240.4)
-- **"Hunt +1" stands under "Forage +1" when the map is small,** as in the opening view at 1280x720, and at every zoom when the tile at the left has a red mark: side by side they would cover other labels. Option: smaller words, under 10 px. (Q241.1, Q241.2)
+- **"Hunt +1" stands under "Forage +1" when the map is small, and then lies over the unit and its board,** although your note's point 3 says that the buttons cover neither. You see it on a Plenty tile in the opening view at 1280x720, and at every zoom when the tile at the left has a
+  red mark. Side by side the two would cover the labels of the next tiles. Option: both side by side with words smaller than 10 px, which are hard to read. (Q241.1, Q241.2)
 - **"Forage +1" stands a little closer to the unit than in the sketch,** or it would cover "Move (free)" on the tile at the left. Option: as in the sketch whenever that tile has no label. (Q241.3)
 - **The explanation of a label or button opens above or below it,** and says "Foraging here gives 1 Food more" or, where you choose, "also gives 1 Food, Health, Opportunity or Culture, as you choose". Option: beside it; other words. (Q241.4, Q241.5)
 - **Far zoomed out, a free move has a mark in the colour of Easy going** in place of gold. Option: gold. (Q241.6)
@@ -273,6 +281,16 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 
 - **The bots that play the test matches play better**, so that a match still ends well within 400 rounds; no limit is raised. Option: leave them as they were, and a match between 2 bots takes up to 531 rounds. Shows up nowhere in the game. (Q217.1)
 
+**How it is built**
+
+- **The game works out what a tribe's cards do once, ahead of time,** and not again at every step, so the server needs about half the time for an action. The 34 test matches give exactly the same results. Option: as it was, and the checks take longer than their 5 minutes. Shows up nowhere in the game. (Q232.1)
+- **Choices inside the code and the tests, which you do not see in the game.** Option for each: the other way named in `open-questions.md`.
+  - Messages and stored data: the message for Discover keeps its list, which must now hold exactly 1 discovery, so that older matches still load (Q214.1); the server tells a player in which round they last called a close vote (Q214.7, Q222.4); each unit and settlement has a number for the whole match,
+    which only its own player receives (Q223.1, Q223.2, Q224.2); an order equal to the present one is accepted (Q224.3); every wrong order is refused with the same code (Q216.5).
+  - Grey buttons: they are a rule of their own in the spec, UI2.12 (Q215.1); attacking a settlement has a reason of its own, one for conquering and destroying together (Q221.4); Domesticate gives the reason of the kind, animals or grains, that comes nearest (Q221.5); an older field that said the same as the
+    reasons is gone, and 2 scenarios check the reasons in its place (Q228.6); the answers to a close vote and leaving the match are switched off only while the server answers (Q228.7).
+  - Tests and the rules page: the page was published once for the new rule and the new word together (Q214.10); a test player's last unit works for Production before Food (Q217.2); in the random test matches players change their order now and then, a quarter of the times wrongly (Q224.4).
+
 **Protected files** (WF-04), expected: `harness/required.yaml`, `tools/harness/`, `tools/simulator/`, `tools/rulebook/` and
 `docs/rulebook/published.json`. The helper that changes one writes its line here.
 
@@ -286,7 +304,8 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - `tools/harness/` (`viewsForThen.ts`, `whyNotForThen.ts` new) and `tools/simulator/findViewProblems.ts`: they read what the view now says about a unit's actions. (item 4.1)
 - `harness/required.yaml`: 1 new scenario of `unavailable-actions.yaml`, about missing experience, with phase 19. (item 4.2)
 - `tools/harness/` (`whyNotForThen.ts`, `SITE_DRIVER.ts`, `readSiteThen.ts`, `deliveredForThen.ts`; new `whyNoCloseVoteForThen.ts`, `receiveEverythingSent.ts`): they read the reasons for the tribe's actions and the close vote. (item 4.2)
-- `tools/simulator/` (`findOfferedActionProblems.ts` and the 4 files it uses, new; `findOutcomeProblems.ts`, `MEASURED_INVARIANTS.ts`, `findViewProblems.ts`): the new invariant that what is offered is accepted and what is greyed out is refused. (item 4.2)
+- `tools/simulator/` (`findOfferedActionProblems.ts` and the 4 files it uses, new; `findOutcomeProblems.ts`, `MEASURED_INVARIANTS.ts`, `findViewProblems.ts`): the new invariant that what is offered is accepted and what is greyed out is refused, checked after every step that changes the match, for every player. (item 4.2, finding R2, Q245.2)
+- `harness/required.yaml`: 6 new scenarios of `unavailable-actions.yaml`, about what keeps an enemy from being attacked, with phase 19; and `tools/harness/whyNotForThen.ts` reads the reason of the buttons for attacking a settlement. (finding R1, Q245.1)
 - `tools/simulator/invariantChecks.test.ts` and `settlementInvariantChecks.test.ts`: the units and settlements they make up have a number. (item 5.1)
 - `harness/required.yaml`: 1 new scenario of `tribe-order.yaml`, about a player whose time ran out, with phase 19. (item 5.2)
 - `tools/harness/` (`GAME_STEP_SCHEMA.ts`, `MessageSender.ts`, `clientMessageForStep.ts`, `tribesForThen.ts`, the 4 files that call them, `pieceForThen.ts` new): they send and read the order of a tribe. (item 5.2)
@@ -656,10 +675,15 @@ The drafts for the match saved by version 9 (`v9-specs`) and the failure traces 
 **Phase review (2027-01-01): ready after small fixes, no blocker.**
 
 - **R1** (should fix): the grey "Attack" button says "There is no enemy unit next to this one." beside some enemies. `checkOfAttempts.ts` turns every refusal except `strength_too_low` and `cannot_pay` into `no_target` (`attackChecksOf.ts`, `UNIT_ACTION_REASON_TEXTS.ts:16`). Confirmed with the engine: a Warrior beside an enemy in its own settlement (`findConquestRejection` gives `invalid_choice`; the two settlement buttons show beside it, so the panel contradicts itself), and beside an enemy on an Inhospitable tile (it cannot be entered, C2.1). From reading, the same for a tile this unit cannot enter, such as Waterbody or Mountain straight from another one. Breaks the note's point 4, UI2.12 and Q221.1. Fix: a separate true reason for each case, or at least a text that is always true; a scenario for each. `GameScreenUnavailableActions.test.tsx:97` feeds in a made-up check, and the only "no target" scenario for Attack has no enemy nearby.
+  - **fixed:** Attack now gives a reason of its own for an enemy that is too strong, one on a tile the unit cannot enter, and one in a settlement; the settlement's buttons also say when its tile cannot be entered. UI2.12 says so, with 6 scenarios (phase 19) and a test of the sentences. The message keeps its shape, so `PROTOCOL_VERSION` stays (Q245.1). UI2.12 is not on the rulebook page, so nothing is to be published.
 - **R2** (should fix): the invariant `offered-actions-are-legal` is checked on every 4th step only (`tools/simulator/findOutcomeProblems.ts:17`, `STEPS_PER_OFFER_CHECK`), and only for the player whose turn it is. Q222.5 records the sampling, but neither the approval list nor the invariant's text says it, and the constant is not in `SIMULATION_COUNTS.ts` (MP-08, WF-04, WF-19). Fix: check every step if `check-time` allows; otherwise an approval line, the invariant's text, and the constant moved.
+  - **fixed:** the check runs after every step that changes the match, for every player whose time has not run out, and the constant is gone; the invariant's text says so. No problem was found, also at the phase-end counts. The simulator alone takes 71 seconds (56 before) and `check-time` is 4.38 of 5 minutes (4.09 to 4.21 before) (Q245.2).
 - **R3** (should fix): recorded decisions missing under For the owner's approval (WF-19). Visible to a player or in stored matches: Q215.3, Q223.4, Q227.4, Q235.3, Q235.5, Q236.4, one line each. Technical: Q214.1, Q214.7, Q214.10, Q215.1, Q216.5, Q217.2, Q221.4, Q221.5, Q222.4, Q223.1, Q223.2, Q224.2, Q224.3, Q224.4, Q228.6, Q228.7, in one combined line, and Q232.1 (the engine reads card effects ahead) in its own.
+  - **fixed:** every decision named here has its line, the technical ones together under "How it is built". Compared once more from Q213 to Q245: nothing else was missing.
 - **R4** (suggestion): two approval lines leave out what the owner would notice most. Q241.1: "Hunt +1" under "Forage +1" then lies over the unit and its board, while the note's point 3 says the buttons cover neither; it shows in the opening view at 1280x720. Q213.9: some islands already open so far out that Forage, Hunt and Scout are hidden until the player zooms in (F4), and the opening view widens as the discovered land spreads (`openingCameraOf.ts`).
+  - **fixed:** both lines now say what the owner sees, and where.
 - **R5** (suggestion): a change of order waits only for an earlier change of order (Q235.3), not for a Forage or Move still on its way, so the server can refuse it as based on an old version and the entry jumps back with "The game had moved on." (`useMovedEntry.ts` `canSend`, `handleActionMessage.ts`; UI2.7 "at any time"). From reading, not reproduced. Fix: hold the order while any action is pending.
+  - **fixed:** reproduced in `TribeListOrder.test.tsx`: an order changed while another action waited was sent at once, with the old version. It now waits for the view that answers any action, also when that action is refused as stale (Q245.3).
 
 Not reviewed: the bots, most of `tools/harness/`, the tally and hostile-step parts of `tools/simulator/`, most unit tests, the CSS except the meters, the event pictures, the approved pictures side by side, most scenario files, the map's limit in a browser.
 
