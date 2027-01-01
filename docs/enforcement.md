@@ -19,7 +19,7 @@ review checks them at the end of every phase.
 | dependency-cruiser (`.dependency-cruiser.cjs`) | layer direction between `src/` folders, no circular imports (AR-01) | in check |
 | ESLint purity rules (`kit/eslint/multiplayerConfig.js`) | no `Math.random()`, `Date.now()` or globals in `src/rules/` (AR-02) | in check |
 | Vitest (`engine`, `server`, `client` projects) | unit and scenario tests; coverage thresholds on `src/rules/` | in check |
-| Harness runner (`kit/tools/harness-runner/`, `tools/harness/`) | scenarios, invariants and budgets against `harness/required.yaml`; writes `harness/report.html` | in check (phase-end run on GitHub) |
+| Harness runner (`kit/tools/harness-runner/`, `tools/harness/`) | scenarios, invariants and budgets against `harness/required.yaml`; writes `harness/report.html` | in check; the phase-end run on GitHub has a job of its own |
 | Simulator (`tools/simulator/`, run by the harness) | seeded bot games through the room's message handling with every measured invariant checked after every action, the leak test on every message, rows written per action (MP-08, MP-09, DO-03), alarm writes per turn (DO-04), estimated awake time (DO-08) | in check |
 | Engine type check (`tsconfig.engine.json`) and the intent schemas in `src/shared/` | strict types and import limits for `src/rules/`, `src/shared/`, `src/bots/`; every intent parsed at the boundary (TS-01, AR-01, AR-08) | in check |
 | Hostile client and host contract tests | `messages.yaml` scenarios (MP-10) and `GAME_HOST_CONTRACT` for `RemoteGameHost` (AR-04) | in check |
@@ -27,7 +27,7 @@ review checks them at the end of every phase.
 | Check timer (`tools/check/checkTool.ts`) | a local `npm run check` within the `check-time` budget | in check |
 | size-limit (`.size-limit.js`) | the `initial-download` budget (FE-09) | in check |
 | Playwright with axe (`e2e/`) | the pages at 1280×720, 1920×1080 and 2560×1440, no horizontal scrolling, accessibility (FE-05, FE-06) | GitHub Check workflow; `npm run e2e` locally |
-| GitHub Check workflow (`.github/workflows/check.yml`) | `npm run check` as a phase-end run and the browser tests on every branch push | on push |
+| GitHub Check workflow (`.github/workflows/check.yml`) | `npm run check`, the harness as a phase-end run in a job of its own, and the browser tests on every branch push | on push |
 | Deploy workflow (`.github/workflows/deploy.yml`) | protected files approved, checks passed, D1 migrations applied before `wrangler deploy`, the live page serves the new bundle (CF-08, D1-01) | on push to master |
 | `npm run deploy` | protected files approved and `npm run check` green before a deploy from this computer (WF-04) | on deploy |
 | `npm run release` (`tools/release/`) and the "Site secret" workflow | maintenance on before a deploy and off after one that succeeded; nothing starts without a passed Check run of the same code, or while the push, a running deploy, the approval of protected files or either copy of the site's secret would make it fail (Q178, Q183) | on release |
