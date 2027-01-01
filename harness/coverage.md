@@ -46,7 +46,7 @@ it by hand.
 | M3.3 | undiscovered (4) | Covered |
 | M4.1 | moving (2), scouting-steps (1), units (1) | Covered |
 | M4.2 | moving (2) | Covered |
-| M4.3 | combat (2), moving (5), setup (2) | Covered |
+| M4.3 | combat (2), moving (5), setup (2), unavailable-actions (1) | Covered |
 | M4.4 | discovery-effects (2) | Covered |
 | M4.5 | events (1) | Covered |
 | M5.1 | traditions (2) | Covered |
@@ -171,9 +171,9 @@ it by hand.
 |---|---|---|
 | C1.1 | combat (3) | Covered |
 | C1.2 | combat (3), discovery-effects (1), settlements (2), traditions (1) | Covered |
-| C2.1 | combat (8), unavailable-actions (1) | Covered |
+| C2.1 | combat (8), unavailable-actions (3) | Covered |
 | C2.2 | combat (2) | Covered |
-| C2.3 | combat (1), settlements (1) | Covered |
+| C2.3 | combat (1), settlements (1), unavailable-actions (1) | Covered |
 | C2.4 | actions (1), combat (2) | Covered |
 | C2.5 | combat (1), discovery-effects (1) | Covered |
 | C2.6 | combat (3), payments (1), settlements (1) | Covered |
@@ -184,8 +184,8 @@ it by hand.
 | C3.4 | combat (1) | Covered |
 | C3.5 | combat (2) | Covered |
 | C3.6 | discovery-effects (4) | Covered |
-| C4.1 | settlements (3) | Covered |
-| C4.2 | settlements (2) | Covered |
+| C4.1 | settlements (3), unavailable-actions (2) | Covered |
+| C4.2 | settlements (2), unavailable-actions (1) | Covered |
 | C5.1 | actions (1), combat (5), foraging (1), unavailable-actions (1) | Covered |
 | C5.2 | combat (2) | Covered |
 | C5.3 | combat (2), unavailable-actions (1) | Covered |
@@ -326,7 +326,7 @@ it by hand.
 | E1.1 | events (1) | Covered |
 | E1.2 | events (4) | Covered |
 | E1.3 | events (2) | Covered |
-| E1.4 | event-hints (1), events (10), setup (1), unavailable-actions (1) | Covered |
+| E1.4 | event-hints (1), events (10), setup (1), unavailable-actions (3) | Covered |
 | E1.5 | event-hints (7), events (8) | Covered |
 | E1.6 | event-hints (4), events (9) | Covered |
 | E1.7 | event-hints (1), events (12) | Covered |
@@ -509,21 +509,21 @@ it by hand.
 | UI2.2 | event-hints (19), events (1) | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
 | UI2.3 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design, the time with the phase 10 review. *(approved by the owner, 2026-12-11)* |
 | UI2.4 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design, the away marks and time banks with the phase 10 review. *(approved by the owner, 2026-12-11)* |
-| UI2.5 | unavailable-actions (1) | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
+| UI2.5 | unavailable-actions (3) | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
 | UI2.6 | board-help (5), end-of-turn-forecast (21) | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
 | UI2.7 | tribe-order (29) | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
 | UI2.8 | board-help (2) | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
 | UI2.9 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
 | UI2.10 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design, the chat with the phase 12 review, the close vote and leaving with the phase 13 review. *(approved by the owner, 2026-12-11)* |
 | UI2.11 | payments (3) | Covered |
-| UI2.12 | unavailable-actions (33) | Covered |
+| UI2.12 | unavailable-actions (39) | Covered |
 | UI3.1 | screens (9) | Covered |
 | UI3.2 | – | Checked another way: A browser test checks that the page links the SVG icon and the PNG fallback and that both load; the owner confirms the drawing, shown at tab size and larger, with the phase's approval. *(approved by the owner, 2026-12-12)* |
 
 ## Summary
 
 - Rules: 400
-- Scenarios: 1000
+- Scenarios: 1006
 - Gaps: 0
 - Checked another way or also checked another way: S2.1, S2.2, S2.3, S2.4, S2.5, S4.3, M1.1, M1.2, M1.3, M1.4, D1.1, AC1.8, AC4.1, RM1.5, RM1.13, RM5.7, SV1.5, SV3.2, HI2.2, UI1.1, UI1.2, UI1.3, UI1.4, UI2.1, UI2.2, UI2.3, UI2.4, UI2.5, UI2.6, UI2.7, UI2.8, UI2.9, UI2.10, UI3.2
 - Exceptions waiting for the owner's approval: none

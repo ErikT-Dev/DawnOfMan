@@ -360,6 +360,9 @@ disagree, this file wins.
     scouting or a choice must be finished first; the unit is new, tapped or has used its moves; the
     action is still locked; a limit is reached; there is no tile or target for it; the price cannot
     be paid, with what is missing.
+  - Beside an enemy that cannot be attacked, the button for attacking says which of these it is: the
+    enemy is too strong (C2.3), its tile is one the unit cannot enter (C2.1), or it is in a
+    settlement, which has its own buttons (UI2.5).
   - A reason never tells what is on an undiscovered tile.
   - The buttons on the map (UI2.2) show only while they can be used.
 

@@ -24,6 +24,7 @@ const UNIT_ACTIONS: ReadonlyArray<UnitActionCheck["action"]> = [
   "forage",
   "hunt",
   "attack",
+  "attack_settlement",
   "create",
   "train",
   "build",

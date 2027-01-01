@@ -283,6 +283,9 @@ of a tribe in `view`):
   button for it (UI2.5). An action on the hex the unit stands on gives the code of that hex, such as
   `cannot_forage`. A `scout` is the start of a scouting. `exhaust` and `recover` belong to the tribe
   and have no `unit`.
+- **Beside an enemy** that cannot be attacked, `attack` gives `strength_too_low`, `cannot_enter`, or
+  `invalid_choice` when the enemy stands in a settlement. `attack_settlement` is the two buttons for
+  attacking a settlement, to conquer or to destroy it (UI2.5).
 - When an action has several possible hexes or targets, the reason is that of the one that comes
   nearest to being possible, in the order of UI2.12. `choice_waiting` also holds for the player whose
   turn it is while another player's choice waits.
