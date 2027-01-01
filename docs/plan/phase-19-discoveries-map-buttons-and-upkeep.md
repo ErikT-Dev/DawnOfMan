@@ -610,16 +610,26 @@ Done so far:
 - No spec file or scenario says "tech". The only movement added in the client's styles and scripts (the list's entries sliding aside) is off with `prefers-reduced-motion`.
 
 Next:
-- A fixer for F1 and F2.
+- ~~A fixer for F1 and F2.~~ Done, see the findings.
 - The 1920x1080 and 2560x1440 screenshots, and point 3's picture beside `3-map-buttons/approved.png` at 1920x1080.
 - One match saved by the live version (9) played on this branch: not run. Plan and draft specs: a worktree of `origin/master` with `node_modules` as a junction (remove the junction first), a match made there, then the branch's `wrangler dev --persist-to` that worktree's `.wrangler/state`.
 - Tick off the note's 10 points, and `docs/enforcement.md` (not looked at).
-- Owed on this computer: the full local `npm run check` and its time (`check-time`, limit 5 minutes), once port 2049 is free.
+- ~~The full local `npm run check` and its time.~~ Done by the fixer (2027-01-01): green 3 times, in 4.09, 4.21 and 4.18 minutes (`check-time`, limit 5 minutes).
 
 **Findings**
 
 - **F1** (GitHub only, 1280x720 and 1920x1080): `e2e/mapActions.spec.ts`, both tests (lines 69 and 127): "Forage: Human in Wetlands covers Move: Wetlands with tubers" at some zoom (line 62). Passes on this computer at 1280x720, and both 2560x1440 jobs pass.
+  - **fixed:** Chrome on Linux rounds the width of every letter to whole pixels, so "Forage" was 49 px wide there and 46 px on Windows, where only 1.5 px were free; it lay 0.1 to 0.2 px over the next label. The map's labels now ask for exact letter widths (`text-rendering: geometricPrecision` in `TileButtons.module.css`, Q244.1). The tests are unchanged.
 - **F2** (GitHub only, 1280x720 and 1920x1080): `e2e/eventHints.spec.ts` line 129, "nor the red mark of the tile at the left": "Forage +1: Human in Forest covers Inhospitable: Leader in Tundra" (line 122). Passes on this computer at 1280x720.
+  - **fixed:** the same cause and the same fix as F1.
+- **F3** (run 53114959132, 1280x720 and 2560x1440): `e2e/discoveryCards.spec.ts` line 30 waited 3 minutes for "Use: ". The test took the first label on the map for the ability's tile, but since item 11 that can be a "Move" label of the selected unit; the ability needed no tile.
+  - **fixed:** the test looks only for the ability's own label, "Use this" (`e2e/useAnAbility.ts`).
+- **F4** (run 53114959132, 1280x720): `e2e/turnFlow.spec.ts`, "a unit scouts by keyboard", found no "Scout" on the map. On some islands the match opens so far out that labels have no words, and there Scout is hidden on purpose (Q213.9).
+  - **fixed:** the test zooms in with the keyboard until "Scout" shows; tried from a view 4 steps further out.
+- **F5** (runs 53114959132 and 53118401759, also when run again): the job `1920x1080, 2/2` was cut off at its 20 minutes, with every test that ran passing.
+  - **fixed:** every size runs in 3 jobs in place of 2 (Q244.2, a protected file). The slowest job now takes 15.2 minutes.
+
+**GitHub's check on the fixes:** run 53123304687 (commit b049742a) is green: `check` and all 9 browser jobs.
 
 The drafts for the match saved by version 9 (`v9-specs`, never run) and the failure traces of run 53052360428 (`gh-art`) are kept in `node_modules/.cache/phase-19-drafts/`, only on this computer.
 
