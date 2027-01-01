@@ -317,7 +317,7 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
   - Steps: none now. Item 2 measures it and writes the figure here.
   - Check: the harness report shows the figure under its limit, or the owner has chosen.
 
-- [ ] **Port 2049 on this computer is reserved by Windows** (found 2027-01-01, item 13.2). `npm run check` fails at `npm run test`, in `tools/check/holdBlockedPorts.test.ts` only, because Windows has set aside the ports 1969 to 2068 and refuses
+- [x] (2027-01-01, free again: no reserved range holds it and the port test passes) **Port 2049 on this computer is reserved by Windows** (found 2027-01-01, item 13.2). `npm run check` fails at `npm run test`, in `tools/check/holdBlockedPorts.test.ts` only, because Windows has set aside the ports 1969 to 2068 and refuses
   2049 to every program. The project's code is not the cause and the test is not changed for it. Items can still be built; the check cannot be green here until the port is free.
   - Steps: restart the computer. If the port is still reserved, open a terminal as administrator and run `net stop winnat`, then `net start winnat`; this briefly interrupts the network of virtual machines and containers.
   - Check: `netsh int ipv4 show excludedportrange protocol=tcp` shows no range with 2049 in it, and `npx vitest run --project engine tools/check/holdBlockedPorts` passes.
