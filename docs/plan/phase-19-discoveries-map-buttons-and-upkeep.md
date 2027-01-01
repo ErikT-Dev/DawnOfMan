@@ -726,6 +726,8 @@ Not reviewed: the bots, most of `tools/harness/`, the tally and hostile-step par
 | Builder 17 and finisher | 38.2 | 212 k | 88 | stopped by the owner: 17 done; findings F1 and F2; the rest under Finish |
 | Fixer, F1 to F5 | 108.7 | 213 k | 79 | done |
 | Finisher, the rest | 84.5 | 228 k | 119 | done: no new findings |
+| Phase reviewer | 4.5 | 335 k | 48 | done: R1 to R5, no blocker |
+| Fixer, R1 to R5 | 37.1 | 242 k | 53 | done; the phase-end run is left to the releaser |
 
 ## Report
 
