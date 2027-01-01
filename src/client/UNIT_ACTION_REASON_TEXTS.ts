@@ -13,10 +13,13 @@ export const UNIT_ACTION_REASON_TEXTS: Readonly<Record<UnitActionCheck["action"]
   hunt: { cannot_hunt: "A Human cannot hunt from age 2 on." },
   attack: {
     strength_too_low: "The enemy is too strong for this unit.",
+    cannot_enter: "This unit cannot enter the enemy's tile.",
+    invalid_choice: "The enemy is in a settlement, which has its own buttons.",
     no_target: "There is no enemy unit next to this one.",
   },
   attack_settlement: {
     strength_too_low: "The settlement is too strong for this unit.",
+    cannot_enter: "This unit cannot enter the settlement's tile.",
     no_target: "This unit cannot attack a settlement from here.",
   },
   create: {

@@ -1,5 +1,6 @@
 import type { ActionCheck } from "../shared/ActionCheck";
 import type { ConquestChoice } from "../shared/ConquestChoice";
+import type { RefusalReason } from "../shared/RefusalReason";
 import type { UnitActionCheck } from "../shared/UnitActionCheck";
 import { attackCostOf } from "./attackCostOf";
 import { checkOfAttempts } from "./checkOfAttempts";
@@ -11,9 +12,12 @@ import { MOVES_PER_TURN } from "./MOVES_PER_TURN";
 import { prepareAttack } from "./prepareAttack";
 import type { UnitInMatch } from "./UnitInMatch";
 
+const ENEMY_OUT_OF_REACH: ReadonlyArray<RefusalReason> = ["strength_too_low", "cannot_enter"];
+
 function attackCheckOf(
   acting: UnitInMatch,
   conquest: { readonly settlement?: ConquestChoice },
+  reasonsNamed: ReadonlyArray<RefusalReason>,
 ): ActionCheck {
   const { state, tribe, unit } = acting;
   return (
@@ -33,6 +37,7 @@ function attackCheckOf(
         }),
         price: attackCostOf(conquest),
       })),
+      reasonsNamed,
     )
   );
 }
@@ -45,16 +50,24 @@ export function attackChecksOf(
   if (unit.kind === "Human") {
     return [];
   }
-  const isBesideSettlement = hexNeighbours(unit.at).some(
+  const settledNeighbours = hexNeighbours(unit.at).filter(
     (at) => findOtherSettlementOwner(state, tribe.seat, at) !== undefined,
   );
+  const isEnemyInSettlement = state.tribes.some(
+    ({ seat, units }) =>
+      seat !== tribe.seat && units.some(({ at }) => settledNeighbours.includes(at)),
+  );
+  const reasonsOfUnits: ReadonlyArray<RefusalReason> = isEnemyInSettlement
+    ? [...ENEMY_OUT_OF_REACH, "invalid_choice"]
+    : ENEMY_OUT_OF_REACH;
   return [
-    { action: "attack", check: turnRefusal ?? attackCheckOf(acting, {}) },
-    ...(isBesideSettlement
+    { action: "attack", check: turnRefusal ?? attackCheckOf(acting, {}, reasonsOfUnits) },
+    ...(settledNeighbours.length > 0
       ? [
           {
             action: "attack_settlement",
-            check: turnRefusal ?? attackCheckOf(acting, { settlement: "take" }),
+            check:
+              turnRefusal ?? attackCheckOf(acting, { settlement: "take" }, ENEMY_OUT_OF_REACH),
           } as const,
         ]
       : []),

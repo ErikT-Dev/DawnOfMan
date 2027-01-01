@@ -30,8 +30,8 @@ export function checkOfAttempts(
           : check,
       undefined,
     );
-  const named = checks.find(
-    (check) => check.kind === "refused" && reasonsNamed.includes(check.reason),
+  const named = reasonsNamed.find((reason) =>
+    checks.some((check) => check.kind === "refused" && check.reason === reason),
   );
-  return possible ?? cheapest ?? named ?? { kind: "refused", reason: "no_target" };
+  return possible ?? cheapest ?? { kind: "refused", reason: named ?? "no_target" };
 }

@@ -100,6 +100,26 @@ describe("greyed out buttons on the game screen", () => {
     }
   });
 
+  it("says what keeps the unit from attacking the enemy next to it", () => {
+    openWithView(
+      withUnitActions([
+        { action: "attack", check: { kind: "refused", reason: "invalid_choice" } },
+        { action: "attack_settlement", check: { kind: "refused", reason: "cannot_enter" } },
+      ]),
+    );
+    expect(whyNotOf("Attack")).toBe("The enemy is in a settlement, which has its own buttons.");
+    expect(whyNotOf("Attack and take the settlement")).toBe(
+      "This unit cannot enter the settlement's tile.",
+    );
+  });
+
+  it("says that the enemy's tile cannot be entered", () => {
+    openWithView(
+      withUnitActions([{ action: "attack", check: { kind: "refused", reason: "cannot_enter" } }]),
+    );
+    expect(whyNotOf("Attack")).toBe("This unit cannot enter the enemy's tile.");
+  });
+
   it("names the event as the reason on an Inhospitable tile", () => {
     const view = withUnitActions([{ action: "hunt", check: NO_HUNTING }]);
     openWithView({

@@ -161,6 +161,30 @@ describe("why the view says an action cannot be taken", () => {
     });
   });
 
+  it("names what keeps an enemy next to the unit from being attacked", () => {
+    const raider: GivenTribe = { ...RICH, units: [{ kind: "Warrior", at: "0,0" }] };
+    const storm: GivenMatch = { events: ["Meadows", "Empty", "Empty"] };
+    const home: GivenTribe = {
+      units: [{ at: "1,0" }],
+      settlements: [{ level: "settlement", at: "1,0" }],
+    };
+    const settled = stateWith(raider, home);
+    expect(checkOf(settled, "0,0", "attack")).toEqual(refused("invalid_choice"));
+    expect(checkOf(settled, "0,0", "attack_settlement")).toEqual(POSSIBLE);
+    const closed = stateWith(raider, { units: [{ at: "1,0" }] }, storm);
+    expect(checkOf(closed, "0,0", "attack")).toEqual(refused("cannot_enter"));
+    const closedHome = stateWith(raider, home, storm);
+    expect(checkOf(closedHome, "0,0", "attack_settlement")).toEqual(refused("cannot_enter"));
+  });
+
+  it("names the enemy that comes nearest to being possible to attack", () => {
+    const raider: GivenTribe = { ...RICH, units: [{ kind: "Warrior", at: "0,0" }] };
+    const both: GivenTribe = { units: [{ at: "1,0" }, { at: "0,1" }], strength: 40 };
+    const storm: GivenMatch = { events: ["Meadows", "Empty", "Empty"] };
+    const check = checkOf(stateWith(raider, both, storm), "0,0", "attack");
+    expect(check).toEqual(refused("strength_too_low"));
+  });
+
   it("calls an upgrade locked until a level above the first is unlocked", () => {
     const locked = stateWith(PAIR);
     const unlocked = stateWith({ ...RICH, ...PAIR });
