@@ -7315,3 +7315,13 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   9. **The texts of the two windows** are the approved ones, checked against TB4, TB5, TB6, C1, C2, W3, SC1.2 and TB7.1. One changes: "Learn a discovery that gives Strength" becomes "Learn or master a discovery that gives Strength", since most of them give it when mastered. Option: the approved words.
   10. **Scenarios.** No rule of the game changes, and the view already holds everything. UI2.1 to UI2.9 are checked by browser tests (`coverage-exceptions.yaml`), so the phase adds browser and component tests and no scenario.
 - **Where:** `docs/plan/phase-20-strength-experience-and-the-fog.md`, D19; the spec and the code in phase 20. Readiness is phase 21 from now on.
+
+## Q248. Settled when phase 20 started
+
+- **From:** the starter of phase 20 (2027-01-02), from the code of the game screen and the note.
+- **Questions and solutions.** All easy to undo:
+  1. **Discoveries while its window is open.** An open window's button has the golden edge and golden words, which cannot be read on lavender. It keeps the golden edge, with the dark words. Option: the usual brown button while the window is open.
+  2. **What the colours say, in words for screen readers** (the approved brief asks for it). Discoveries is described by "You have an Idea to use." and End turn by "All your units are tapped and you have no Idea left."; a lit Experience by "You can use it now." The card needs nothing new: it already says "Playing".
+     Option: the same words as a tooltip for everyone.
+  3. **Spending leaves the Experience window open,** so that several boxes can be used in a row; the number, the boxes and the choice of what to give up follow at once, and a refusal shows inside the window, as in the other windows. Option: close it after each use.
+- **Where:** `src/client/BottomBar.tsx` and the Experience window, items 2 and 4 of phase 20.

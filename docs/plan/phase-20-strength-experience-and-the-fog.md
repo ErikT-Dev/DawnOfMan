@@ -1,6 +1,6 @@
 # Phase 20: Strength, experience and the fog
 
-Status: approved
+Status: in progress
 
 ## Goal
 
@@ -79,17 +79,56 @@ The numbers in brackets point to `docs/plan/open-questions.md`. All are easy to 
 - **The fog outside the map moves and zooms with it.** Option: a still picture behind the map. (Q247.7)
 - **Water at the end of the map fades into the fog**, no longer into the cave wall. (Q247.8)
 - **The Strength window says "Learn or master a discovery that gives Strength"**, since most give it when mastered. Option: the approved words, "Learn a discovery that gives Strength". (Q247.9)
+- **Discoveries keeps its dark words while its window is open**, with the golden edge. Option: the usual brown button then. (Q248.1)
+- **The Experience window stays open after spending**, so that several boxes can be used in a row. Option: it closes. (Q248.3)
 - **No new scenario**, because no rule of the game changes; browser tests check the screens. (Q247.10)
 
 **Protected files** (WF-04), expected: `tools/harness/MATCH_PICTURES.ts`. The helper that changes one writes its line here.
 
 ## Waiting for the owner
 
-Written by the starter.
+None. No secret, key, account or dashboard setting is needed, and the rulebook page on claude.ai need not be published again: it does
+not show `screens.md` or the experience icon, and the pictures and design tokens it uses do not change.
 
 ## Progress
 
-Written by the starter.
+Written by the starter (2027-01-02). Weekly usage at the start: 89 % (shown in a 2x week, where phase 19 ran 53 to 89).
+
+**Order:** 1, 2, 3, 4. Two small jobs for one helper: 1 and 2.
+
+**For every builder:**
+- Read the point of the note, `APPROVED.md`, Q247 and Q248 first, and look at the approved picture of your item only.
+- `npm run check` must be green after every item. If it fails at `harness:check` because the published rulebook differs, a picture or token that the page uses was changed
+  (`PAGE_PICTURES.ts`, `PAGE_TOKENS` in `readPageAssets.ts`): undo that, and add new ones beside it.
+- Figures at the end of phase 19: `check-time` 4.38 of 5 minutes, `game-screen-code` 449 of 600 KB, `initial-download` 174 of 200 KB. Run nothing beside the full check. No limit is raised.
+- Browser tests locally: only the spec files of your screen, `--workers=2`, with nothing listening on 8787 first (CF-06). The finisher commits the screenshots.
+
+- [ ] **1 The spec** (small). The table under Covers, with Q247 and Q248. Only `harness/spec/screens.md`, in one `HARNESS:` commit.
+  - UI2.1: the golden line gains the tribe's colour; "End turn is bright ochre" gains its exception; "Spend experience" as a cost line moves to the window; the list of what differs from the design.
+  - UI2.2: the fog fills the screen and the cave wall goes. The limit of the map speaks of "what lies outside the map" and "the outer shape of the fog": say what the map's area is now (Q247.7), with the same numbers. "Zoomed out, the whole fog fits" too.
+  - UI2.6: Action, Influence and Craft a third each, then Strength and Experience half each, then the hex upgrades; units and settlements only on another tribe's board; then tile bonuses, Learnings, board actions, the other lines. The two windows get a paragraph each, as the Upkeep window has.
+  - UI2.7: both button colours. UI2.9: the experience icon. UI2.12 needs no change. The cave wall of the lobby (UI3) stays.
+- [ ] **2 The buttons and the card** (small). Points 1 and 2; UI2.1, UI2.4, UI2.7; Q247.1, Q247.2, Q248.1, Q248.2; `approved-turn-done.png`, `card-*.png`.
+  - Faces: `BUTTON_FACES` in `art/button-panels/face.mjs` and its edges in `edge.mjs`, painted by `paint_button_panels.mjs`; the looks beside `.main` in `Buttons.module.css`. List the new pictures in `tools/harness/MATCH_PICTURES.ts` (protected: one line under For the owner's
+    approval) and in `e2e/expectReadableOnPanels.ts`.
+  - Buttons: `BottomBar.tsx`. The view has all it needs: `isTapped` and `isNew` of the units, `resources` of the own tribe, `own.actionChecks.endTurn`, `isStillPlaying`. `ActionButton` takes `explainedBy`.
+  - Card: `.tribeWithTurn` in `GameScreen.module.css`, `TribeCard.tsx`; the four colours as tokens beside `--colour-player-*`. The "Board" button, muted words and icons on it stay readable (4.5:1) on all four.
+  - Tests: each state of both buttons, in a component test; the four cards in the browser at three sizes (`e2e/withFourTribes.ts`).
+- [ ] **3 The fog fills the screen** (large). Point 3; UI2.2; Q247.7, Q247.8; `approved-screen.png`, `new-zoomed-out.png`.
+  - Now: `Fog.tsx` draws one plane of `FOG_AREA`, `FOG_SHADER.ts` clears it outside the mask, `drawFogSwirls.ts` paints the swirls once into a picture of 2048 px, and `SeaEnd.tsx` lets the outermost water fade into the wall. The wall is the background of `.screen` in `GameScreen.module.css`.
+  - The fog must reach every corner of the window at the widest zoom, also in a very wide or high window, and while a tile of the sea shows at the end of the map's area. The mask says "not covered" outside its area: outside the hexagon is fog now.
+  - A larger plane with the same picture would make the swirls coarser, and the noise for every pixel costs time: repeat or mirror the picture without a visible seam, or paint a second one. `MAP_OUTLINE`, `FOG_HEXES` and everything in `map/limit/` stay as they are.
+  - **Measure** before and after on this computer, with nothing else running: `npx playwright test --config map-speed.config.ts` (about 4.5 minutes). The figures of phase 18 are in its file under Finish. Write both here.
+  - Goes: `public/backgrounds/match-wall.webp`, its line in `MATCH_PICTURES.ts` (protected), the sea scene and tone in `art/cave-wall/`, `e2e/hideCaveWall.ts`, and "the cave wall" in the text of the budget `match-pictures` (its own `HARNESS:` commit). The home wall stays.
+  - Tests: `undiscoveredMap.spec.ts` (the fog gives nothing away; now also outside the map's area), `mapView.spec.ts` (the same limits; a click outside the map's area opens nothing), and one that finds no part of the background at the widest zoom and in every corner.
+- [ ] **4 The player's board and its two windows** (large, about three commits: the board, Strength, Experience). Points 4 to 7; UI2.6, UI2.9; Q247.3 to Q247.6, Q247.9, Q248.2, Q248.3; `approved-experience.png`, `approved-strength.png`, `v6-stats.png`.
+  - Board: `TribeBoard.tsx`, `trackBoxesOf.ts`, `TrackBoxes.tsx`, `TribePieces.tsx` (only for another tribe's board now), `StatsPanel.module.css`. The tile bonuses, `LearningsList`, `BoardActions` and the lines follow each other.
+  - Windows: follow `UpkeepButton.tsx`, `UpkeepWindow.tsx`, `upkeepTextsFor.ts` (words for another tribe), and add both to `GameWindow.ts`, `OpenGameWindow.tsx` and `GameSidePanel.tsx`. Numbers in the texts come from `src/shared/` where a constant exists.
+  - Experience: what `ExperienceActions.tsx` does moves to the window, with `GiveUpChoice` only while the resources are full. Lit when one of `checks.experienceBoxes` or `checks.clearMarks` is `possible`. After the match `NO_ACTION_CHECKS` has an empty list of boxes: the window then shows all
+    four from `EXPERIENCE_BOXES` greyed out (Q247.5).
+  - Icon: `src/client/icons/experience.svg` from `experience-faithful.svg`. Readable at the sizes of the other icons.
+  - At 1280x720 "Influence" only just fits a third of the row.
+  - Tests that name what moves: `BoardActions.test.tsx`, `GameScreen.test.tsx`, `GameScreenPieceLists.test.tsx`, `GameScreenStats.test.tsx`, `e2e/statsPanel.spec.ts`, `tribeBoards.spec.ts`, `tileNames.spec.ts`. A test that used the own board's unit list uses "Your tribe" or another tribe's board.
 
 **For the deployer:** follow "Deploying" in `docs/plan/README.md`.
 
