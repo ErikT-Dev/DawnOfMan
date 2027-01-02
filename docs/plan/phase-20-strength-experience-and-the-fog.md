@@ -215,6 +215,7 @@ Phase reviewer (2027-01-02): ready after fixes; all 7 points are built as the no
 | Builder, item 3 | 51.4 | 230 k | 58 | done |
 | Builder, item 4 | 29.5 | 269 k | 51 | done |
 | Finisher | 77.8 | 113 k | 53 | stopped at F1 |
+| Phase reviewer | 3.6 | 248 k | 37 | done: 3 to fix, 2 optional |
 
 ## Report
 
