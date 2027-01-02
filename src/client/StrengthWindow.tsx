@@ -1,7 +1,6 @@
-import type { ReactElement, ReactNode } from "react";
+import { useId, type ReactElement, type ReactNode } from "react";
 import type { PlayerView } from "../shared/PlayerView";
 import type { Seat } from "../shared/Seat";
-import { GainList } from "./GainList";
 import { GameDialog } from "./GameDialog";
 import dialog from "./GameDialog.module.css";
 import { StatText } from "./icons/StatText";
@@ -10,6 +9,7 @@ import { StatStrip } from "./StatStrip";
 import styles from "./StatWindow.module.css";
 import { strengthText } from "./strengthText";
 import { strengthTextsFor } from "./strengthTextsFor";
+import { TitledRows } from "./TitledRows";
 import type { TrackRow } from "./TrackRow";
 
 type Props = {
@@ -38,6 +38,7 @@ const STRONGER_WHEN: ReadonlyArray<TrackRow> = [
 
 export function StrengthWindow(props: Props): ReactElement | null {
   const { view, players, shownSeat, onClose, children } = props;
+  const combatHeadingId = useId();
   const tribe = view.tribes.find(({ seat }) => seat === shownSeat);
   if (tribe === undefined) {
     return null;
@@ -61,11 +62,13 @@ export function StrengthWindow(props: Props): ReactElement | null {
         </p>
         <StatStrip heading={texts.heading} amount={strengthText(tribe)} note={texts.inBrackets} />
         <div className={styles["columns"]}>
-          <GainList title="How to gain it" rows={WAYS_TO_GAIN} note={null} />
-          <GainList title="What it does" rows={uses} note={null} />
+          <TitledRows title="How to gain it" rows={WAYS_TO_GAIN} note={null} />
+          <TitledRows title="What it does" rows={uses} note={null} />
         </div>
-        <section>
-          <h3 className={styles["heading"]}>In combat</h3>
+        <section aria-labelledby={combatHeadingId}>
+          <h3 id={combatHeadingId} className={styles["heading"]}>
+            In combat
+          </h3>
           <p>
             <StatText
               text="A unit can only attack a unit with less Strength than its own. The attacked tribe loses 1 Health for every point of difference."
@@ -73,7 +76,7 @@ export function StrengthWindow(props: Props): ReactElement | null {
             />
           </p>
         </section>
-        <GainList
+        <TitledRows
           title="A unit is stronger for that fight when it is"
           rows={STRONGER_WHEN}
           note="Some discoveries add more."

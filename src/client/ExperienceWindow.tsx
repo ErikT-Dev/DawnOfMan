@@ -3,13 +3,13 @@ import { EXPERIENCE_LIMIT } from "../shared/EXPERIENCE_LIMIT";
 import type { GameIntent } from "../shared/GameIntent";
 import type { PlayerView } from "../shared/PlayerView";
 import { ExperienceActions } from "./ExperienceActions";
-import { GainList } from "./GainList";
 import { GameDialog } from "./GameDialog";
 import dialog from "./GameDialog.module.css";
 import { StatText } from "./icons/StatText";
 import { ofLimit } from "./ofLimit";
 import { StatStrip } from "./StatStrip";
 import styles from "./StatWindow.module.css";
+import { TitledRows } from "./TitledRows";
 import type { TrackRow } from "./TrackRow";
 
 type Props = {
@@ -44,7 +44,7 @@ export function ExperienceWindow(props: Props): ReactElement | null {
           amount={ofLimit(tribe.experience, EXPERIENCE_LIMIT)}
           note={`Experience above ${String(EXPERIENCE_LIMIT)} is lost.`}
         />
-        <GainList
+        <TitledRows
           title="How to gain it"
           rows={WAYS_TO_GAIN}
           note="Some discoveries give more for an attack."

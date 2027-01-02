@@ -10,7 +10,7 @@ type Props = {
   readonly note: string | null;
 };
 
-export function GainList({ title, rows, note }: Props): ReactElement {
+export function TitledRows({ title, rows, note }: Props): ReactElement {
   const headingId = useId();
   return (
     <section aria-labelledby={headingId}>
