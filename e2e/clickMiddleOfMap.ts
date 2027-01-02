@@ -1,14 +1,5 @@
-import type { Locator, Page } from "@playwright/test";
-
-type Box = NonNullable<Awaited<ReturnType<Locator["boundingBox"]>>>;
-
-async function boxOf(part: Locator): Promise<Box> {
-  const box = await part.boundingBox();
-  if (box === null) {
-    throw new Error("a part of the game screen is not shown");
-  }
-  return box;
-}
+import type { Page } from "@playwright/test";
+import { boxOf } from "./boxOf";
 
 export async function clickMiddleOfMap(page: Page): Promise<void> {
   const left = await boxOf(page.getByRole("region", { name: "Tribes" }));

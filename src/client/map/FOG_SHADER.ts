@@ -6,6 +6,8 @@ import { PAINTER_UNIT } from "./paintings/PAINTER_UNIT";
 
 const FULL_UP_TO = -60;
 const CLEAR_FROM = 91;
+const JOIN_WIDTH = 2;
+const MIDDLE_OF_THE_NOISE = 0.485;
 
 const PLACE = `
 uniform vec2 area;
@@ -26,20 +28,33 @@ float smoothCloudAt(vec2 p) {
   mat2 finer = mat2(1.6, 1.2, -1.2, 1.6);
   return 0.55 * valueNoise(p) + 0.28 * valueNoise(finer * p) + 0.14 * valueNoise(finer * finer * p);
 }
-void main() {
-  vec2 p = painted(place);
+vec4 swirlsAt(vec2 at) {
+  vec2 p = painted(at);
   vec2 across = p / vec2(210.0, 150.0);
   vec2 bend = vec2(smoothCloudAt(across + 2.0), smoothCloudAt(across + 50.0));
   float swirl = smoothCloudAt(p / vec2(170.0, 105.0) + 3.4 * bend);
   float tongues = cloudAt(p / vec2(64.0, 54.0) + 5.0);
   float ragged = cloudAt(p / vec2(20.0, 17.0) + 31.0);
   float drift = cloudAt(p / vec2(90.0, 80.0) + 60.0);
-  gl_FragColor = vec4(tongues, ragged, swirl, drift);
+  return vec4(tongues, ragged, swirl, drift);
+}
+vec4 joined(vec4 here, vec4 there, float share) {
+  vec4 middle = vec4(${MIDDLE_OF_THE_NOISE.toFixed(3)});
+  vec4 both = (1.0 - share) * (here - middle) + share * (there - middle);
+  return middle + both / length(vec2(1.0 - share, share));
+}
+void main() {
+  vec2 side = area / 2.0;
+  vec2 share = 0.5 * smoothstep(side - ${JOIN_WIDTH.toFixed(1)}, side, abs(place));
+  vec2 opposite = place - area * sign(place);
+  vec4 near = joined(swirlsAt(place), swirlsAt(vec2(opposite.x, place.y)), share.x);
+  vec4 far = joined(swirlsAt(vec2(place.x, opposite.y)), swirlsAt(opposite), share.x);
+  gl_FragColor = joined(near, far, share.y);
 }`;
 
 const FOG = `${PLACE}${HEX_RIM_SHADER}${NOISE_SHADER}
 uniform sampler2D swirls;
-uniform sampler2D mask;
+uniform sampler2D discoveredMask;
 uniform sampler2D landMask;
 vec2 fromHexCentre(vec2 p) {
   float r = p.y / 1.5;
@@ -57,9 +72,9 @@ vec2 fromHexCentre(vec2 p) {
 float falling(float full, float none, float value) {
   return 1.0 - smoothstep(full, none, value);
 }
-float outsideOf(sampler2D shape, vec2 p) {
+float insideOf(sampler2D shape, vec2 p) {
   float reach = ${(2 * FOG_MASK_REACH).toFixed(2)} / ${PAINTER_UNIT.toFixed(6)};
-  return (0.5 - texture2D(shape, p / area + 0.5).r) * reach;
+  return (texture2D(shape, p / area + 0.5).r - 0.5) * reach;
 }
 float strokeAlong(float swirl, float swirlStep, float drift, float fineness) {
   vec2 lane = vec2(swirl, drift * 0.4) * fineness;
@@ -81,8 +96,8 @@ vec3 tornFog(float swirl, float swirlStep, float drift, float grain) {
 }
 vec2 fogAndShade(vec4 noise, float fromFog, float grain) {
   float swirl = noise.b;
-  float driftedFromFog = outsideOf(mask, place + (noise.ar - 0.48) * 0.34);
-  float onLand = falling(4.0, 34.0, outsideOf(landMask, place));
+  float driftedFromFog = insideOf(discoveredMask, place + (noise.ar - 0.48) * 0.34);
+  float onLand = falling(4.0, 34.0, -insideOf(landMask, place));
   float tongue = 30.0 * smoothstep(0.42, 0.68, noise.r + 0.25 * (swirl - 0.48));
   float ragged = fromFog - 5.0 - tongue + 18.0 * (noise.g - 0.48);
   float tight = 0.55 * falling(-10.0, 20.0, ragged)
@@ -97,7 +112,7 @@ vec2 fogAndShade(vec4 noise, float fromFog, float grain) {
 void main() {
   vec4 noise = texture2D(swirls, place / area + 0.5);
   float swirlStep = fwidth(noise.b);
-  float fromFog = outsideOf(mask, place);
+  float fromFog = insideOf(discoveredMask, place);
   if (fromFog > ${CLEAR_FROM.toFixed(1)}) {
     gl_FragColor = vec4(0.0);
     return;
@@ -110,16 +125,4 @@ void main() {
   gl_FragColor = vec4(colour * cover.x / max(alpha, 0.001), alpha);
 }`;
 
-const SEA_END = `${PLACE}
-uniform sampler2D swirls;
-uniform sampler2D mask;
-void main() {
-  vec2 at = place / area + 0.5;
-  vec4 noise = texture2D(swirls, at);
-  float inside = (texture2D(mask, at).r - 0.5) * ${(2 * FOG_MASK_REACH).toFixed(2)};
-  float ragged = inside + 0.35 * (noise.r - 0.48) + 0.3 * (noise.g - 0.48);
-  float left = smoothstep(0.08, 0.4, ragged) * smoothstep(0.0, 0.14, inside);
-  gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0 - left);
-}`;
-
-export const FOG_SHADER = { vertex: VERTEX, swirls: SWIRLS, fog: FOG, seaEnd: SEA_END } as const;
+export const FOG_SHADER = { vertex: VERTEX, swirls: SWIRLS, fog: FOG } as const;

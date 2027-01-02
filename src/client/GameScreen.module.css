@@ -4,7 +4,7 @@
   position: fixed;
   inset: 0;
   overflow: hidden;
-  background: var(--colour-map-ground) url("/backgrounds/match-wall.webp") center / cover;
+  background: var(--colour-map-ground);
 }
 
 .map {

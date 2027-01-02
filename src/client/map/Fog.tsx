@@ -1,14 +1,13 @@
 import { useMemo, type ReactElement } from "react";
 import { Vector2, type ShaderMaterialParameters } from "three";
 import type { HexView } from "../../shared/HexView";
+import { discoveredHexesOf } from "./discoveredHexesOf";
 import { discoveredLandOf } from "./discoveredLandOf";
 import { FOG_AREA } from "./FOG_AREA";
 import { FOG_SHADER } from "./FOG_SHADER";
-import { foggedHexesOf } from "./foggedHexesOf";
+import { FOG_SPREAD } from "./FOG_SPREAD";
 import { OVERLAY_BLENDING } from "./OVERLAY_BLENDING";
 import { PAINTING_RENDER_ORDERS } from "./paintings/PAINTING_RENDER_ORDERS";
-import { SeaEnd } from "./SeaEnd";
-import { outermostSeaOf } from "./outermostSeaOf";
 import { TILE_TOP } from "./TILE_TOP";
 import { useFogMask } from "./useFogMask";
 import { useFogSwirls } from "./useFogSwirls";
@@ -26,10 +25,9 @@ const MATERIAL: ShaderMaterialParameters = {
 
 export function Fog({ hexes }: Props): ReactElement {
   const swirls = useFogSwirls();
-  const fogged = useMemo(() => foggedHexesOf(hexes), [hexes]);
+  const discovered = useMemo(() => discoveredHexesOf(hexes), [hexes]);
   const land = useMemo(() => discoveredLandOf(hexes), [hexes]);
-  const outermostSea = useMemo(() => outermostSeaOf(hexes), [hexes]);
-  const mask = useFogMask(fogged);
+  const discoveredMask = useFogMask(discovered);
   const landMask = useFogMask(land);
   const material = useMemo<[ShaderMaterialParameters]>(
     () => [
@@ -38,24 +36,21 @@ export function Fog({ hexes }: Props): ReactElement {
         uniforms: {
           area: { value: new Vector2(FOG_AREA.width, FOG_AREA.height) },
           swirls: { value: swirls },
-          mask: { value: mask },
+          discoveredMask: { value: discoveredMask },
           landMask: { value: landMask },
         },
       },
     ],
-    [swirls, mask, landMask],
+    [swirls, discoveredMask, landMask],
   );
   return (
-    <>
-      {outermostSea.length === 0 ? null : <SeaEnd outermostSea={outermostSea} swirls={swirls} />}
-      <mesh
-        position={[0, FOG_HEIGHT, 0]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        renderOrder={PAINTING_RENDER_ORDERS.fog}
-      >
-        <planeGeometry args={[FOG_AREA.width, FOG_AREA.height]} />
-        <shaderMaterial args={material} />
-      </mesh>
-    </>
+    <mesh
+      position={[0, FOG_HEIGHT, 0]}
+      rotation={[-Math.PI / 2, 0, 0]}
+      renderOrder={PAINTING_RENDER_ORDERS.fog}
+    >
+      <planeGeometry args={[FOG_SPREAD, FOG_SPREAD]} />
+      <shaderMaterial args={material} />
+    </mesh>
   );
 }
