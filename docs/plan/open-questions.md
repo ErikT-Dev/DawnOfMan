@@ -7343,3 +7343,14 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   3. **Under the fog lies one plain colour, the fog's darkest,** so that its thinnest places at the edge of a tile show nothing else. It also shows for a moment while the map loads. Option: none needed.
   4. **The speed measurement measures the whole map only while zooming.** Since the map stops at its edge, the whole map cannot be dragged, and the measurement waited for ever for a frame. Option: none; the movement does not exist.
 - **Where:** `src/client/map/FOG_SHADER.ts`, `Fog.tsx`, `MAP_GROUND.ts`, `e2e/map-speed/mapSpeed.measure.ts`.
+
+## Q251. The Strength and Experience windows while they were built
+
+- **From:** the builder of phase 20, item 4 (2027-01-02), from points 4 and 5 of the note, the approved pictures and UI2.9.
+- **Questions and solutions.** All easy to undo:
+  1. **Icons in the texts.** In the approved pictures most stats in the texts of the two windows have no icon, and "Your Strength" has it before "Your". UI2.9 puts a stat's icon right before its name everywhere on the game screen, and the spec wins: every stat in the windows has its icon there,
+     as in the Upkeep window. Option: an exception in the spec, with the icons of the pictures.
+  2. **The Strength window while there are no brackets.** The note wants the window to explain the brackets, and the picture shows only the case with them. Without them it says "All of it counts in combat now. Strength you gain during a turn counts from your next morning; until then, what counts now
+     stands in brackets." Option: no text then.
+  3. **The choice of what to give up does not show after the match** or for a player who has left, also when the resources are full, since nothing can be spent any more. Option: show it there too.
+- **Where:** `src/client/strengthTextsFor.ts`, `StrengthWindow.tsx`, `ExperienceWindow.tsx`, `ExperienceActions.tsx`.

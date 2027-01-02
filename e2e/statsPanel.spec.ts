@@ -35,7 +35,6 @@ const PARTS_IN_ORDER = [
   "Your tile bonuses",
   "Learnings",
   "Board actions",
-  "Spend experience",
   "Supplies and gains",
 ] as const;
 
@@ -173,7 +172,7 @@ test("the stats panel puts the most important first, lights up a bonus's tiles, 
       PIXELS_OF_THE_LINE_ITSELF,
     );
     await line.click();
-    await partOf(page, "Spend experience").scrollIntoViewIfNeeded();
+    await partOf(page, "Board actions").scrollIntoViewIfNeeded();
     await checkScreen(page, testInfo, "tile-bonus-lit");
   });
 });

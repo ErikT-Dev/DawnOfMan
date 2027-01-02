@@ -72,6 +72,27 @@
   font-size: var(--font-size-detail);
 }
 
+.uses {
+  --board-action-height: 64px;
+  --board-action-font-size: var(--font-size-body);
+
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.giveUp {
+  margin-top: 10px;
+}
+
+.giveUp > div {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-small);
+}
+
 @media (height < 800px) {
   .window {
     gap: 9px;

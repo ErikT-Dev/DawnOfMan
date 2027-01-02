@@ -86,6 +86,9 @@ The numbers in brackets point to `docs/plan/open-questions.md`. All are easy to 
 - **Lavender and terracotta are a little lighter in their dark patches than in the sketch**, because the dark words on them were too hard to read there (3.7 and 4.0 to 1, where 4.5 is needed). Option: the sketch's exact colours. (Q249)
 - **Zoomed out on a wide window, the fog's swirls repeat outside the map's area**, far apart and without a seam. Option: one much larger picture, coarser or with more memory. (Q250.1)
 - **Water at the end of the map's area has the same uneven fog edge as all other water**, with no softer fade of its own. Option: a softer edge there. (Q250.2)
+- **Every stat named in the two windows has its icon right before it**, as everywhere on the game screen; the approved pictures leave most of them out. Option: the icons of the pictures. (Q251.1)
+- **Without brackets, the Strength window still says what brackets would mean**, in one line that is not in the picture. Option: no text then. (Q251.2)
+- **The choice of what to give up does not show after the match**, when nothing can be spent. Option: show it there too. (Q251.3)
 
 **Protected files** (WF-04). The helper that changes one writes its line here.
 
@@ -153,7 +156,7 @@ Written by the starter (2027-01-02). Weekly usage at the start: 89 % (shown in a
 
   - Differs: the measurement hung on dragging the whole map, which the map's limit has made impossible; it now only zooms there, and both columns were measured that way (9 minutes). `SeaEnd.tsx` is gone: the mask now names the discovered hexes, and everything else is fog, so water at the end needs no fade of its own.
   - For later items: `showOnlyTheMap.ts` hides every panel in a browser test, `dragMap.ts` drags the map any way. New screenshots of these tests were not committed (the finisher's).
-- [ ] **4 The player's board and its two windows** (large, about three commits: the board, Strength, Experience). Points 4 to 7; UI2.6, UI2.9; Q247.3 to Q247.6, Q247.9, Q248.2, Q248.3; `approved-experience.png`, `approved-strength.png`, `v6-stats.png`.
+- [x] **4 The player's board and its two windows** (large, about three commits: the board, Strength, Experience). Points 4 to 7; UI2.6, UI2.9; Q247.3 to Q247.6, Q247.9, Q248.2, Q248.3; `approved-experience.png`, `approved-strength.png`, `v6-stats.png`.
   - Board: `TribeBoard.tsx`, `trackBoxesOf.ts`, `TrackBoxes.tsx`, `TribePieces.tsx` (only for another tribe's board now), `StatsPanel.module.css`. The tile bonuses, `LearningsList`, `BoardActions` and the lines follow each other.
   - Windows: follow `UpkeepButton.tsx`, `UpkeepWindow.tsx`, `upkeepTextsFor.ts` (words for another tribe), and add both to `GameWindow.ts`, `OpenGameWindow.tsx` and `GameSidePanel.tsx`. Numbers in the texts come from `src/shared/` where a constant exists.
   - Experience: what `ExperienceActions.tsx` does moves to the window, with `GiveUpChoice` only while the resources are full. Lit when one of `checks.experienceBoxes` or `checks.clearMarks` is `possible`. After the match `NO_ACTION_CHECKS` has an empty list of boxes: the window then shows all
@@ -161,6 +164,9 @@ Written by the starter (2027-01-02). Weekly usage at the start: 89 % (shown in a
   - Icon: `src/client/icons/experience.svg` from `experience-faithful.svg`. Readable at the sizes of the other icons.
   - At 1280x720 "Influence" only just fits a third of the row.
   - Tests that name what moves: `BoardActions.test.tsx`, `GameScreen.test.tsx`, `GameScreenPieceLists.test.tsx`, `GameScreenStats.test.tsx`, `e2e/statsPanel.spec.ts`, `tribeBoards.spec.ts`, `tileNames.spec.ts`. A test that used the own board's unit list uses "Your tribe" or another tribe's board.
+  - **Done (2027-01-02), Q251.** `npm run check` green in 4.23 minutes (`game-screen-code` 452 of 600 KB, `initial-download` 177 of 200 KB). `statWindows` (new), `statsPanel`, `upkeep`, `tribeBoards` and `tileNames` pass at the three sizes. Nothing in the windows has to be scrolled, also at 1280x720.
+  - No protected file changed.
+  - For the finisher: `statWindows.spec.ts` takes five new pictures, and the board looks different in the pictures of most specs of the game screen. None were committed.
 
 **For the deployer:** follow "Deploying" in `docs/plan/README.md`.
 

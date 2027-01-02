@@ -67,7 +67,7 @@ export function TribeBoard(props: Props): ReactElement | null {
       />
       <ResourceRow tribe={tribe} />
       <TrackBoxes label="Tracks" boxes={trackBoxesOf(tribe)} />
-      <StatButtons tribe={tribe} onOpenWindow={onOpenWindow} />
+      <StatButtons view={view} tribe={tribe} onOpenWindow={onOpenWindow} />
       {upgrades.length === 0 ? null : <TrackBoxes label="Hex upgrades" boxes={upgrades} />}
       {isOwnBoard ? (
         <>
@@ -81,9 +81,7 @@ export function TribeBoard(props: Props): ReactElement | null {
       ) : (
         <TribePieces view={view} tribe={tribe} tileList={tileList} />
       )}
-      {canActOnBoard ? (
-        <BoardActions tribe={tribe} checks={view.own.actionChecks} onSend={onSend} />
-      ) : null}
+      {canActOnBoard ? <BoardActions checks={view.own.actionChecks} onSend={onSend} /> : null}
       <TrackLines lines={trackLinesOf(tribe)} />
       {isOwnBoard ? null : <StealableCards view={view} tribe={tribe} onSend={onSend} />}
       {canActOnBoard ? (

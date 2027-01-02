@@ -5,6 +5,7 @@ import type { RoomView } from "../shared/RoomView";
 import type { Seat } from "../shared/Seat";
 import { DiscoveriesWindow } from "./DiscoveriesWindow";
 import { EventsWindow } from "./EventsWindow";
+import { ExperienceWindow } from "./ExperienceWindow";
 import { GameMenu } from "./GameMenu";
 import type { GameRoomSteps } from "./GameRoomSteps";
 import type { GameWindow } from "./GameWindow";
@@ -34,8 +35,24 @@ type Props = {
   readonly children: ReactNode;
 };
 
+function matchItemsOf({ view, room, steps, onOpen, onClose }: Props): ReactElement | null {
+  return isStillPlaying(view) ? (
+    <MatchMenuItems
+      whyNoVote={whyNoCloseVote(room, view.round)}
+      isSending={steps.isSending}
+      onCloseMatch={() => {
+        onClose();
+        steps.callCloseVote();
+      }}
+      onLeaveMatch={() => {
+        onOpen("leave_match");
+      }}
+    />
+  ) : null;
+}
+
 export function OpenGameWindow(props: Props): ReactElement | null {
-  const { view, window, isGuest, room, steps, onOpen, onClose, children } = props;
+  const { window, isGuest, steps, onClose, children } = props;
   switch (window) {
     case null:
       return null;
@@ -45,25 +62,7 @@ export function OpenGameWindow(props: Props): ReactElement | null {
       return <TraditionsWindow {...props}>{children}</TraditionsWindow>;
     case "menu":
       return (
-        <GameMenu
-          isGuest={isGuest}
-          onClose={onClose}
-          matchItems={
-            isStillPlaying(view) ? (
-              <MatchMenuItems
-                whyNoVote={whyNoCloseVote(room, view.round)}
-                isSending={steps.isSending}
-                onCloseMatch={() => {
-                  onClose();
-                  steps.callCloseVote();
-                }}
-                onLeaveMatch={() => {
-                  onOpen("leave_match");
-                }}
-              />
-            ) : null
-          }
-        >
+        <GameMenu isGuest={isGuest} onClose={onClose} matchItems={matchItemsOf(props)}>
           {children}
         </GameMenu>
       );
@@ -73,6 +72,8 @@ export function OpenGameWindow(props: Props): ReactElement | null {
       return <EventsWindow {...props} opened={window} />;
     case "upkeep":
       return <UpkeepWindow {...props} />;
+    case "experience":
+      return <ExperienceWindow {...props} />;
     case "strength":
       return <StrengthWindow {...props} />;
     case "leave_match":

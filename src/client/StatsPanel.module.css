@@ -60,6 +60,18 @@
   text-align: left;
 }
 
+.litStatButton {
+  composes: chosen from "./Buttons.module.css";
+}
+
+.litStatButton:not(:focus-visible) {
+  box-shadow: var(--shadow-lit-button);
+}
+
+.litStatButton .statName {
+  color: inherit;
+}
+
 .statName {
   font-size: var(--font-size-caption);
   letter-spacing: var(--letter-spacing-label);
@@ -322,9 +334,9 @@
   justify-content: center;
   gap: 1px;
   width: 100%;
-  min-height: 46px;
+  min-height: var(--board-action-height, 46px);
   padding: 2px var(--space-small);
-  font-size: var(--font-size-small);
+  font-size: var(--board-action-font-size, var(--font-size-small));
   line-height: 1.15;
 }
 
@@ -333,23 +345,12 @@
 }
 
 .actionCost {
-  font-size: var(--font-size-caption);
+  font-size: var(--board-action-font-size, var(--font-size-caption));
   color: var(--colour-text-muted);
 }
 
 .actionGain {
   font-weight: var(--font-weight-bold);
-}
-
-.giveUp {
-  grid-column: 1 / -1;
-}
-
-.giveUp > div {
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  font-size: var(--font-size-small);
 }
 
 @media (width < 1600px) {

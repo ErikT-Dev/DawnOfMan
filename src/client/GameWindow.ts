@@ -8,4 +8,5 @@ export type GameWindow =
   | "match_record"
   | "upkeep"
   | "strength"
+  | "experience"
   | EventSpot;
