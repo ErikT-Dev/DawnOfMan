@@ -85,7 +85,7 @@ it by hand.
 | Rule | Scenarios | Status |
 |---|---|---|
 | TB1.1 | tribe (1) | Covered |
-| TB1.2 | event-hints (2), tribe (3), turns (5), unavailable-actions (1) | Covered |
+| TB1.2 | event-hints (2), tribe (3), turns (5), unavailable-actions (1), undo (1) | Covered |
 | TB1.3 | discovery (1), scoring (1), turns (1) | Covered |
 | TB1.4 | discovery-effects (1), traditions (1) | Covered |
 | TB2.1 | discovery-effects (1), foraging (1) | Covered |
@@ -137,7 +137,7 @@ it by hand.
 | U5.1 | meeting (1), tribe-order (1), unavailable-actions (1), units (6) | Covered |
 | U5.2 | tribe-order (1), unavailable-actions (1), units (2) | Covered |
 | U6.1 | payments (3), scouting (3), scouting-steps (1), unavailable-actions (1) | Covered |
-| U6.2 | daily-limits (1), event-hints (1), scouting (2), scouting-steps (12), tribe-order (1), unavailable-actions (1) | Covered |
+| U6.2 | daily-limits (1), event-hints (1), scouting (2), scouting-steps (12), tribe-order (1), unavailable-actions (1), undo-refused (1) | Covered |
 | U6.3 | scouting (1), scouting-steps (4) | Covered |
 | U6.4 | scouting-steps (2) | Covered |
 | U6.5 | scouting (1), scouting-steps (1) | Covered |
@@ -160,10 +160,10 @@ it by hand.
 | W3.2 | foraging (3) | Covered |
 | W3.3 | foraging (4) | Covered |
 | W3.4 | foraging (1) | Covered |
-| W4.1 | actions (1), discovery-effects (1), foraging (7), settlement-discoveries (1), traditions (1) | Covered |
+| W4.1 | actions (1), discovery-effects (1), foraging (7), settlement-discoveries (1), traditions (1), undo (1) | Covered |
 | W4.2 | foraging (2), settlements (1), unavailable-actions (1) | Covered |
 | W4.3 | settlements (2) | Covered |
-| W4.4 | actions (1), discovery-effects (1), foraging (5), traditions (1), unavailable-actions (1) | Covered |
+| W4.4 | actions (1), discovery-effects (1), foraging (5), traditions (1), unavailable-actions (1), undo-refused (2) | Covered |
 
 ## Combat and hunting
 
@@ -171,7 +171,7 @@ it by hand.
 |---|---|---|
 | C1.1 | combat (3) | Covered |
 | C1.2 | combat (3), discovery-effects (1), settlements (2), traditions (1) | Covered |
-| C2.1 | combat (8), unavailable-actions (3) | Covered |
+| C2.1 | combat (8), unavailable-actions (3), undo-refused (1) | Covered |
 | C2.2 | combat (2) | Covered |
 | C2.3 | combat (1), settlements (1), unavailable-actions (1) | Covered |
 | C2.4 | actions (1), combat (2) | Covered |
@@ -200,7 +200,7 @@ it by hand.
 | TR1.3 | discovery-effects (1), events (2), traditions (1) | Covered |
 | TR1.4 | actions (1), trade (5) | Covered |
 | TR1.5 | actions (1), discovery-effects (2), trade (2), unavailable-actions (1) | Covered |
-| TR1.6 | trade (1) | Covered |
+| TR1.6 | trade (1), undo (1) | Covered |
 | TR1.7 | discovery-effects (2) | Covered |
 | TR1.8 | discovery-effects (2) | Covered |
 
@@ -209,7 +209,7 @@ it by hand.
 | Rule | Scenarios | Status |
 |---|---|---|
 | AG1.1 | ages (3) | Covered |
-| AG1.2 | ages (7), foraging (2), meeting (5), settlements (3), trade (1), unavailable-actions (1), units (1) | Covered |
+| AG1.2 | ages (7), foraging (2), meeting (5), settlements (3), trade (1), unavailable-actions (1), undo-refused (2), units (1) | Covered |
 | AG1.3 | ages (4) | Covered |
 | AG1.4 | ages (2) | Covered |
 
@@ -221,14 +221,14 @@ it by hand.
 | D1.2 | discovery (2) | Covered |
 | D1.3 | discovery (1) | Covered |
 | D2.1 | actions (1), discovery (3), unavailable-actions (1) | Covered |
-| D2.2 | discovery (3), discovery-effects (1) | Covered |
+| D2.2 | discovery (3), discovery-effects (1), undo-refused (1) | Covered |
 | D2.3 | discovery (2) | Covered |
 | D2.4 | scoring (2) | Covered |
 | D2.5 | discovery (2) | Covered |
 | D3.1 | discovery (2) | Covered |
 | D3.2 | discovery (2), discovery-effects (1), unavailable-actions (1) | Covered |
 | D3.3 | discovery (1) | Covered |
-| D4.1 | actions (1), board-help (2), discovery (6), unavailable-actions (1) | Covered |
+| D4.1 | actions (1), board-help (2), discovery (6), unavailable-actions (1), undo-refused (1) | Covered |
 | D5.1 | discovery (1), scoring (1), turns (5) | Covered |
 | D5.2 | actions (1), discovery (10), unavailable-actions (2) | Covered |
 | D5.3 | discovery (1) | Covered |
@@ -262,7 +262,7 @@ it by hand.
 | D7.24 | discovery-effects (2) | Covered |
 | D7.25 | settlement-discoveries (4) | Covered |
 | D7.26 | discovery-effects (5) | Covered |
-| D7.27 | discovery-effects (5) | Covered |
+| D7.27 | discovery-effects (5), undo-refused (1) | Covered |
 | D7.28 | settlement-discoveries (3) | Covered |
 | D7.29 | discovery-effects (1), settlement-discoveries (2) | Covered |
 | D7.30 | settlement-discoveries (2) | Covered |
@@ -336,7 +336,7 @@ it by hand.
 
 | Rule | Scenarios | Status |
 |---|---|---|
-| SC1.1 | scoring (5), tribe (2) | Covered |
+| SC1.1 | scoring (5), tribe (2), undo (2) | Covered |
 | SC1.2 | scoring (4), settlements (1) | Covered |
 | SC1.3 | scoring (2) | Covered |
 | SC1.4 | scoring (2) | Covered |
@@ -360,7 +360,7 @@ it by hand.
 | TL1.1 | time (5) | Covered |
 | TL1.2 | time (1) | Covered |
 | TL1.3 | time (3) | Covered |
-| TL1.4 | time (4) | Covered |
+| TL1.4 | time (4), undo (1) | Covered |
 | TL1.5 | time (3) | Covered |
 | TL1.6 | time (4) | Covered |
 | TL1.7 | time (1) | Covered |
@@ -368,10 +368,30 @@ it by hand.
 | TL2.2 | time (8) | Covered |
 | TL3.1 | scouting-steps (1), time (4) | Covered |
 | TL3.2 | time (4) | Covered |
-| TL3.3 | time (6), tribe-order (1) | Covered |
+| TL3.3 | time (6), tribe-order (1), undo (1) | Covered |
 | TL4.1 | time (1) | Covered |
 | TL4.2 | closing (4) | Covered |
 | TL4.3 | saved-games (5) | Covered |
+
+## Undo
+
+| Rule | Scenarios | Status |
+|---|---|---|
+| UN1.1 | undo (8) | Covered |
+| UN1.2 | undo (8), undo-refused (2) | Covered |
+| UN1.3 | undo (1) | Covered |
+| UN1.4 | undo (3) | Covered |
+| UN1.5 | undo (2) | Covered |
+| UN1.6 | undo (4) | Covered |
+| UN2.1 | undo-refused (6) | Covered |
+| UN2.2 | undo (2), undo-refused (7) | Covered |
+| UN2.3 | undo-on-the-site (1) | Covered |
+| UN2.4 | undo-refused (2) | Covered |
+| UN2.5 | undo (5), undo-on-the-site (1), undo-refused (11) | Covered |
+| UN3.1 | undo (3) | Covered |
+| UN3.2 | undo (3), undo-on-the-site (2) | Covered |
+| UN3.3 | undo-on-the-site (1) | Covered |
+| UN3.4 | undo-on-the-site (1) | Covered |
 
 ## Accounts
 
@@ -435,17 +455,17 @@ it by hand.
 | RM5.5 | chat (4) | Covered |
 | RM5.6 | chat (3) | Covered |
 | RM5.7 | – | Checked another way: A server test with storage replaced by a double checks that a chat message is written before it is sent to anyone (MP-03). *(approved by the owner, 2026-12-11)* |
-| RM6.1 | replays (1) | Covered |
+| RM6.1 | replays (1), undo-on-the-site (1) | Covered |
 | RM6.2 | replays (3) | Covered |
 | RM7.1 | daily-limits (3) | Covered |
-| RM7.2 | daily-limits (11) | Covered |
+| RM7.2 | daily-limits (11), undo-on-the-site (2) | Covered |
 | RM7.3 | daily-limits (7), saved-games (1) | Covered |
 | RM7.4 | daily-limits (4), saved-games (1) | Covered |
 | RM7.5 | daily-limits (5) | Covered |
 | RM8.1 | messages (2) | Covered |
 | RM8.2 | messages (2) | Covered |
-| RM8.3 | messages (2) | Covered |
-| RM8.4 | messages (4) | Covered |
+| RM8.3 | messages (2), undo (2) | Covered |
+| RM8.4 | messages (4), undo (2) | Covered |
 | RM8.5 | messages (3) | Covered |
 | RM8.6 | connections (1) | Covered |
 | RM8.7 | after-the-match (1), chat (1) | Covered |
@@ -465,7 +485,7 @@ it by hand.
 | SV1.3 | closing (4) | Covered |
 | SV1.4 | closing (5), unavailable-actions (2) | Covered |
 | SV1.5 | – | Checked another way: A browser test with 3 windows opens a close vote and checks that every player sees who called it and the count of yes answers. *(approved by the owner, 2026-12-11)* |
-| SV1.6 | closing (3), tribe-order (1) | Covered |
+| SV1.6 | closing (3), tribe-order (1), undo-on-the-site (1) | Covered |
 | SV1.7 | closing (4) | Covered |
 | SV1.8 | maintenance (1) | Covered |
 | SV2.1 | saved-games (1) | Covered |
@@ -473,7 +493,7 @@ it by hand.
 | SV2.3 | saved-games (2) | Covered |
 | SV3.1 | saved-games (3) | Covered |
 | SV3.2 | – | Checked another way: A browser test continues a saved game in one window and checks the other players' saved games lists. *(approved by the owner, 2026-12-11)* |
-| SV3.3 | saved-games (5) | Covered |
+| SV3.3 | saved-games (5), undo-on-the-site (1) | Covered |
 | SV3.4 | saved-games (2) | Covered |
 | SV3.5 | saved-games (2) | Covered |
 | SV3.6 | saved-games (2) | Covered |
@@ -511,19 +531,19 @@ it by hand.
 | UI2.4 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design, the away marks and time banks with the phase 10 review. *(approved by the owner, 2026-12-11)* |
 | UI2.5 | unavailable-actions (3) | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
 | UI2.6 | board-help (5), end-of-turn-forecast (21) | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
-| UI2.7 | tribe-order (29) | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
+| UI2.7 | tribe-order (29), undo (1) | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
 | UI2.8 | board-help (2) | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
 | UI2.9 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
 | UI2.10 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design, the chat with the phase 12 review, the close vote and leaving with the phase 13 review. *(approved by the owner, 2026-12-11)* |
 | UI2.11 | payments (3) | Covered |
-| UI2.12 | unavailable-actions (39) | Covered |
+| UI2.12 | unavailable-actions (39), undo (2), undo-refused (3) | Covered |
 | UI3.1 | screens (9) | Covered |
 | UI3.2 | – | Checked another way: A browser test checks that the page links the SVG icon and the PNG fallback and that both load; the owner confirms the drawing, shown at tab size and larger, with the phase's approval. *(approved by the owner, 2026-12-12)* |
 
 ## Summary
 
-- Rules: 400
-- Scenarios: 1006
+- Rules: 415
+- Scenarios: 1055
 - Gaps: 0
 - Checked another way or also checked another way: S2.1, S2.2, S2.3, S2.4, S2.5, S4.3, M1.1, M1.2, M1.3, M1.4, D1.1, AC1.8, AC4.1, RM1.5, RM1.13, RM5.7, SV1.5, SV3.2, HI2.2, UI1.1, UI1.2, UI1.3, UI1.4, UI2.1, UI2.2, UI2.3, UI2.4, UI2.5, UI2.6, UI2.7, UI2.8, UI2.9, UI2.10, UI3.2
 - Exceptions waiting for the owner's approval: none

@@ -1075,6 +1075,64 @@ scenarios:
       - "Opening a hex shows the hexes around it"
       - "An action on undiscovered land out of sight is refused as undiscovered"
       - "An action on open sea out of sight gets the same answer as undiscovered land"
+  undo:
+    phase: "21"
+    names:
+      - "Undo takes back the last action"
+      - "Each Undo takes back one more action, the latest first"
+      - "Undo goes as far back as the beginning of the turn"
+      - "With everything taken back there is nothing left to undo"
+      - "At the beginning of a turn there is nothing to undo"
+      - "After an Undo the player can do something else instead"
+      - "Taking back an experience box takes back its point and its mark"
+      - "Taking back a creation removes the unit, gives back its Birth and keeps the order"
+      - "Taking back a learned discovery gives back its Idea and its Action"
+      - "Undo gives back the resource given up for room"
+      - "A trade can be taken back, since it takes nothing from the other tribe"
+      - "Exhausting a hex can be taken back"
+      - "Ending the turn is final"
+      - "The next player cannot take back what was done before their turn"
+      - "Undo gives back no time"
+      - "An Undo at the deadline of the turn is out of time"
+      - "Undo leaves the player's own order as it is"
+      - "Changing the order is not an action to take back"
+      - "Undo leaves an order another player changed meanwhile as it is"
+      - "Every player sees the match after the Undo and how many actions were taken back"
+      - "In the next turn no action has been taken back yet"
+      - "Undo says why it cannot be used at the beginning of a turn"
+      - "Undo can be used after an action"
+      - "An Undo sent twice with the same action id takes back one action"
+      - "An action that was taken back is not taken again when it is resent"
+      - "An Undo based on an older state version is stale"
+      - "An action based on the state before an Undo is stale"
+  undo-on-the-site:
+    phase: "21"
+    names:
+      - "When another player leaves, what was done before stays"
+      - "An Undo counts toward the actions of the day, and so does the action it takes back"
+      - "At the daily action limit nothing can be taken back"
+      - "The replay record holds the action and the Undo"
+      - "An action from before the match was closed can be taken back after it goes on"
+  undo-refused:
+    phase: "21"
+    names:
+      - "A scouting cannot be taken back"
+      - "An action before a scouting cannot be taken back either"
+      - "What is done after a scouting can be taken back"
+      - "Undo stops at the scouting"
+      - "A scouting under way is finished before anything is taken back"
+      - "Taking a card from the row cannot be taken back"
+      - "Drawing a card cannot be taken back"
+      - "Stealing a card cannot be taken back"
+      - "An attack cannot be taken back, and neither can anything before it"
+      - "What is done after an attack can be taken back"
+      - "A move by which another tribe unlocks something cannot be taken back"
+      - "A move by which only the own tribe unlocks something can be taken back"
+      - "Recovering a hex with another tribe's counter cannot be taken back"
+      - "Recovering a hex with the tribe's own counter can be taken back"
+      - "After a scouting Undo says that something was revealed"
+      - "After an attack Undo says that another player is involved"
+      - "During a scouting Undo says that it must be finished first"
   units:
     phase: "05"
     names:
@@ -1183,6 +1241,8 @@ invariants:
   - { id: offered-actions-are-legal, phase: "19" }
   - { id: order-holds-every-piece, phase: "19" }
   - { id: forecast-matches-the-end-of-turn, phase: "19" }
+  - { id: undo-puts-everything-back, phase: "21" }
+  - { id: undo-takes-back-nothing-known, phase: "21" }
 budgets:
   - { id: rows-written-per-action, phase: "02" }
   - { id: alarm-writes-per-turn, phase: "10" }

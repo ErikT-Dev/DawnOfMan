@@ -1,0 +1,126 @@
+- name: When another player leaves, what was done before stays
+  covers: [UN2.3, UN2.5]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - code: ABCDEF
+        size: 3
+        players: [Ann, Bob, Cid]
+        state: running
+        match:
+          players: 3
+          hexes: &map
+            - { at: "0,0", hex: 2 }
+            - { at: "-1,0", hex: 16 }
+            - { at: "1,0", hex: 12 }
+            - { at: "0,1", hex: 5 }
+            - { at: "5,0", hex: 23 }
+            - { at: "6,0", hex: 61 }
+          tribes:
+            "1":
+              units:
+                - { kind: Human, at: "0,0" }
+                - { kind: Human, at: "-1,0" }
+            "2":
+              units:
+                - { kind: Human, at: "5,0" }
+            "3":
+              units:
+                - { kind: Human, at: "6,0" }
+  when:
+    - { action: forage, as: Ann, at: "0,0" }
+    - { action: leave_match, as: Cid, code: ABCDEF }
+    - { action: undo, as: Ann }
+  then:
+    rejected: undo_other_player
+
+- name: An Undo counts toward the actions of the day, and so does the action it takes back
+  covers: [UN3.2, RM7.2]
+  given:
+    accounts:
+      - { name: Ann, actions_today: 5 }
+      - { name: Bob }
+    rooms:
+      - &room
+        code: ABCDEF
+        size: 2
+        players: [Ann, Bob]
+        state: running
+        match:
+          hexes: *map
+          tribes:
+            "1":
+              units:
+                - { kind: Human, at: "0,0" }
+                - { kind: Human, at: "-1,0" }
+            "2":
+              units:
+                - { kind: Human, at: "5,0" }
+                - { kind: Human, at: "6,0" }
+  when:
+    - { action: forage, as: Ann, at: "0,0" }
+    - { action: undo, as: Ann }
+  then:
+    accounts:
+      - { name: Ann, actions_today: 7 }
+
+- name: At the daily action limit nothing can be taken back
+  covers: [UN3.2, RM7.2]
+  given:
+    accounts:
+      - { name: Ann, actions_today: 1999 }
+      - { name: Bob }
+    rooms:
+      - *room
+  when:
+    - { action: forage, as: Ann, at: "0,0" }
+    - { action: undo, as: Ann }
+  then:
+    rejected: daily_limit_reached
+
+- name: The replay record holds the action and the Undo
+  covers: [UN3.3, RM6.1]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - *room
+  when:
+    - { action: forage, as: Ann, at: "0,0" }
+    - { action: undo, as: Ann }
+    - { action: export_replay, code: ABCDEF, secret: true }
+  then:
+    log: [forage, undo]
+
+- name: An action from before the match was closed can be taken back after it goes on
+  covers: [UN3.4, SV1.6, SV3.3]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - *room
+  when:
+    - { action: forage, as: Ann, at: "0,0" }
+    - { action: call_close_vote, as: Ann }
+    - { action: answer_close_vote, as: Bob, answer: "yes" }
+    - { action: continue_game, as: Ann, code: ABCDEF }
+    - { action: continue_game, as: Bob, code: ABCDEF }
+    - { action: answer_start, as: Ann, answer: "yes" }
+    - { action: answer_start, as: Bob, answer: "yes" }
+    - { action: undo, as: Ann }
+  then:
+    rooms:
+      - code: ABCDEF
+        state: running
+        match:
+          turn: 1
+          tribes:
+            "1":
+              food: 3
+              units:
+                - { kind: Human, at: "0,0", tapped: false }

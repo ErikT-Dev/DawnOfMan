@@ -65,7 +65,7 @@
 - id: scored-points-never-drop
   name: Victory points scored as they happen never go down
   rules: [SC1.1]
-  check: No tribe's scored victory points are lower after a step than before it.
+  check: No tribe's scored victory points are lower after a step than before it, except after an Undo, which takes back the points of the action it takes back (UN1.2).
 - id: one-turn-at-a-time
   name: Exactly one player's turn is running until the match ends
   rules: [T1.1, SV4.3]
@@ -122,3 +122,11 @@
   name: What a view says the end of the turn will take is what it takes
   rules: [UI2.6, T5.5, T5.6, T5.7, T5.11, TB7.1, TB7.2]
   check: When a turn ends, the tribe loses the Food, the Health and the unit that the view before it said it would lose, with Food gained after upkeep and Health set after a lost unit left out. The parts of every tribe's upkeep level add up to its level, within the bounds of TB7.2.
+- id: undo-puts-everything-back
+  name: An Undo gives the match as it was just before the action
+  rules: [UN1.2, UN1.3, UN1.5, UN1.6]
+  check: After an accepted Undo, the match is the same as just before the action it took back, apart from the clocks, the players' orders and the count of actions taken back. Every time bank and the turn's clock are as they would be without the Undo.
+- id: undo-takes-back-nothing-known
+  name: An Undo never takes back something revealed or something of another player
+  rules: [UN2.1, UN2.2, UN2.3, UN2.5]
+  check: After an accepted Undo, the same hexes are face up, every deck holds the same cards, no other tribe has changed, and the turn and the round are the same. An Undo is accepted exactly when the player's view offers it.

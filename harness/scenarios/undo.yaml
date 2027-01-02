@@ -1,0 +1,461 @@
+- name: Undo takes back the last action
+  covers: [UN1.1, UN1.2, UN3.1]
+  given:
+    hexes: &map
+      - { at: "0,0", hex: 2 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "1,0", hex: 12 }
+      - { at: "0,1", hex: 5 }
+      - { at: "5,0", hex: 23 }
+      - { at: "6,0", hex: 61 }
+    tribes: &units
+      "1": &two
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+      "2": &other
+        units:
+          - { kind: Human, at: "5,0" }
+          - { kind: Human, at: "6,0" }
+  when:
+    - { action: forage, at: "0,0" }
+    - { action: undo }
+  then:
+    turn: 1
+    tribes:
+      "1":
+        food: 3
+        units:
+          - { kind: Human, at: "0,0", tapped: false }
+
+- name: Each Undo takes back one more action, the latest first
+  covers: [UN1.1]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: move, from: "0,0", to: "1,0" }
+    - { action: forage, at: "-1,0" }
+    - { action: undo }
+  then:
+    tribes:
+      "1":
+        food: 3
+        action: 1
+        units:
+          - { kind: Human, at: "1,0", moves_used: 1 }
+          - { kind: Human, at: "-1,0", tapped: false }
+
+- name: Undo goes as far back as the beginning of the turn
+  covers: [UN1.1, UN1.2]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: move, from: "0,0", to: "1,0" }
+    - { action: forage, at: "-1,0" }
+    - { action: undo }
+    - { action: undo }
+  then:
+    tribes:
+      "1":
+        food: 3
+        action: 2
+        units:
+          - { kind: Human, at: "0,0", moves_used: 0 }
+          - { kind: Human, at: "-1,0", tapped: false }
+
+- name: With everything taken back there is nothing left to undo
+  covers: [UN1.1, UN2.5]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: move, from: "0,0", to: "1,0" }
+    - { action: undo }
+    - { action: undo }
+  then:
+    rejected: nothing_to_undo
+
+- name: At the beginning of a turn there is nothing to undo
+  covers: [UN1.4, UN2.5]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: undo }
+  then:
+    rejected: nothing_to_undo
+
+- name: After an Undo the player can do something else instead
+  covers: [UN1.1, UN1.2]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: move, from: "0,0", to: "1,0" }
+    - { action: undo }
+    - { action: move, from: "0,0", to: "0,1" }
+    - { action: undo }
+    - { action: forage, at: "0,0" }
+  then:
+    tribes:
+      "1":
+        food: 6
+        action: 2
+        units:
+          - { kind: Human, at: "0,0", tapped: true, moves_used: 0 }
+
+- name: Taking back an experience box takes back its point and its mark
+  covers: [UN1.2, SC1.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: &twoUnits
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        experience: 10
+      "2": *other
+  when:
+    - { action: spend_experience, box: 10 }
+    - { action: undo }
+  then:
+    tribes:
+      "1":
+        experience: 10
+        marked_boxes: []
+        victory_points: 0
+
+- name: Taking back a creation removes the unit, gives back its Birth and keeps the order
+  covers: [UN1.2, UN1.6, SC1.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *twoUnits
+        resources: { Production: 1, Birth: 2 }
+      "2": *other
+  when:
+    - { action: create, parents: ["0,0", "-1,0"], at: "1,0" }
+    - { action: undo }
+  then:
+    tribes:
+      "1":
+        resources: { Production: 1, Birth: 2 }
+        victory_points: 0
+        order: ["Human at 0,0", "Human at -1,0"]
+
+- name: Taking back a learned discovery gives back its Idea and its Action
+  covers: [UN1.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *twoUnits
+        resources: { Production: 1, Idea: 1 }
+        cards:
+          - { card: 1 }
+      "2": *other
+  when:
+    - { action: discover, discoveries: [Learning] }
+    - { action: undo }
+  then:
+    tribes:
+      "1":
+        action: 2
+        resources: { Production: 1, Idea: 1 }
+        cards:
+          - { card: 1, discovered: [] }
+
+- name: Undo gives back the resource given up for room
+  covers: [UN1.3, TB1.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *twoUnits
+        resources: { Production: 1, Skill: 3, Culture: 2 }
+        experience: 1
+      "2": *other
+  when:
+    - { action: spend_experience, box: 1, make_room: Skill }
+    - { action: undo }
+  then:
+    tribes:
+      "1":
+        resources: { Production: 1, Skill: 3, Culture: 2 }
+        experience: 1
+        marked_boxes: []
+
+- name: A trade can be taken back, since it takes nothing from the other tribe
+  covers: [UN1.2, UN2.2, TR1.6]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *twoUnits
+        unlocked: [trade]
+      "2":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "6,0" }
+        unlocked: [trade]
+  when:
+    - { action: trade, with: 2, gain: Food }
+    - { action: undo }
+  then:
+    tribes:
+      "1":
+        food: 3
+        action: 2
+        traded_with: []
+
+- name: Exhausting a hex can be taken back
+  covers: [UN1.2, UN2.2, W4.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *twoUnits
+        unlocked: [hex exhaustion]
+        resources: { Opportunity: 4 }
+      "2": *other
+  when:
+    - { action: exhaust, at: "1,0" }
+    - { action: undo }
+    - { action: exhaust, at: "0,1" }
+  then:
+    hexes:
+      - { at: "0,1", exhausted_by: 1 }
+    tribes:
+      "1":
+        action: 1
+        resources: { Opportunity: 3 }
+
+- name: Ending the turn is final
+  covers: [UN1.4]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: forage, at: "0,0" }
+    - { action: end_turn }
+    - { action: undo, by: 1 }
+  then:
+    rejected: not_your_turn
+    turn: 2
+
+- name: The next player cannot take back what was done before their turn
+  covers: [UN1.1, UN1.4, UN2.5]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: forage, at: "0,0" }
+    - { action: end_turn }
+    - { action: undo, by: 2 }
+  then:
+    rejected: nothing_to_undo
+    turn: 2
+
+- name: Undo gives back no time
+  covers: [UN1.5, TL1.4]
+  given:
+    round: 2
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: wait, seconds: 100 }
+    - { action: forage, at: "0,0" }
+    - { action: wait, seconds: 10 }
+    - { action: undo }
+    - { action: end_turn }
+  then:
+    turn: 2
+    tribes:
+      "1":
+        time_bank: 865
+
+- name: An Undo at the deadline of the turn is out of time
+  covers: [UN1.5, TL3.3]
+  given:
+    round: 2
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: move, from: "0,0", to: "1,0" }
+    - { action: wait, seconds: 216 }
+    - { action: undo, by: 1 }
+  then:
+    rejected: out_of_time
+
+- name: Undo leaves the player's own order as it is
+  covers: [UN1.6, UI2.7]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: forage, at: "0,0" }
+    - { action: change_order, order: ["Human at -1,0", "Human at 0,0"] }
+    - { action: undo }
+  then:
+    tribes:
+      "1":
+        food: 3
+        order: ["Human at -1,0", "Human at 0,0"]
+
+- name: Changing the order is not an action to take back
+  covers: [UN1.6, UN2.5]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: change_order, order: ["Human at -1,0", "Human at 0,0"] }
+    - { action: undo }
+  then:
+    rejected: nothing_to_undo
+
+- name: Undo leaves an order another player changed meanwhile as it is
+  covers: [UN1.6]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: forage, at: "0,0" }
+    - { action: change_order, by: 2, order: ["Human at 6,0", "Human at 5,0"] }
+    - { action: undo }
+  then:
+    tribes:
+      "1":
+        food: 3
+      "2":
+        order: ["Human at 6,0", "Human at 5,0"]
+
+- name: Every player sees the match after the Undo and how many actions were taken back
+  covers: [UN3.1]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: move, from: "0,0", to: "1,0" }
+    - { action: forage, at: "-1,0" }
+    - { action: undo }
+    - { action: undo }
+  then:
+    view:
+      "1":
+        taken_back: 2
+      "2":
+        taken_back: 2
+        tribes:
+          "1":
+            food: 3
+            action: 2
+            units:
+              - { kind: Human, at: "0,0", tapped: false }
+
+- name: In the next turn no action has been taken back yet
+  covers: [UN3.1]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: forage, at: "0,0" }
+    - { action: undo }
+    - { action: end_turn }
+  then:
+    turn: 2
+    view:
+      "1":
+        taken_back: 0
+      "2":
+        taken_back: 0
+
+- name: Undo says why it cannot be used at the beginning of a turn
+  covers: [UN2.5, UI2.12]
+  given:
+    hexes: *map
+    tribes: *units
+  then:
+    view:
+      "1":
+        taken_back: 0
+        why_not:
+          - { action: undo, reason: nothing_to_undo }
+      "2":
+        why_not:
+          - { action: undo, reason: not_your_turn }
+
+- name: Undo can be used after an action
+  covers: [UN1.1, UI2.12]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: forage, at: "0,0" }
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: undo, reason: none }
+
+- name: An Undo sent twice with the same action id takes back one action
+  covers: [UN1.1, RM8.3]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: move, from: "0,0", to: "1,0" }
+    - { action: forage, at: "-1,0" }
+    - { action: undo, action_id: u1 }
+    - { action: undo, action_id: u1 }
+  then:
+    tribes:
+      "1":
+        action: 1
+        units:
+          - { kind: Human, at: "1,0", moves_used: 1 }
+          - { kind: Human, at: "-1,0", tapped: false }
+
+- name: An action that was taken back is not taken again when it is resent
+  covers: [UN3.2, RM8.3]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: forage, at: "0,0", action_id: a1 }
+    - { action: undo }
+    - { action: forage, at: "0,0", action_id: a1 }
+  then:
+    tribes:
+      "1":
+        food: 3
+        units:
+          - { kind: Human, at: "0,0", tapped: false }
+
+- name: An Undo based on an older state version is stale
+  covers: [UN3.2, RM8.4]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: forage, at: "0,0" }
+    - { action: undo, state_version: old }
+  then:
+    rejected: stale_state
+    tribes:
+      "1":
+        food: 6
+
+- name: An action based on the state before an Undo is stale
+  covers: [UN3.2, RM8.4]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: forage, at: "0,0" }
+    - { action: undo }
+    - { action: move, from: "0,0", to: "1,0", state_version: old }
+  then:
+    rejected: stale_state
