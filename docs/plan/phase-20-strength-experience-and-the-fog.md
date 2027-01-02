@@ -1,6 +1,6 @@
 # Phase 20: Strength, experience and the fog
 
-Status: in progress
+Status: ready to deploy
 
 ## Goal
 
@@ -219,4 +219,22 @@ Phase reviewer (2027-01-02): ready after fixes; all 7 points are built as the no
 
 ## Report
 
-Written by the releaser.
+Written by the releaser (2027-01-02). All 7 points of the note are built, spec first; the rules engine, messages, saved state and rulebook page are unchanged.
+
+**Built**
+
+- End turn turns terracotta when every unit is tapped and no Idea is left; Discoveries turns lavender when there is an Idea to use.
+- The card of the tribe whose turn it is takes that tribe's colour.
+- The fog fills the whole screen and the cave wall of the match is gone.
+- The own board has a new order, without units and settlements. Action, Influence and Craft share a row, Strength and Experience the next.
+- Strength and Experience each have a window. Experience is spent in its window and has a new icon.
+
+**To try:** see What the owner can try above.
+
+**Differences from the phase file and the approved pictures:** the dark patches of the two new button faces are lighter (Q249); the windows show an icon before every stat and one extra line on brackets (Q251.1, Q251.2); the three box names are 10 px below 1600 px wide (Q251.4); the speed measurement no longer drags the whole map (Q250.4). No new scenario (Q247.10).
+
+**Decisions:** Q247 to Q251, each listed under For the owner's approval with the protected change (`tools/harness/MATCH_PICTURES.ts`). None is hard to undo.
+
+**Review:** ready after fixes. R1 (missing approval lines), R2 (ground colour written twice), R3 (board order partly tested), R4 (`GainList` renamed `TitledRows`) and R5 (a section without a heading label) are all fixed. The finisher's F1 ("Influence" 1 px too wide at 1280x720 on GitHub) is fixed.
+
+**Checks:** `npm run check` green in 4.09 minutes (`initial-download` 177 of 200 KB, `game-screen-code` 452 of 600 KB) and `npm run harness:phase-end` green. Time per frame is unchanged within the spread between runs (item 3). The GitHub branch check of the commit that holds this report is the last proof.
