@@ -300,8 +300,10 @@ disagree, this file wins.
   holding places used, a Traditions button, Undo, and End turn. While the game asks the player for a
   choice, that choice stands in the place of the first three.
   - **Undo** takes back the player's last action (UN1.1), one with each press. When nothing can be
-    taken back it is greyed out and says why (UN2.5, UI2.12). After an Undo the unit that had taken
-    the action is selected; when no unit had, the selection stays.
+    taken back it is greyed out and says why (UN2.5, UI2.12). After an Undo the unit that it puts
+    back on its tile, untaps, gives back a move or makes untrained is selected, and after a building
+    the unit that stood on the settlement's tile. When there is no such unit, as after trading or
+    exhausting a hex, the selection stays.
   - **Discoveries is dusty lavender-blue** while the player has an Idea, also during another
     player's turn. **End turn is light terracotta orange** while the player can end their turn, all
     their units are tapped and they have no Idea left. A unit created this turn (U5.2) does not

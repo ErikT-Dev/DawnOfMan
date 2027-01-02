@@ -7414,3 +7414,13 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      the players do by themselves; 7 of the 22 kinds were then never taken back in 120 matches.
   2. **Upgrading, rebuilding and choosing later** hardly ever came up in the simulated matches. A few more matches start with a settlement on the map, a lost one and a choice of Gathering left for later (1 for each number of players, 5 at the end of a phase, 60 steps each). Option: check these three with engine tests only.
 - **Where:** `tools/simulator/takingBackStep.ts`, `intentsToTakeBack.ts`, `settledStartFor.ts`, `SIMULATION_COUNTS.ts`.
+
+## Q256. Settled while the Undo button was built
+
+- **From:** the builder of item 4 of phase 21 (2027-01-02), from UI2.7 and the width of the bottom bar.
+- **Questions and solutions.** All easy to undo:
+  1. **Which unit had taken the action.** UI2.7 said "the unit that had taken the action", but trading, exhausting, recovering, creating and domesticating neither tap nor move a unit, and the view does not say which unit was used. So the unit that Undo puts back on its tile, untaps, gives back a move or makes untrained is selected;
+     after a building that two units did, the one on the settlement's tile. Otherwise the selection stays, which is nearly always that unit anyway. UI2.7 now says so. Option: the match remembers the unit of each action and sends it in the view.
+  2. **Undo's place on a small screen.** On windows narrower than 1600 pixels Undo stands below Traditions, both a little lower than before, and not beside it. "Your tribe" then keeps its width; with Undo in the row, 6 units and 3 settlements showed only icons at 1280x720. Option: everything in one row, with icons sooner.
+  3. **A press while the answer to the last action is on its way** does nothing, for a fraction of a second. Otherwise a quick second press is refused with a message that the match has changed. Option: send it as soon as the answer is there.
+- **Where:** `src/client/UndoButton.tsx`, `BottomBar.tsx`, `selectionAfterUndo.ts`, `unitThatActedBeforeUndo.ts`, `GameScreen.module.css`; UI2.7.
