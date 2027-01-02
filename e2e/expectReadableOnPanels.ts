@@ -10,6 +10,8 @@ const PANEL_PICTURES = [
   { picture: "/hide-panels/hide.webp", kind: "panel" },
   { picture: "/button-panels/hide.webp", kind: "panel" },
   { picture: "/button-panels/ochre.webp", kind: "panel" },
+  { picture: "/button-panels/lavender.webp", kind: "panel" },
+  { picture: "/button-panels/terracotta.webp", kind: "panel" },
   { picture: "/hide-panels/light-hide.webp", kind: "card" },
   { picture: "/hide-panels/light-hide-2.webp", kind: "card" },
   { picture: "/hide-panels/light-hide-3.webp", kind: "card" },

@@ -14,6 +14,8 @@ const BUTTON_BAND = { ink: [12, 7], line: [6, 8, 14, 17] };
 export const BUTTON_EDGES = {
   hide: { ink: [20, 12, 8], line: null, glint: [196, 150, 98], band: BUTTON_BAND },
   ochre: { ink: [40, 22, 9], line: null, glint: [255, 226, 156], band: BUTTON_BAND },
+  lavender: { ink: [20, 22, 26], line: null, glint: [199, 196, 203], band: BUTTON_BAND },
+  terracotta: { ink: [34, 19, 15], line: null, glint: [217, 194, 161], band: BUTTON_BAND },
   chosen: {
     ink: [20, 12, 8],
     line: [244, 190, 88],

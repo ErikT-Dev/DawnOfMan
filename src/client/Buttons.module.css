@@ -47,6 +47,32 @@
     color: var(--colour-button-words-chosen);
   }
 
+  .ideaToUse {
+    --button-edge: url("/button-panels/lavender-edge.webp");
+
+    background:
+      linear-gradient(var(--button-shade) 0 0),
+      url("/button-panels/lavender.webp") 0 0 / 240px var(--colour-button-idea);
+    color: var(--colour-button-words-on-ochre);
+    text-shadow: none;
+  }
+
+  .ideaToUse[aria-expanded="true"] {
+    --button-edge: url("/button-panels/chosen-edge.webp");
+
+    color: var(--colour-button-words-on-ochre);
+  }
+
+  .turnDone {
+    --button-edge: url("/button-panels/terracotta-edge.webp");
+
+    background:
+      linear-gradient(var(--button-shade) 0 0),
+      url("/button-panels/terracotta.webp") 0 0 / 240px var(--colour-button-turn-done);
+    color: var(--colour-button-words-on-ochre);
+    text-shadow: none;
+  }
+
   .figures {
     font-family: var(--font-body);
   }

@@ -35,6 +35,8 @@
   --colour-link-hover: #ffd99a;
   --colour-button-border: #7a6446;
   --colour-button-primary: #c9862f;
+  --colour-button-idea: #7a7b94;
+  --colour-button-turn-done: #b2724e;
   --colour-button-primary-border: #e0a34a;
   --colour-button-primary-text: #1c1712;
   --colour-button-hide: #4b3320;
@@ -95,6 +97,11 @@
   --colour-player-red: #d0533f;
   --colour-player-purple: #9a6bc9;
   --colour-player-yellow: #e2c34a;
+  --colour-turn-card-blue: rgba(63, 91, 117, 0.85);
+  --colour-turn-card-red: rgba(132, 64, 47, 0.85);
+  --colour-turn-card-purple: rgba(95, 75, 110, 0.85);
+  --colour-turn-card-yellow: rgba(125, 100, 42, 0.85);
+  --colour-turn-card-text: #fff8ea;
   --colour-land-forest: #2f6b3a;
   --colour-land-highlands: #8c8f58;
   --colour-land-jungle: #1d8a5a;

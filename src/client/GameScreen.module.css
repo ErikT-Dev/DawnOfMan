@@ -334,7 +334,15 @@
 }
 
 .tribeWithTurn {
+  --colour-text: var(--colour-turn-card-text);
+  --colour-text-muted: var(--colour-turn-card-text);
+  --colour-heading: var(--colour-turn-card-text);
+  --colour-away: var(--colour-turn-card-text);
+
   composes: marked from "./Boxes.module.css";
+  background:
+    linear-gradient(var(--panel-shade) 0 0),
+    url("/button-panels/hide.webp") 0 0 / 240px var(--colour-button-hide);
 }
 
 .leftTribe {
@@ -809,6 +817,16 @@
   composes: main from "./Buttons.module.css";
 
   font-size: var(--font-size-emphasis);
+}
+
+.barButtonWithIdea {
+  composes: barButton;
+  composes: ideaToUse from "./Buttons.module.css";
+}
+
+.endTurnWhenDone {
+  composes: endTurn;
+  composes: turnDone from "./Buttons.module.css";
 }
 
 .barCount {
