@@ -1,0 +1,59 @@
+1. The End turn and Discoveries buttons change colour
+
+   - The "End turn" button becomes light terracotta orange when all of the player's units are
+     tapped AND the player has used all the Ideas they have. Settlements cannot be tapped, so they
+     do not count.
+   - The "Discoveries" button in the bottom bar becomes dusty lavender-blue when the player has
+     more than 0 Ideas.
+
+
+2. The board of the player whose turn it is has their tribe's colour
+
+   - On the player boards, the board of the player whose turn it currently is has a colourful
+     background matching their tribe's colour, to show that it is their turn.
+   - The boards of the other players keep the current black background.
+
+
+3. Fog hexes fill the game screen, in place of the background image
+
+   - The background image is removed from the game screen.
+   - The screen is filled with the fog hexes instead.
+   - The extra fog only fills the empty space: the map stops at the same edge as today when it is
+     dragged, and zooms out no further than today.
+
+
+4. Experience is a button that opens its own window
+
+   - The experience stat in the player stats is a clickable button.
+   - The button lights up when the player has enough experience to use it for something.
+   - Pressing it opens a window that shows everything experience can be used for, with a short
+     explanation of what experience is.
+   - The experience actions are removed from the main UI area.
+   - Experience gets a new icon in place of the bone: an eye-like diamond inside a larger diamond
+     with short lashes around it, and a ring in the middle.
+   - The choice of what to give up when the resources are full moves to this window too, and shows
+     only then.
+
+
+5. Strength is one stat, and a button that opens its own window
+
+   - Strength is shown as one stat in the UI, with Strength in effect in brackets behind it, in
+     place of two separate stats.
+   - The brackets show only when the two numbers differ: "3 (2)" after gaining 1 Strength during
+     the turn, and just "3" otherwise. The window explains what the brackets mean.
+   - The Strength stat is a clickable button. Pressing it opens a window that explains what Strength
+     is, how to gain it and what it does.
+
+
+6. The "Units" and "Settlements" sections are removed from the player's own stats
+
+   - The "Units" section is removed from the main UI area, because the units are already shown in
+     the bottom bar.
+   - This is only on the player's own board. Another tribe's board keeps its "Units" section.
+   - The "Settlements" section is removed from the player's own board in the same way, and stays on
+     another tribe's board.
+
+
+7. "Learnings" comes right under "Your tile bonuses"
+
+   - In the player stats, the "Learnings" section is moved up, to right under "Your tile bonuses".
