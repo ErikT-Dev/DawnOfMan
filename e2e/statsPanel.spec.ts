@@ -32,13 +32,11 @@ const PARTS_IN_ORDER = [
   "Food and Health",
   "Resources",
   "Tracks",
-  "Units",
-  "Settlements",
   "Your tile bonuses",
+  "Learnings",
   "Board actions",
   "Spend experience",
   "Supplies and gains",
-  "Learnings",
 ] as const;
 
 async function topsOf(parts: ReadonlyArray<Locator>): Promise<ReadonlyArray<number>> {

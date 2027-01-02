@@ -4,6 +4,7 @@ import { endTurnsUntilHealthIs0 } from "./endTurnsUntilHealthIs0";
 import { inTurnOrder } from "./inTurnOrder";
 import { loseFirstUnit } from "./loseFirstUnit";
 import { ownBoard } from "./ownBoard";
+import { ownUnits } from "./ownUnits";
 import { playerOn } from "./playerOn";
 import { secondWindow } from "./secondWindow";
 import { startMatch } from "./startMatch";
@@ -62,7 +63,6 @@ test("players act on their boards, see each other's, and lose a unit at Health 0
   await test.step("the first player loses the unit chosen and the next turn begins", async () => {
     await loseFirstUnit(first.page);
     await expect(second.page.getByText("Your turn", { exact: true })).toBeVisible();
-    const board = first.page.getByRole("region", { name: "Your board" });
-    await expect(board.getByRole("list", { name: "Units" }).getByRole("listitem")).toHaveCount(1);
+    await expect(ownUnits(first.page)).toHaveCount(1);
   });
 });

@@ -38,12 +38,29 @@ function broughtIntoView(): string {
 }
 
 describe("units and settlements in lists", () => {
+  it("lists the units and settlements on another tribe's board, and not on the player's own", () => {
+    openWithView({
+      ...SETTLED_VIEW,
+      tribes: SETTLED_VIEW.tribes.map((tribe) => ({
+        ...tribe,
+        settlements: [{ at: "1,0", level: "village" }],
+      })),
+    });
+    for (const name of ["Units", "Settlements"]) {
+      expect(screen.queryByRole("list", { name })).toBeNull();
+    }
+    pressButton("Bob's board");
+    expect(pieceIn("Units", "Human in Taiga")).toBeDefined();
+    const village = pieceIn("Settlements", "Village in Meadows");
+    fireEvent.mouseEnter(village);
+    expect(litUp()).toBe("1,0");
+  });
+
   it("lights up the tile of the piece pointed at, by mouse and by keyboard", () => {
     openWithView(SETTLED_VIEW);
     const places = [
       ["Your tribe", "1, Human in Forest", "0,0"],
       ["Your tribe", "2, Village in Meadows", "1,0"],
-      ["Settlements", "Village in Meadows", "1,0"],
     ] as const;
     for (const [listName, name, at] of places) {
       const piece = pieceIn(listName, name);

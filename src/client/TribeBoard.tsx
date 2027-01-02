@@ -57,23 +57,23 @@ export function TribeBoard(props: Props): ReactElement | null {
       <UpkeepButton tribe={tribe} onOpen={props.onOpenUpkeep} />
       <ResourceRow tribe={tribe} />
       <TrackBoxes label="Tracks" boxes={trackBoxesOf(tribe)} />
-      <TribePieces view={view} tribe={tribe} tileList={tileList} />
       {isOwnBoard ? (
-        <TileBonusList
-          bonuses={view.own.tileBonuses}
-          homeTerrain={tribe.homeTerrain}
-          choice={tileBonusChoice}
-        />
-      ) : null}
+        <>
+          <TileBonusList
+            bonuses={view.own.tileBonuses}
+            homeTerrain={tribe.homeTerrain}
+            choice={tileBonusChoice}
+          />
+          <LearningsList learnings={view.own.learnings} />
+        </>
+      ) : (
+        <TribePieces view={view} tribe={tribe} tileList={tileList} />
+      )}
       {canActOnBoard ? (
         <BoardActions tribe={tribe} checks={view.own.actionChecks} onSend={onSend} />
       ) : null}
       <TrackLines lines={trackLinesOf(tribe)} />
-      {isOwnBoard ? (
-        <LearningsList learnings={view.own.learnings} />
-      ) : (
-        <StealableCards view={view} tribe={tribe} onSend={onSend} />
-      )}
+      {isOwnBoard ? null : <StealableCards view={view} tribe={tribe} onSend={onSend} />}
       {canActOnBoard ? (
         <AbilityControls view={view} tribe={tribe} onSend={onSend} onChooseTile={onChooseTile} />
       ) : null}
