@@ -238,3 +238,15 @@ None.
   - Actions that cannot be taken stay in their place in grey and say why, in place of disappearing.
   - "Upkeep (level X)" under Health replaces the boxes for the upkeep level and cost.
 - **Why:** the owner played on the live site. The owner knows that point 1 makes progress slower, and wants it.
+
+### D19. Strength and experience have windows, and the fog fills the game screen
+
+- **Decided by:** the owner (2027-01-02), in the note `2027.01.02 - ready.txt`, with approved pictures in
+  `design/sketches/1-7-game-screen/`. Built in phase 20; the gaps are settled in Q247.
+- **Decision:** it changes parts of D12, D17 and D18:
+  - The painted cave wall leaves the game screen; the map's fog fills it. The lobby keeps its cave painting.
+  - Strength and Strength in effect are one stat, and Strength and Experience are buttons that open a window each. Experience
+    is spent in its window, and its icon is an eye-like diamond in place of a bone.
+  - The player's own board has no lists of units and settlements; "Your tribe" in the bottom bar shows them.
+  - End turn and Discoveries change colour, and the card of the tribe whose turn it is has that tribe's colour.
+- **Why:** the owner played on the live site and worked the changes out on pictures.

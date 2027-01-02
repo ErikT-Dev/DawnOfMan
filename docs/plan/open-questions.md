@@ -7297,3 +7297,21 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   4. **The harness log says how long the site scenarios and the simulation took**, so a slow run on GitHub can be explained.
   5. **The map does not pass its edge (F8); the test was wrong.** The two pictures of the failed run differ only in the ring around a "Scout" button. The drag began on that button and gave it the focus, and the arrow key made the browser show the ring, as it should for players who use the keyboard. Whether a button lies there depends on the random island. The test now drops the focus after its drags. Option: none; the ring belongs there.
 - **Where:** `src/rules/` (`cardReadingsOf.ts`, `cardEffectsOf.ts` and others), `tools/simulator/`, `tools/harness/`, `.github/workflows/`, `e2e/mapView.spec.ts`.
+
+## Q247. Settled while phase 20 was planned
+
+- **From:** the planner of phase 20 (2027-01-02), from the owner's note `2027.01.02 - ready.txt`, its approved pictures and the spec.
+- **Questions and solutions.** All easy to undo:
+  1. **New units and the End turn button.** A unit created this turn can neither be tapped nor act until the next turn (U5.2). The note leaves settlements out because they cannot be tapped; a new unit is left out for the same reason, or the button could
+     not change for the rest of a turn in which a Human was created. Option: a new unit counts as not tapped.
+  2. **When the two buttons have their colour.** End turn only while it can be used. Discoveries also during other players' turns, since the note names no turn, but not after the match or for a player who has left. Option: only in the own turn.
+  3. **When Experience lights up.** When a box can be used or the marks can be cleared now, as in the approved brief, so only in the player's own turn. Option: as soon as there is enough experience, also in another player's turn, when nothing can be spent.
+  4. **Another tribe's board.** Its Strength button opens the window too, with that tribe's numbers, as Upkeep does. Its Experience is a plain box with the number: only the owner of a board can spend. Option: a window there without the boxes to spend on.
+  5. **After the match, and for a player who has left,** the Experience window still opens and explains, and its buttons are greyed out, as in the Discoveries window (UI2.8). Option: no button then.
+  6. **The tribes panel keeps one number for Strength,** without brackets, as in the approved picture: the note speaks of the two separate stats, which only the board has. Option: "3 (2)" there too.
+  7. **What "the map" means for its limits.** UI2.2 measures them by the outer shape of the fog, which will have no visible end. They keep the same fixed hexagon (`FOG_HEXES`), now called the map's area. The fog outside it is only a picture: it cannot be clicked, and it is the same in every match,
+     so it tells nothing (MP-02). It moves and zooms with the map, tile lines included. Option: a still picture behind the map, as the cave wall is.
+  8. **Water at the end of the map's area** faded out into the cave wall (F1 of phase 18). It now fades into the fog. Option: none; the wall is gone.
+  9. **The texts of the two windows** are the approved ones, checked against TB4, TB5, TB6, C1, C2, W3, SC1.2 and TB7.1. One changes: "Learn a discovery that gives Strength" becomes "Learn or master a discovery that gives Strength", since most of them give it when mastered. Option: the approved words.
+  10. **Scenarios.** No rule of the game changes, and the view already holds everything. UI2.1 to UI2.9 are checked by browser tests (`coverage-exceptions.yaml`), so the phase adds browser and component tests and no scenario.
+- **Where:** `docs/plan/phase-20-strength-experience-and-the-fog.md`, D19; the spec and the code in phase 20. Readiness is phase 21 from now on.
