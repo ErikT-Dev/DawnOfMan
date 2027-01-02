@@ -84,17 +84,21 @@ The numbers in brackets point to `docs/plan/open-questions.md`. All are easy to 
 - **No new scenario**, because no rule of the game changes; browser tests check the screens. (Q247.10)
 
 - **Lavender and terracotta are a little lighter in their dark patches than in the sketch**, because the dark words on them were too hard to read there (3.7 and 4.0 to 1, where 4.5 is needed). Option: the sketch's exact colours. (Q249)
+- **Zoomed out on a wide window, the fog's swirls repeat outside the map's area**, far apart and without a seam. Option: one much larger picture, coarser or with more memory. (Q250.1)
+- **Water at the end of the map's area has the same uneven fog edge as all other water**, with no softer fade of its own. Option: a softer edge there. (Q250.2)
 
 **Protected files** (WF-04). The helper that changes one writes its line here.
 
 - `tools/harness/MATCH_PICTURES.ts`: the four new pictures of the lavender and terracotta buttons are counted in the budget `match-pictures` (item 2). The limit stays.
+- `tools/harness/MATCH_PICTURES.ts`: the cave wall of the match is no longer counted in the budget `match-pictures`, because the picture is gone (item 3). The limit stays.
 
 ## Waiting for the owner
 
-- [ ] **Port 1723 on this computer is reserved by Windows** (found 2027-01-02, item 1). `npm run check` fails at `npm run test`, in `tools/check/holdBlockedPorts.test.ts` only, because Windows has set aside the ports 1721 to 1820 and refuses
+- [x] **Port 1723 on this computer is reserved by Windows** (found 2027-01-02, item 1). `npm run check` fails at `npm run test`, in `tools/check/holdBlockedPorts.test.ts` only, because Windows has set aside the ports 1721 to 1820 and refuses
   1723 to every program. The project's code is not the cause and the test is not changed for it, as with port 2049 in phase 19. Items can still be built; the check cannot be green here until the port is free.
   - Steps: restart the computer. If the port is still reserved, open a terminal as administrator and run `net stop winnat`, then `net start winnat`; this briefly interrupts the network of virtual machines and containers.
   - Check: `netsh int ipv4 show excludedportrange protocol=tcp` shows no range with 1723 in it, and `npx vitest run --project engine tools/check/holdBlockedPorts` passes.
+  - Done (2027-01-02): the range with 1723 is gone, and the full check is green.
 
 No secret, key, account or dashboard setting is needed, and the rulebook page on claude.ai need not be published again: it does
 not show `screens.md` or the experience icon, and the pictures and design tokens it uses do not change.
@@ -112,13 +116,13 @@ Written by the starter (2027-01-02). Weekly usage at the start: 89 % (shown in a
 - Figures at the end of phase 19: `check-time` 4.38 of 5 minutes, `game-screen-code` 449 of 600 KB, `initial-download` 174 of 200 KB. Run nothing beside the full check. No limit is raised.
 - Browser tests locally: only the spec files of your screen, `--workers=2`, with nothing listening on 8787 first (CF-06). The finisher commits the screenshots.
 
-- [ ] **1 The spec** (small). The table under Covers, with Q247 and Q248. Only `harness/spec/screens.md`, in one `HARNESS:` commit.
+- [x] **1 The spec** (small). The table under Covers, with Q247 and Q248. Only `harness/spec/screens.md`, in one `HARNESS:` commit.
   - UI2.1: the golden line gains the tribe's colour; "End turn is bright ochre" gains its exception; "Spend experience" as a cost line moves to the window; the list of what differs from the design.
   - UI2.2: the fog fills the screen and the cave wall goes. The limit of the map speaks of "what lies outside the map" and "the outer shape of the fog": say what the map's area is now (Q247.7), with the same numbers. "Zoomed out, the whole fog fits" too.
   - UI2.6: Action, Influence and Craft a third each, then Strength and Experience half each, then the hex upgrades; units and settlements only on another tribe's board; then tile bonuses, Learnings, board actions, the other lines. The two windows get a paragraph each, as the Upkeep window has.
   - UI2.7: both button colours. UI2.9: the experience icon. UI2.12 needs no change. The cave wall of the lobby (UI3) stays.
-  - **Built and committed (2027-01-02), not ticked off: the full check waits for port 1723** (under Waiting for the owner), the only test that fails. The steps after it (the other tests, the sizes) passed on their own. When it passes, run `npm run check` and tick this off, with item 2.
-- [ ] **2 The buttons and the card** (small). Points 1 and 2; UI2.1, UI2.4, UI2.7; Q247.1, Q247.2, Q248.1, Q248.2; `approved-turn-done.png`, `card-*.png`.
+  - **Built and committed (2027-01-02), not ticked off: the full check waits for port 1723** (under Waiting for the owner), the only test that fails. The steps after it (the other tests, the sizes) passed on their own. When it passes, run `npm run check` and tick this off, with item 2. Done (2027-01-02): port 1723 is free and the full check is green.
+- [x] **2 The buttons and the card** (small). Points 1 and 2; UI2.1, UI2.4, UI2.7; Q247.1, Q247.2, Q248.1, Q248.2; `approved-turn-done.png`, `card-*.png`.
   - Faces: `BUTTON_FACES` in `art/button-panels/face.mjs` and its edges in `edge.mjs`, painted by `paint_button_panels.mjs`; the looks beside `.main` in `Buttons.module.css`. List the new pictures in `tools/harness/MATCH_PICTURES.ts` (protected: one line under For the owner's
     approval) and in `e2e/expectReadableOnPanels.ts`.
   - Buttons: `BottomBar.tsx`. The view has all it needs: `isTapped` and `isNew` of the units, `resources` of the own tribe, `own.actionChecks.endTurn`, `isStillPlaying`. `ActionButton` takes `explainedBy`.
@@ -128,13 +132,27 @@ Written by the starter (2027-01-02). Weekly usage at the start: 89 % (shown in a
   - Differs: the dark patches of both textures are lighter than in the sketch, for readable words (Q249).
   - For later items: `ownIdeas.ts`, `isTurnDone.ts` and `hasIdeaToUse.ts` read the view; a button is described in words by a `hidden` text and `aria-describedby` (`DiscoveriesButton.tsx`), as a lit Experience needs. `textsOnPanel.ts` also reads `--panel-shade`, the colour laid over a panel's picture.
     Screenshots of these browser tests were not committed.
-- [ ] **3 The fog fills the screen** (large). Point 3; UI2.2; Q247.7, Q247.8; `approved-screen.png`, `new-zoomed-out.png`.
+- [x] **3 The fog fills the screen** (large). Point 3; UI2.2; Q247.7, Q247.8; `approved-screen.png`, `new-zoomed-out.png`.
   - Now: `Fog.tsx` draws one plane of `FOG_AREA`, `FOG_SHADER.ts` clears it outside the mask, `drawFogSwirls.ts` paints the swirls once into a picture of 2048 px, and `SeaEnd.tsx` lets the outermost water fade into the wall. The wall is the background of `.screen` in `GameScreen.module.css`.
   - The fog must reach every corner of the window at the widest zoom, also in a very wide or high window, and while a tile of the sea shows at the end of the map's area. The mask says "not covered" outside its area: outside the hexagon is fog now.
   - A larger plane with the same picture would make the swirls coarser, and the noise for every pixel costs time: repeat or mirror the picture without a visible seam, or paint a second one. `MAP_OUTLINE`, `FOG_HEXES` and everything in `map/limit/` stay as they are.
   - **Measure** before and after on this computer, with nothing else running: `npx playwright test --config map-speed.config.ts` (about 4.5 minutes). The figures of phase 18 are in its file under Finish. Write both here.
   - Goes: `public/backgrounds/match-wall.webp`, its line in `MATCH_PICTURES.ts` (protected), the sea scene and tone in `art/cave-wall/`, `e2e/hideCaveWall.ts`, and "the cave wall" in the text of the budget `match-pictures` (its own `HARNESS:` commit). The home wall stays.
   - Tests: `undiscoveredMap.spec.ts` (the fog gives nothing away; now also outside the map's area), `mapView.spec.ts` (the same limits; a click outside the map's area opens nothing), and one that finds no part of the background at the widest zoom and in every corner.
+  - **Done (2027-01-02), Q250.** `npm run check` green in 4.25 minutes. `fogFillsTheScreen` (new), `undiscoveredMap`, `mapView` and `island` pass at the three sizes; `island` at 1280x720 failed once at the start of the run, because the map had not loaded within 5 seconds, and passed alone.
+  - **Time per frame** on this computer, `npx playwright test --config map-speed.config.ts`, the middle frame of the middle run of 3, in ms. All differences are within the spread between runs.
+
+    | | 1280x720 before | after | 2560x1440 before | after |
+    |---|---|---|---|---|
+    | whole map, zooming | 19.0 | 18.9 | 36.5 | 37.5 |
+    | whole map, zooming, 30 tiles to choose | 24.2 | 24.6 | 47.0 | 42.9 |
+    | near, dragging | 22.0 | 21.8 | 44.8 | 44.9 |
+    | near, dragging, 30 tiles to choose | 23.9 | 24.4 | 50.5 | 48.9 |
+    | near, zooming | 19.6 | 19.9 | 38.8 | 37.0 |
+    | near, zooming, 30 tiles to choose | 24.6 | 25.2 | 44.0 | 42.8 |
+
+  - Differs: the measurement hung on dragging the whole map, which the map's limit has made impossible; it now only zooms there, and both columns were measured that way (9 minutes). `SeaEnd.tsx` is gone: the mask now names the discovered hexes, and everything else is fog, so water at the end needs no fade of its own.
+  - For later items: `showOnlyTheMap.ts` hides every panel in a browser test, `dragMap.ts` drags the map any way. New screenshots of these tests were not committed (the finisher's).
 - [ ] **4 The player's board and its two windows** (large, about three commits: the board, Strength, Experience). Points 4 to 7; UI2.6, UI2.9; Q247.3 to Q247.6, Q247.9, Q248.2, Q248.3; `approved-experience.png`, `approved-strength.png`, `v6-stats.png`.
   - Board: `TribeBoard.tsx`, `trackBoxesOf.ts`, `TrackBoxes.tsx`, `TribePieces.tsx` (only for another tribe's board now), `StatsPanel.module.css`. The tile bonuses, `LearningsList`, `BoardActions` and the lines follow each other.
   - Windows: follow `UpkeepButton.tsx`, `UpkeepWindow.tsx`, `upkeepTextsFor.ts` (words for another tribe), and add both to `GameWindow.ts`, `OpenGameWindow.tsx` and `GameSidePanel.tsx`. Numbers in the texts come from `src/shared/` where a constant exists.

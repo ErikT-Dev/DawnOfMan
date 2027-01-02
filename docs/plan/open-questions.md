@@ -7332,3 +7332,14 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Question:** the approved sketch makes lavender and terracotta from the ochre button with a filter. On the darkest patches of the texture the dark words (#160d06) then have a contrast of 3.7 and 4.0 to 1, and the brief asks for at least 4.5.
 - **Solution:** the texture's dark patches are lighter, so both are at least 4.5; the hue, the words and the edges are those of the sketch. Easy to undo. Option: the sketch's exact colours, with words that are harder to read.
 - **Where:** `art/button-panels/face.mjs`, `public/button-panels/`.
+
+## Q250. How the fog reaches the whole screen
+
+- **From:** the builder of phase 20, item 3 (2027-01-02), from point 3 of the note and the time per frame.
+- **Questions and solutions.** All easy to undo:
+  1. **The same picture of the swirls repeats outside the map's area,** and its opposite edges are painted to run into each other, so no seam shows. Inside the map's area the fog is the one of before. Only zoomed out, on a wide window, does the same swirl show twice, far apart. Option: one much larger picture, which
+     is coarser or takes more memory.
+  2. **Water at the end of the map's area has the same uneven fog edge as all other water,** so the separate fade for it is gone. Option: a softer edge of its own there.
+  3. **Under the fog lies one plain colour, the fog's darkest,** so that its thinnest places at the edge of a tile show nothing else. It also shows for a moment while the map loads. Option: none needed.
+  4. **The speed measurement measures the whole map only while zooming.** Since the map stops at its edge, the whole map cannot be dragged, and the measurement waited for ever for a frame. Option: none; the movement does not exist.
+- **Where:** `src/client/map/FOG_SHADER.ts`, `Fog.tsx`, `MAP_GROUND.ts`, `e2e/map-speed/mapSpeed.measure.ts`.
