@@ -359,6 +359,7 @@
   }
 
   .third dt {
+    font-size: var(--font-size-caption-small);
     letter-spacing: 0;
   }
 }
