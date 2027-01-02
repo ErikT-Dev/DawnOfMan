@@ -134,6 +134,12 @@ Written by the starter (2027-01-02). Weekly usage at the start: 89 % (shown in a
 
 ### Finish
 
+#### Helper log
+
+| Job | Minutes | Tokens | Tool calls | Result |
+|---|---|---|---|---|
+| Planner and starter | 4.2 | 251 k | 36 | done |
+
 ## Report
 
 Written by the releaser.
