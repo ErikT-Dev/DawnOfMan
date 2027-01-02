@@ -217,7 +217,8 @@ disagree, this file wins.
 - **UI2.4** **The tribes panel** lists every tribe: its player and colour, whether they are away
   or have left, their Influence and Strength, victory points with the end points in brackets
   (SC1.4), age and time bank. The card of the tribe whose turn it is has that tribe's colour as its
-  background; the others are dark.
+  background; the others are dark. Once its player has taken back an action in this turn, the card
+  says so, with the number: "Took back 2 actions" (UN3.1).
 - **UI2.5** **The selected hex panel** opens for any discovered tile. It shows a large picture of
   the selected hex, cut to its outline, with its pieces, the event that happens there (UI2.2) and a
   large copy of its board: its food or extra type, its forage type, and what foraging it gives the
@@ -296,8 +297,11 @@ disagree, this file wins.
   9. The exhaustion counters, holding places and the other lines.
 - **UI2.7** **The bottom bar** shows the selected unit or settlement, the list "Your tribe", a Scout
   button while one of the player's units is selected, a Discoveries button with the number of
-  holding places used, a Traditions button, and End turn. While the game asks the player for a
+  holding places used, a Traditions button, Undo, and End turn. While the game asks the player for a
   choice, that choice stands in the place of the first three.
+  - **Undo** takes back the player's last action (UN1.1), one with each press. When nothing can be
+    taken back it is greyed out and says why (UN2.5, UI2.12). After an Undo the unit that had taken
+    the action is selected; when no unit had, the selection stays.
   - **Discoveries is dusty lavender-blue** while the player has an Idea, also during another
     player's turn. **End turn is light terracotta orange** while the player can end their turn, all
     their units are tapped and they have no Idea left. A unit created this turn (U5.2) does not
@@ -387,7 +391,7 @@ disagree, this file wins.
   - When there are several reasons it gives the first of these: it is not the player's turn; a
     scouting or a choice must be finished first; the unit is new, tapped or has used its moves; the
     action is still locked; a limit is reached; there is no tile or target for it; the price cannot
-    be paid, with what is missing.
+    be paid, with what is missing. Undo gives its own reasons (UN2.5) after the first two.
   - Beside an enemy that cannot be attacked, the button for attacking says which of these it is: the
     enemy is too strong (C2.3), its tile is one the unit cannot enter (C2.1), or it is in a
     settlement, which has its own buttons (UI2.5).

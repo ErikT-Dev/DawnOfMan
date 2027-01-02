@@ -532,6 +532,7 @@ definitions:
           - pay
           - choose_later
           - end_turn
+          - undo
           - lose_unit
           - escape
           - make_room

@@ -47,6 +47,7 @@ the spec.
   - `time.md` (TL): time limits, the time bank, running out of time, away players and closed
     matches
 - The site around the game:
+  - `undo.md` (UN): taking back the actions of the turn
   - `accounts.md` (AC): accounts, usernames, player icons, players online, the privacy notice
   - `rooms.md` (RM): rooms, starting a match, connections, rematches, chat, replays, daily
     limits, messages, maintenance and test rooms

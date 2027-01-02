@@ -97,6 +97,10 @@
         "title": "Time limits"
       },
       {
+        "path": "harness/spec/undo.md",
+        "title": "Undo"
+      },
+      {
         "path": "harness/spec/accounts.md",
         "title": "Accounts"
       },
