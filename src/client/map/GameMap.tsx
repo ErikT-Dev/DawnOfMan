@@ -1,19 +1,17 @@
 import { Canvas } from "@react-three/fiber";
 import { useMemo, type ReactElement } from "react";
-import { Color } from "three";
 import type { GameMapProps } from "../GameMapProps";
 import styles from "../GameScreen.module.css";
-import { CAMERA_POSITION } from "./CAMERA_POSITION";
 import { CAMERA_TILT } from "./CAMERA_TILT";
 import { FitScene } from "./FitScene";
 import { FOG_HEXES } from "./FOG_HEXES";
 import { hexBoardsOf } from "./hexBoardsOf";
-import { MAP_GROUND } from "./MAP_GROUND";
 import { MapCameraControls } from "./MapCameraControls";
 import { MapBoardList } from "./MapBoardList";
 import { MapLights } from "./MapLights";
 import { MapScene } from "./MapScene";
 import { MapTileButtons } from "./MapTileButtons";
+import { useMapCanvas } from "./useMapCanvas";
 import { useMapPaintings } from "./paintings/useMapPaintings";
 import { SelectedHexDrawing } from "./SelectedHexDrawing";
 import { useMapCamera } from "./useMapCamera";
@@ -25,13 +23,11 @@ import { useScreenScale } from "../useScreenScale";
 
 type Props = GameMapProps;
 
-const CAMERA = { position: CAMERA_POSITION, near: 1, far: 5000 } as const;
-const SCENE = { background: new Color(MAP_GROUND) };
-
 export function GameMap(props: Props): ReactElement {
   const { view, selected, selectedHexPicture, tileChoosing, onChooseHex } = props;
   const tiles = { view, selected, tileChoosing };
   const boards = useMemo(() => hexBoardsOf(view, selected), [view, selected]);
+  const canvas = useMapCanvas();
   const { room, roomRef, areaRef } = useMapRoom();
   const scale = useScreenScale();
   const openingCamera = useOpeningCamera(view, CAMERA_TILT, room);
@@ -46,8 +42,7 @@ export function GameMap(props: Props): ReactElement {
           <Canvas
             orthographic
             flat
-            camera={CAMERA}
-            scene={SCENE}
+            {...canvas}
             frameloop="demand"
             onPointerMissed={camera.unlessDragged(tileChoosing.letGo)}
           >
