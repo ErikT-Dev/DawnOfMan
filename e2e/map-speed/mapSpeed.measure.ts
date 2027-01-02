@@ -67,11 +67,11 @@ function withManyTilesToChoose(view: PlayerView): PlayerView {
 }
 
 const ZOOMS = [
-  { zoom: "whole map", stepsIn: 0, zooming: "zooming in and out" },
-  { zoom: "near", stepsIn: NEAR_ZOOM_STEPS, zooming: "zooming out and in" },
+  { zoom: "whole map", stepsIn: 0, movements: ["zooming in and out"] },
+  { zoom: "near", stepsIn: NEAR_ZOOM_STEPS, movements: ["dragging", "zooming out and in"] },
 ] as const;
 
-for (const { zoom, stepsIn, zooming } of ZOOMS) {
+for (const { zoom, stepsIn, movements } of ZOOMS) {
   test(`the time per drawn frame with every tile open, ${zoom}`, async ({
     page,
     browser,
@@ -92,7 +92,8 @@ for (const { zoom, stepsIn, zooming } of ZOOMS) {
       await mapViewButtons(page).getByRole("button", { name: "Zoom in" }).click();
     }
     console.info(`${test.info().project.name}, ${zoom}, ${await graphicsCardOf(page)}`);
-    await report(page, "dragging");
-    await report(page, zooming);
+    for (const movement of movements) {
+      await report(page, movement);
+    }
   });
 }
