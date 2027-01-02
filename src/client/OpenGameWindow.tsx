@@ -12,6 +12,7 @@ import { isStillPlaying } from "./isStillPlaying";
 import { LeaveMatchQuestion } from "./LeaveMatchQuestion";
 import { MatchMenuItems } from "./MatchMenuItems";
 import { MatchRecordWindow } from "./MatchRecordWindow";
+import { StrengthWindow } from "./StrengthWindow";
 import type { TileAction } from "./TileAction";
 import { TraditionsWindow } from "./TraditionsWindow";
 import { UpkeepWindow } from "./UpkeepWindow";
@@ -72,6 +73,8 @@ export function OpenGameWindow(props: Props): ReactElement | null {
       return <EventsWindow {...props} opened={window} />;
     case "upkeep":
       return <UpkeepWindow {...props} />;
+    case "strength":
+      return <StrengthWindow {...props} />;
     case "leave_match":
       return (
         <LeaveMatchQuestion
