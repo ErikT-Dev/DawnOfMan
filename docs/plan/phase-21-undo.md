@@ -98,6 +98,9 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - **Undo is an ordinary brown button between Traditions and End turn**, without a question first and without a key of its own. Option: Ctrl+Z as well. (Q253.1)
 - **The three sentences are** "You have done nothing this turn that can be taken back.", "Your last action revealed something new, so it stays." and "Your last action involved another player, or a player has left since, so it stays." Option: other words. (Q253.2)
 - **The checking matches also try seldom played actions and take them back at once, and a few of them start with settlements**, so that every kind of action is taken back. Option: engine tests only for the seldom ones. (Q255)
+- **After Undo the unit that is put back, untapped, given back a move or made untrained is selected; after trading, exhausting and the like the selection stays**, because those use up no unit. UI2.7 now says so. Option: the match remembers the unit of every action. (Q256.1)
+- **On windows narrower than 1600 pixels Undo stands below Traditions**, so that "Your tribe" keeps its width. Option: all in one row, where a large tribe shows icons sooner. (Q256.2)
+- **A press on Undo does nothing while the answer to the last action is on its way**, a fraction of a second. Option: send it as soon as the answer is there. (Q256.3)
 
 **Protected files** (WF-04). The helper that changes one writes its line here.
 
@@ -155,10 +158,13 @@ Written by the starter (2027-01-02). Weekly usage at the start: 94 % shown, in a
   - Differs: the steps come from `takingBackStep.ts`, not from `SIMULATED_STEP_KINDS.ts`, with a random source of their own; seldom played actions are tried and taken back at once, and a few matches have a new start `settled` (Q255). The simulator remembers the state before each action by itself (`turnMomentsAfter.ts`), without the engine's `undoRecord`.
   - Figures: `check-time` 4.26 of 5 minutes (4.13 before), `state-row-size` 84 of 512 KB in the short run and 90 at the phase's end (up to 137 while the shares were tried out), `server-cpu-per-action` 3.24 of 10 ms, `saved-match-size` 0.25 and 0.3 of 1 MB.
   - For later items: a new kind of player message is expected to be taken back at once by `TYPES_TO_TAKE_BACK.ts`, unless it is listed there as one that never is.
-- [ ] **4 The Undo button** (large). UI2.7, UI2.12, Q252.17, Q252.18, Q253. Needs 2.
+- [x] **4 The Undo button** (large). UI2.7, UI2.12, Q252.17, Q252.18, Q253. Needs 2.
   - `BottomBar.tsx`, beside `EndTurnButton.tsx`, with `ActionButton` and `whyNotText`. The bar must still fit at 1280 px with 2 lines of "Your tribe" (UI1.3). The pending text goes into `pendingIntentText`.
   - The selection (UI2.7, "A turn goes through the units by itself"): after an Undo the unit that gets back its move or is no longer tapped is selected. Find where the next unit is chosen after an action, and give the Undo its own case there; the pieces of `own.pieces` have lasting ids.
   - Browser tests: undo a move and a forage, the three grey sentences, by mouse and keyboard, at the three sizes; axe.
+  - **Done (2027-01-02).** `UndoButton.tsx`; the selection in `selectionAfterUndo.ts`, called by `tileSelectionAfter.ts`. Room to spare in "Your tribe" with a unit selected, before it shows less (this computer): 48 px at 1280x720, 38 at 1920x1080 and 40 at 2560x1440 with 6 units and 3 settlements. Full check green: 4.25 of 5 minutes; `game-screen-code` 453 of 600 KB.
+  - Differs: below 1600 px wide Undo stands below Traditions (Q256.2); which unit counts as having acted is sharper in UI2.7 (Q256.1).
+  - For later items, **5:** `e2e/undo.spec.ts` has the helpers for two watched windows, a move and a forage by mouse, and `actAndWait`. `STAT_WORDS.ts` puts the Action icon before every "action" that is the stat; "last action" is left out, and "Took back 1 action" has to be left out too (UN1.1: Undo is no Action). **Finisher:** every picture of the game screen in `harness/screens/` now has the Undo button; only those of `undo`, `yourTribe`, `greyedOutButtons`, `turnFlow`, `traditions` and `upkeep` are retaken.
 - [ ] **5 What the others see** (small). UI2.4, UN3.1. Needs 2.
   - "Took back 1 action" or "Took back 2 actions" on the card of the tribe whose turn it is (`TribeCard.tsx`, `tribeCardLine.ts`), in words a screen reader announces when they change. It may not push the card's other lines out of place with 4 tribes at 1280x720.
   - A browser test with 2 windows: one player undoes, the other sees the match as before and the words, and after the turn they are gone.
