@@ -23,6 +23,7 @@ const TWO_DIGIT_COUNTS = {
   strength: 12,
   victoryPoints: 23,
   endPoints: 14,
+  upgrades: { Influence: 1, Strength: 1, Action: 0 },
 } as const;
 const MOST_LINES_OF_THE_TRIBE = 2;
 const CLEAR_ABOVE_AN_ICON_PX = 9;
@@ -32,6 +33,9 @@ const PARTS_IN_ORDER = [
   "Food and Health",
   "Resources",
   "Tracks",
+  "Strength",
+  "Experience",
+  "Hex upgrades",
   "Your tile bonuses",
   "Learnings",
   "Board actions",
@@ -47,6 +51,7 @@ function partOf(page: Page, name: string): Locator {
   return board
     .getByRole("region", { name, exact: true })
     .or(board.getByLabel(name, { exact: true }))
+    .or(board.getByRole("button", { name: new RegExp(`^${name} \\d`, "u") }))
     .first();
 }
 
