@@ -48,6 +48,11 @@ describe("the logged action schema", () => {
     expect(v.parse(GAME_ACTION_SCHEMA, action)).toEqual(action);
   });
 
+  it("reads a logged Undo", () => {
+    const action = { type: "undo", by: 2, receivedAt: 0 };
+    expect(v.parse(GAME_ACTION_SCHEMA, action)).toEqual(action);
+  });
+
   it("reads a logged escape", () => {
     const action = { type: "escape", path: ["2,0", "3,0"], by: 2, receivedAt: 0 };
     expect(v.parse(GAME_ACTION_SCHEMA, action)).toEqual(action);

@@ -52,6 +52,7 @@ function viewWith(
     round: 1,
     season: "summer",
     turn: 1,
+    takenBackCount: 0,
     hexes,
     tribes: [own, other],
     ...sampleCardsView(),

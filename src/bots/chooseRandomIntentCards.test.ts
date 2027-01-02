@@ -23,6 +23,7 @@ function viewWith(own: Partial<TribeView>, other: Partial<TribeView> = {}): Play
     round: 1,
     season: "summer",
     turn: 1,
+    takenBackCount: 0,
     hexes: [],
     tribes: [
       sampleTribe(1, [], { influence: 0, resources: RESOURCES, ...own }),

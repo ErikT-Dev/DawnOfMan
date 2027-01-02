@@ -9,6 +9,7 @@ import type { GameState } from "./GameState";
 import type { GivenHex } from "./GivenHex";
 import type { GivenTribe } from "./GivenTribe";
 import { seatTribeOf } from "./seatTribeOf";
+import { viewFor } from "./viewFor";
 
 const SECOND = 1000;
 
@@ -220,5 +221,27 @@ describe("the end of what can be taken back", () => {
     const closed = applied(foraged, { type: "close_match", by: 1, receivedAt: SECOND });
     const continued = applied(closed, { type: "continue_match", by: 1, receivedAt: 2 * SECOND });
     expect(undoing(continued)).toMatchObject({ tribes: [{ food: 3 }, {}, {}] });
+  });
+});
+
+describe("what the views tell about Undo", () => {
+  it("shows every player the number of actions taken back, and never what is kept of them", () => {
+    const foraged = doing(stateWith(), { type: "forage", at: "0,0" });
+    const undone = doing(doing(foraged, { type: "undo" }), { type: "forage", at: "1,0" });
+    const views = [viewFor(undone, 1, 0), viewFor(undone, 2, 0)];
+    expect(undone.undoRecord.steps).toHaveLength(1);
+    expect(views.map(({ takenBackCount }) => takenBackCount)).toEqual([1, 1]);
+    views.forEach((view) => {
+      expect(JSON.stringify(view)).not.toMatch(/"(?:undoRecord|steps|stopReason)"/u);
+    });
+  });
+
+  it("tells a player who may not act why, and nothing of what the other player did", () => {
+    const foraged = doing(stateWith(), { type: "forage", at: "0,0" });
+    expect(viewFor(foraged, 1, 0).own.actionChecks.undo).toEqual({ kind: "possible" });
+    expect(viewFor(foraged, 2, 0).own.actionChecks.undo).toEqual({
+      kind: "refused",
+      reason: "not_your_turn",
+    });
   });
 });

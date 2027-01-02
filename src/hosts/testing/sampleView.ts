@@ -14,6 +14,7 @@ export function sampleView(stateVersion: number): PlayerView {
     round: 1,
     season: "summer",
     turn: 1,
+    takenBackCount: 0,
     hexes: [
       {
         kind: "face_up",

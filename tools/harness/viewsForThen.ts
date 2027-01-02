@@ -50,6 +50,7 @@ function plainViewValues(view: PlayerView): Readonly<Record<string, unknown>> {
   return {
     round: view.round,
     turn: view.turn,
+    taken_back: view.takenBackCount,
     card_row: view.cardRow,
     discards: view.discards,
     events: view.events,

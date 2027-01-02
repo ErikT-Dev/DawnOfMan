@@ -12,6 +12,7 @@ export type ActionChecks = {
   readonly exhaust: ActionCheck;
   readonly recover: ActionCheck;
   readonly endTurn: ActionCheck;
+  readonly undo: ActionCheck;
   readonly takeCards: ReadonlyArray<CardCheck>;
   readonly stealCards: ReadonlyArray<CardCheck>;
   readonly discover: ActionCheck;

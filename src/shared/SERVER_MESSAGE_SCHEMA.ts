@@ -44,6 +44,7 @@ const PLAYER_VIEW_SCHEMA = v.object({
   round: COUNT_SCHEMA,
   season: v.picklist(SEASONS),
   turn: v.picklist(SEATS),
+  takenBackCount: COUNT_SCHEMA,
   hexes: v.array(HEX_VIEW_SCHEMA),
   tribes: v.array(TRIBE_VIEW_SCHEMA),
   deckInPlay: COUNT_SCHEMA,

@@ -33,6 +33,7 @@ export function sharedViewOf(
     round: state.round,
     season: seasonOf(state.round),
     turn: state.turn,
+    takenBackCount: state.undoRecord.takenBackCount,
     hexes: hexViewsInPlaceOrder(state.hexes, state.events),
     tribes: state.tribes.map((tribe) => ({
       ...tribeViewOf(tribe, state),

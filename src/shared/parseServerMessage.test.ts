@@ -10,6 +10,7 @@ const VIEW = {
   round: 1,
   season: "summer",
   turn: 2,
+  takenBackCount: 3,
   hexes: [
     {
       kind: "face_up",
@@ -124,6 +125,7 @@ const VIEW = {
       exhaust: { kind: "refused", reason: "limit_reached" },
       recover: { kind: "possible" },
       endTurn: { kind: "possible" },
+      undo: { kind: "refused", reason: "undo_revealed" },
       takeCards: [{ card: 3, check: { kind: "unpaid", needs: { Influence: 1 } } }],
       stealCards: [{ card: 5, check: { kind: "possible" } }],
       discover: { kind: "refused", reason: "no_target" },

@@ -8,6 +8,7 @@ export const NO_ACTION_CHECKS: ActionChecks = {
   exhaust: GAME_OVER,
   recover: GAME_OVER,
   endTurn: GAME_OVER,
+  undo: GAME_OVER,
   takeCards: [],
   stealCards: [],
   discover: GAME_OVER,

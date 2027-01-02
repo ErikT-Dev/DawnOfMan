@@ -94,6 +94,7 @@ function openInformation(
     round: state.round,
     season: seasonOf(state.round),
     turn: state.turn,
+    takenBackCount: state.undoRecord.takenBackCount,
     hexes: parts.hexesInPlaceOrder.map((mapHex) => {
       const { at, hex, land, forage, extra, isFaceUp, exhaustedBy, isRecovered } = mapHex;
       const foraged = viewer === undefined ? mapHex : hexForagedBy(viewer, mapHex);

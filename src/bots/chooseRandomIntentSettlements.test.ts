@@ -53,6 +53,7 @@ function viewOf(hexes: ReadonlyArray<FaceUpHexView>, tribes: ReadonlyArray<Tribe
     round: 1,
     season: "summer",
     turn: 1,
+    takenBackCount: 0,
     hexes,
     tribes,
     ...sampleCardsView(),

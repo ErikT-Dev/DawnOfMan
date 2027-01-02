@@ -30,6 +30,7 @@ function viewOf(tribe: TribeView): PlayerView {
     round: 1,
     season: "summer",
     turn: 1,
+    takenBackCount: 0,
     hexes: [BIRTH_HEX, { kind: "face_down", at: "1,0" }],
     tribes: [tribe, sampleTribe(2, ["9,9"])],
     ...sampleCardsView(),

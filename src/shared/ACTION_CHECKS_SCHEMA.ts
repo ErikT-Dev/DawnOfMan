@@ -45,6 +45,7 @@ export const ACTION_CHECKS_SCHEMA = v.object({
   exhaust: ACTION_CHECK_SCHEMA,
   recover: ACTION_CHECK_SCHEMA,
   endTurn: ACTION_CHECK_SCHEMA,
+  undo: ACTION_CHECK_SCHEMA,
   takeCards: CARD_CHECKS_SCHEMA,
   stealCards: CARD_CHECKS_SCHEMA,
   discover: ACTION_CHECK_SCHEMA,

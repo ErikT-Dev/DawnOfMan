@@ -18,6 +18,7 @@ export function withActionsRefused(view: PlayerView, reason: RefusalReason): Pla
         exhaust: check,
         recover: check,
         endTurn: check,
+        undo: check,
         takeCards: checks.takeCards.map((card) => ({ ...card, check })),
         stealCards: checks.stealCards.map((card) => ({ ...card, check })),
         discover: check,

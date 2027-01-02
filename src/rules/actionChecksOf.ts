@@ -8,6 +8,7 @@ import { cardChecksOf } from "./cardChecksOf";
 import { discoverCheckOf } from "./discoverCheckOf";
 import { exhaustCheckOf } from "./exhaustCheckOf";
 import { findTurnRejection } from "./findTurnRejection";
+import { findUndoRejection } from "./findUndoRejection";
 import { firstRefusalOf } from "./firstRefusalOf";
 import type { GameState } from "./GameState";
 import { hasTribeLeft } from "./hasTribeLeft";
@@ -37,6 +38,7 @@ export function actionChecksOf(
     exhaust: exhaustCheckOf(state, tribe),
     recover: recoverCheckOf(state, tribe),
     endTurn: firstRefusalOf([findTurnRejection(state, tribe.seat)]) ?? { kind: "possible" },
+    undo: firstRefusalOf([findUndoRejection(state, tribe.seat)]) ?? { kind: "possible" },
     ...cardChecksOf(state, tribe),
     discover: discoverCheckOf(state, tribe),
     master: masterCheckOf(state, tribe),

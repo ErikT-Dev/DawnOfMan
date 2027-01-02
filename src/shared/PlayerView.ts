@@ -13,6 +13,7 @@ export type PlayerView = {
   readonly round: number;
   readonly season: Season;
   readonly turn: Seat;
+  readonly takenBackCount: number;
   readonly hexes: ReadonlyArray<HexView>;
   readonly tribes: ReadonlyArray<TribeView>;
   readonly deckInPlay: number;

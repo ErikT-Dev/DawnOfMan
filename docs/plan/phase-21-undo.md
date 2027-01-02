@@ -102,6 +102,8 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 
 - `kit.json`: the new spec file `harness/spec/undo.md` is listed, so that its rules are checked for scenarios.
 - `harness/required.yaml`: the 49 scenarios of `undo.yaml`, `undo-refused.yaml` and `undo-on-the-site.yaml` and the invariants `undo-puts-everything-back` and `undo-takes-back-nothing-known` are added with phase 21. No name leaves the list and none moves.
+- `tools/harness/viewsForThen.ts` and `tools/harness/whyNotForThen.ts`: the scenarios can ask a view for `taken_back` and for why Undo cannot be used.
+- `tools/simulator/findViewProblems.ts`: the check that every view shows the open information expects the count of actions taken back too.
 
 ## Waiting for the owner
 
@@ -134,12 +136,15 @@ Written by the starter (2027-01-02). Weekly usage at the start: 94 % shown, in a
   - For later items, **2:** the types and `saved-state-loads` needed some of it already: `undo` is in `CLIENT_MESSAGE_TYPES.ts`, `CLIENT_MESSAGE_SCHEMA.ts`, `GAME_ACTION_SCHEMA.ts` and `pendingIntentText.ts`, and `undoRecord` in `SAVED_ROOM_STATE_SCHEMA.ts` with an empty default. Still to do: `PROTOCOL_VERSION` 18, the count and the check in the view
     (`findUndoRejection.ts` gives the reason), `whyNotForThen.ts`, `taken_back`, and the test with an old saved match, whose fixture must come from master (`git show` or a worktree). `undoRecord.steps` and `stopReason` must never be in a view.
   - For later items, **3:** `state-row-size` is 120 of 512 KB, `server-cpu-per-action` 3.03 of 10 ms, `check-time` 4.09 of 5 minutes. After an Undo the state equals the one before the action but for `undoRecord`, the clocks, every `timeBankMs` and every `pieceOrder`.
-- [ ] **2 Saved, sent and played back** (large). UN3.1 to UN3.4, Q252.8 to Q252.14. Needs 1.
+- [x] **2 Saved, sent and played back** (large). UN3.1 to UN3.4, Q252.8 to Q252.14. Needs 1.
   - `PROTOCOL_VERSION` 18. The view: the count of actions taken back in `sharedViewOf.ts` (every player sees it, so every version rises with it, MP-04), and `undo` among the checks of `actionChecksOf.ts`, `ACTION_CHECKS_SCHEMA.ts` and `NO_ACTION_CHECKS.ts`.
   - `GAME_ACTION_SCHEMA.ts` (the log) and `SAVED_ROOM_STATE_SCHEMA.ts`: the new part with `v.optional` and an empty default, as `turnFreeAgainMs` has. `SAVE_SCHEMA_VERSION` stays 10. A test loads a match saved by the version that is live now, in the middle of a turn, and uses Undo in it (beside `migratedMatch.test.ts`);
     make its fixture from master before changing the schema.
   - `tools/harness/`: `whyNotForThen.ts` (`undo`), and `taken_back` in `viewsForThen.ts`. `GAME_STEP_ACTIONS.ts` takes the new type by itself. Then all 49 scenarios pass.
   - The daily limit: `undo` is not in `ACCEPTED_AT_THE_LIMIT` of `handleActionMessage.ts`.
+  - **Done (2027-01-02).** `PROTOCOL_VERSION` 18. `PlayerView.takenBackCount` (every player) and `own.actionChecks.undo` (the player's own reason). All 49 scenarios pass. Nothing differed from the phase file. Full check green: 4.13 of 5 minutes; `state-row-size` 69 of 512 KB and `server-cpu-per-action` 2.96 of 10 ms in the short run.
+  - The test with an old saved match is in `migratedMatch.test.ts`; its fixture `RUNNING_MATCH_BEFORE_UNDO.json` was played with master's code (b7769afb, the rules and server of phase 20) in a worktree: round 3, one forage done in the turn. Undo there says `nothing_to_undo` until the first new action.
+  - For later items, **3:** `views-show-open-information` already compares `takenBackCount`. `tribeActionsOffered.ts` does not offer `undo` yet, so `offered-actions-are-legal` does not test it. **4:** the button reads `own.actionChecks.undo`; `withActionsRefused` and `sampleActionChecks` have it (possible in the sample view). **5:** the card reads `view.takenBackCount`, for the tribe of `view.turn`; it is 0 again in a new turn.
 - [ ] **3 The simulator takes actions back** (large). Needs 2. `undo-puts-everything-back`, `undo-takes-back-nothing-known`, `scored-points-never-drop` (Q252.15), `offered-actions-are-legal` for Undo.
   - The Undo steps come from the simulator (`buildSimulatedStep.ts`, `SIMULATED_STEP_KINDS.ts`), never from `src/bots/`, which also plays in test rooms (Q252.19). Seldom enough that matches still end (`simulated-match-ends`, 281 of 400 rounds), and sometimes several in a row.
   - Keep the state before each action of the turn in the simulator and compare it after the Undo. A tally names every kind of action that was taken back, and a shortfall fails, as `tallyShortfalls.ts` does for other rare things. `playSimulation.ts` and the replay check then cover the log.

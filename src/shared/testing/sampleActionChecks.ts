@@ -73,6 +73,7 @@ export function sampleActionChecks(view: ActionCheckedView): ActionChecks {
     exhaust: checkOfTiles(tileChoices.exhaust),
     recover: checkOfTiles(tileChoices.recover),
     endTurn: POSSIBLE,
+    undo: POSSIBLE,
     takeCards: view.cardRow.map((card) => ({ card, check: POSSIBLE })),
     stealCards: stealPrices.map(({ card }) => ({ card, check: POSSIBLE })),
     discover: POSSIBLE,

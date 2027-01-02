@@ -74,6 +74,7 @@ function tribeButtonsOf(checks: ActionChecks): ReadonlyArray<Button> {
     discover: checks.discover,
     master: checks.master,
     end_turn: checks.endTurn,
+    undo: checks.undo,
     influence_to_craft: checks.influenceToCraft,
     clear_marks: checks.clearMarks,
   };

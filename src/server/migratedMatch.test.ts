@@ -15,6 +15,7 @@ import type { OldSave } from "./testing/OldSave";
 import type { RoomTab } from "./testing/RoomTab";
 import { roomTabOf } from "./testing/roomTabOf";
 import { runningMatchOf } from "./testing/runningMatchOf";
+import MATCH_BEFORE_UNDO from "./testing/RUNNING_MATCH_BEFORE_UNDO.json";
 import RUNNING_MATCH from "./testing/RUNNING_MATCH_OF_VERSION_9.json";
 import SAVED_GAME from "./testing/SAVED_GAME_OF_VERSION_9.json";
 import type { SavedGame } from "./testing/SavedGame";
@@ -96,18 +97,27 @@ async function shownIn(tab: RoomTab): Promise<ShownView> {
   ).view;
 }
 
-async function endTurnIn({ id, code, tokens }: SavedGame): Promise<ReadonlyArray<unknown>> {
+async function answersToTurnPlayer(
+  { id, code, tokens }: SavedGame,
+  messages: ReadonlyArray<Readonly<Record<string, unknown>>>,
+): Promise<ReadonlyArray<unknown>> {
   const answers: unknown[] = [];
   for (const token of tokens) {
     const tab = await openTab(code, token);
     const { seat, turn, stateVersion } = await shownIn(tab);
     if (seat === turn && answers.length === 0) {
-      answers.push(await answerInTab(tab, { type: "end_turn", stateVersion }));
+      for (const [index, message] of messages.entries()) {
+        answers.push(await answerInTab(tab, { ...message, stateVersion: stateVersion + index }));
+      }
     }
     tab.close();
     await expect.poll(async () => env.ROOMS.getByName(id).connectedAccounts()).toEqual([]);
   }
   return answers;
+}
+
+async function endTurnIn(game: SavedGame): Promise<ReadonlyArray<unknown>> {
+  return answersToTurnPlayer(game, [{ type: "end_turn" }]);
 }
 
 async function exportedFrom(id: string): Promise<unknown> {
@@ -181,5 +191,34 @@ describe("a match saved as version 9", () => {
     );
     expect(kept).toEqual([{ version: 9 }]);
     expect(await exportedFrom(id)).toMatchObject({ isReplayable: false });
+  });
+});
+
+describe("a match saved in the middle of a turn before Undo was there", () => {
+  it("goes on, and Undo takes back the actions made from then on", async () => {
+    const match = await runningMatchOf(["BeforeUndo1", "BeforeUndo2"]);
+    await wakeWithSave(match.id, MATCH_BEFORE_UNDO);
+    const before = (await savedStateOf(match.id)).game;
+    expect(MATCH_BEFORE_UNDO.savedMatch.state).not.toContain("undoRecord");
+    expect(before.undoRecord).toEqual({ steps: [], stopReason: null, takenBackCount: 0 });
+
+    const answers = await answersToTurnPlayer(match, [
+      { type: "move", from: "4,-5", to: "3,-4" },
+      { type: "undo" },
+      { type: "undo" },
+    ]);
+
+    expect(answers).toMatchObject([
+      { type: "accepted" },
+      { type: "accepted" },
+      { type: "rejected", reason: "nothing_to_undo" },
+    ]);
+    const after = (await savedStateOf(match.id)).game;
+    expect(after.tribes).toEqual(before.tribes);
+    expect(after.hexes).toEqual(before.hexes);
+    expect(after.undoRecord).toEqual({ steps: [], stopReason: null, takenBackCount: 1 });
+    const loaded = await loadedMatch(match.id);
+    expect(loaded?.actionLog.slice(-2).map(({ action }) => action.type)).toEqual(["move", "undo"]);
+    expect(await exportedFrom(match.id)).toMatchObject({ schemaVersion: 10, isReplayable: true });
   });
 });
