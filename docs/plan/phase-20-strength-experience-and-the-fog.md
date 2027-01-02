@@ -89,6 +89,11 @@ The numbers in brackets point to `docs/plan/open-questions.md`. All are easy to 
 - **Every stat named in the two windows has its icon right before it**, as everywhere on the game screen; the approved pictures leave most of them out. Option: the icons of the pictures. (Q251.1)
 - **Without brackets, the Strength window still says what brackets would mean**, in one line that is not in the picture. Option: no text then. (Q251.2)
 - **The choice of what to give up does not show after the match**, when nothing can be spent. Option: show it there too. (Q251.3)
+- **The names Action, Influence and Craft are one pixel smaller on narrow screens** (below 1600 px wide), so that "Influence" has room to spare in every browser. Option: the same size, with the boxes closer together. (Q251.4)
+- **A screen reader says in words what the colours mean**: "You have an Idea to use." for Discoveries, "All your units are tapped and you have no Idea left." for End turn, "You can use it now." for a lit Experience. Option: the same words as a tooltip for everyone. (Q248.2)
+- **Under the fog lies one plain dark colour**, the fog's darkest, seen for a moment while the map loads. Option: none needed. (Q250.3)
+- **The speed measurement no longer drags the whole map**, only zooms it, because the map's limit makes that drag impossible. Option: none; the movement does not exist. (Q250.4)
+- **The text of the budget `match-pictures` no longer names the cave wall**, in `harness/budgets.yaml`, because the picture is gone. The limit stays 700 KB. (Q250)
 
 **Protected files** (WF-04). The helper that changes one writes its line here.
 
@@ -177,8 +182,10 @@ Written by the starter (2027-01-02). Weekly usage at the start: 89 % (shown in a
 - `harness/required.yaml`: no entry carries phase 20, as Required scenarios says.
 - Local, on the code before the screenshots: `npm run check` green in 4.15 minutes (`game-screen-code` 452 of 600 KB, `initial-download` 177 of 200 KB); `npm run harness:phase-end` green.
 - GitHub run 53289706805: `check`, `harness` and 7 of the 9 browser jobs pass. 1920x1080 shard 1 was first cut off at the job's 20 minutes and passed when rerun once. 1280x720 shards 2 and 3 fail with a wrong result (F1), so they were not rerun.
-- **F1 (open, for a fixer).** At 1280x720 on GitHub, "Influence" is 1 px wider than its third of the row on the own board. Three tests find it: `e2e/statsPanel.spec.ts` line 149 (`DT "Influence" by 1`), `e2e/statWindows.spec.ts` line 94 (the same) and `e2e/island.spec.ts` line 97 (`clippedTrackTexts`: `Influence`).
+- **F1 (fixed, see below).** At 1280x720 on GitHub, "Influence" is 1 px wider than its third of the row on the own board. Three tests find it: `e2e/statsPanel.spec.ts` line 149 (`DT "Influence" by 1`), `e2e/statWindows.spec.ts` line 94 (the same) and `e2e/island.spec.ts` line 97 (`clippedTrackTexts`: `Influence`).
   It does not show on this computer, so it needs room to spare, not one pixel. The fixer retakes the screenshots that the change alters.
+  - fixed (2027-01-02): below 1600 px wide the names of the three boxes are 10 px in place of 11, with their icons (Q251.4). "Influence" is now 61.8 px wide in a place of 68.5: 6.7 px to spare on this computer, where it was 0.8. The tests are unchanged in what they ask; GitHub's check is the proof.
+    The screenshots of the game screen at 1280x720 are retaken, and those of `statsPanel` at all three sizes, whose board now has hex upgrades.
 - Screenshots: the 30 spec files that take them ran at the three sizes with 2 workers (55 minutes): 269 passed, 10 failed, all 10 on a wait of 5 seconds or a measurement while the computer was loaded, and all 10 passed when run alone with 1 worker (`island` at 1280x720 and 2560x1440 among them). Committed.
 - `docs/enforcement.md`: no change, no rule gained a check.
 
@@ -188,11 +195,16 @@ Phase reviewer (2027-01-02): ready after fixes; all 7 points are built as the no
 
 - **R1 (should fix).** "For the owner's approval" lacks a line each for Q248.2 (what a screen reader says for the button colours and a lit Experience), Q250.3 (one plain dark colour under the fog, seen for a moment while the map loads),
   Q250.4 (the speed measurement no longer drags the whole map, 9e508940) and the changed text of the budget `match-pictures` in `harness/budgets.yaml` (8b581dc1; its limit did not change). WF-19, WF-05.
+  - fixed: a line each, under For the owner's approval.
 - **R2 (should fix, small).** The map's ground colour is written twice: `src/client/map/MAP_GROUND.ts` and `--colour-map-ground` in `designTokens.css`. Read the token with `readDesignToken` in `GameMap.tsx`, as `MapLights.tsx` does, delete `MAP_GROUND.ts` and update Q250's "Where". FE-08, WF-08.
+  - fixed: `src/client/map/useMapCanvas.ts` reads the token; `MAP_GROUND.ts` is gone and Q250 is updated.
 - **R3 (should fix).** The order of the boards is only partly tested. `PARTS_IN_ORDER` in `e2e/statsPanel.spec.ts` lacks the Strength and Experience buttons and "Hex upgrades"; for another tribe's board (`e2e/tribeBoards.spec.ts`) the plain Experience box, hex upgrades, settlements after units
   and the lines after them are not checked. A component test with a settlement and an upgrade would do for the second.
+  - fixed: `GameScreenBoardOrder.test.tsx` checks the whole order of both kinds of board, and `PARTS_IN_ORDER` has the two buttons and the hex upgrades.
 - **R4 (optional).** `src/client/GainList.tsx` is a titled list of rows, not of gains; `TitledRows` would fit (TS-10).
+  - fixed: renamed.
 - **R5 (optional).** The "In combat" section in `src/client/StrengthWindow.tsx` has no `aria-labelledby`, unlike the other sections of both windows.
+  - fixed: its heading names it.
 
 #### Helper log
 

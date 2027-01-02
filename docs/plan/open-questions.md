@@ -7342,7 +7342,7 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   2. **Water at the end of the map's area has the same uneven fog edge as all other water,** so the separate fade for it is gone. Option: a softer edge of its own there.
   3. **Under the fog lies one plain colour, the fog's darkest,** so that its thinnest places at the edge of a tile show nothing else. It also shows for a moment while the map loads. Option: none needed.
   4. **The speed measurement measures the whole map only while zooming.** Since the map stops at its edge, the whole map cannot be dragged, and the measurement waited for ever for a frame. Option: none; the movement does not exist.
-- **Where:** `src/client/map/FOG_SHADER.ts`, `Fog.tsx`, `MAP_GROUND.ts`, `e2e/map-speed/mapSpeed.measure.ts`.
+- **Where:** `src/client/map/FOG_SHADER.ts`, `Fog.tsx`, `useMapCanvas.ts` (the colour is the token `--colour-map-ground`), `e2e/map-speed/mapSpeed.measure.ts`.
 
 ## Q251. The Strength and Experience windows while they were built
 
@@ -7353,4 +7353,6 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   2. **The Strength window while there are no brackets.** The note wants the window to explain the brackets, and the picture shows only the case with them. Without them it says "All of it counts in combat now. Strength you gain during a turn counts from your next morning; until then, what counts now
      stands in brackets." Option: no text then.
   3. **The choice of what to give up does not show after the match** or for a player who has left, also when the resources are full, since nothing can be spent any more. Option: show it there too.
-- **Where:** `src/client/strengthTextsFor.ts`, `StrengthWindow.tsx`, `ExperienceWindow.tsx`, `ExperienceActions.tsx`.
+  4. **The names Action, Influence and Craft are one pixel smaller in windows narrower than 1600 px,** with their icons (10 px in place of 11). In the approved look "Influence" fills its box to the last pixel, and in a browser on Linux it did not fit (F1 of phase 20). Option: the same size with the boxes closer together,
+     which leaves less room to spare.
+- **Where:** `src/client/StatsPanel.module.css`, `strengthTextsFor.ts`, `StrengthWindow.tsx`, `ExperienceWindow.tsx`, `ExperienceActions.tsx`.
