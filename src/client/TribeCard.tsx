@@ -3,6 +3,7 @@ import type { ClockView } from "../shared/ClockView";
 import styles from "./GameScreen.module.css";
 import { GameIcon } from "./icons/GameIcon";
 import { StatText } from "./icons/StatText";
+import { TakenBackCount } from "./TakenBackCount";
 import { tribeCardLine } from "./tribeCardLine";
 import { TribeCardHeader } from "./TribeCardHeader";
 import { TribeTimeBank } from "./TribeTimeBank";
@@ -11,6 +12,7 @@ import { victoryPointsText } from "./victoryPointsText";
 
 type Props = ComponentProps<typeof TribeCardHeader> & {
   readonly hasTurn: boolean;
+  readonly takenBackCount: number;
   readonly isMatchOver: boolean;
   readonly clock: ClockView | null;
   readonly clockOffsetMs: number;
@@ -26,7 +28,7 @@ function tribeClass(hasTurn: boolean, hasLeft: boolean): string | undefined {
 }
 
 export function TribeCard(props: Props): ReactElement {
-  const { tribe, isMatchOver, clock, clockOffsetMs, hasTurn } = props;
+  const { tribe, isMatchOver, clock, clockOffsetMs, hasTurn, takenBackCount } = props;
   const isMarked = hasTurn && !tribe.hasLeft;
   const tone = isMarked ? "current" : "own-light";
   const style: CardStyle | undefined = isMarked
@@ -54,6 +56,7 @@ export function TribeCard(props: Props): ReactElement {
       <p className={styles["tribeLine"]}>
         <StatText text={tribeCardLine(tribe)} tone={tone} /> ·{" "}
         <TribeTimeBank tribe={tribe} clock={clock} clockOffsetMs={clockOffsetMs} />
+        <TakenBackCount count={isMarked ? takenBackCount : 0} />
       </p>
     </li>
   );

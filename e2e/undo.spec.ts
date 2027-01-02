@@ -5,7 +5,10 @@ import type { OwnPiece } from "../src/shared/OwnPiece";
 import type { PlayerView } from "../src/shared/PlayerView";
 import type { UnitActionType } from "../src/shared/UnitActionType";
 import { boxOf } from "./boxOf";
+import { changeMatchOn } from "./changeMatchOn";
 import { checkScreen } from "./checkScreen";
+import { endTurn } from "./endTurn";
+import { FOUR_PLAYERS } from "./FOUR_PLAYERS";
 import { islandWithPieces } from "./islandWithPieces";
 import { latestViewIn } from "./latestViewIn";
 import { matchAt } from "./matchAt";
@@ -20,6 +23,7 @@ import { test } from "./test";
 import { tilesToChoose } from "./tilesToChoose";
 import { tribeList } from "./tribeList";
 import { TURN_TO_TAKE_BACK } from "./TURN_TO_TAKE_BACK";
+import { tribesWithManyPieces } from "./tribesWithManyPieces";
 import { unitThatCan } from "./unitThatCan";
 import type { WatchedPlayer } from "./WatchedPlayer";
 import { WorkerTraffic } from "./WorkerTraffic";
@@ -32,6 +36,14 @@ const ROOM_TO_SPARE_PX = 5;
 
 function undoButton(page: Page): Locator {
   return page.getByRole("button", { name: "Undo", exact: true });
+}
+
+function tribeCards(page: Page): Locator {
+  return page.getByRole("list", { name: "Tribes", exact: true }).getByRole("listitem");
+}
+
+function takenBackOn(page: Page): Locator {
+  return tribeCards(page).getByText(/^Took back/u);
 }
 
 function bottomBar(page: Page): Locator {
@@ -102,6 +114,17 @@ function crowdedBar(stopReason: GameState["undoRecord"]["stopReason"]): PlayerVi
   }));
   const undoRecord = { ...island.undoRecord, stopReason };
   return viewFor({ ...island, tribes, undoRecord }, island.turn, 0);
+}
+
+async function linesOnCardWithTurn(page: Page): Promise<ReadonlyArray<number>> {
+  return tribeCards(page)
+    .nth(1)
+    .evaluate((card) => {
+      const lines = [...card.children, ...card.querySelectorAll("p > span:not([aria-live])")];
+      return lines.map((line) =>
+        Math.round(line.getBoundingClientRect().top - card.getBoundingClientRect().top),
+      );
+    });
 }
 
 async function outsideTheBarOrWiderThanTheirPlace(page: Page): Promise<ReadonlyArray<string>> {
@@ -187,4 +210,81 @@ test("the grey Undo says what stays, and the bar has room for it with a large tr
       await checkScreen(page, testInfo, stopReason.replaceAll("_", "-"));
     });
   }
+});
+
+test("the other player sees how many actions were taken back, until the turn ends", async ({
+  page,
+  browser,
+  baseURL,
+  request,
+}, testInfo) => {
+  test.setTimeout(180_000);
+  const match = await matchAt({ browser, page, baseURL, request }, TURN_TO_TAKE_BACK);
+  const player = await watchedAfterReload(match.page);
+  const other = await watchedAfterReload(match.otherPage);
+  const start = latestViewIn(other.traffic);
+
+  await test.step("nothing is said before the first Undo", async () => {
+    await actAndWait(other, async () => {
+      await moveByMouse(player);
+    });
+    await expect(takenBackOn(other.page)).toHaveCount(0);
+  });
+  await test.step("each Undo is counted in both windows, and the match is as before", async () => {
+    await actAndWait(other, async () => undoButton(player.page).click());
+    expectTakenBackTo(other, start);
+    await expect(takenBackOn(other.page)).toHaveText("Took back 1 action");
+    await expect(takenBackOn(other.page)).toBeInViewport({ ratio: 1 });
+    await actAndWait(other, async () => {
+      await forageByMouse(player);
+    });
+    await expect(takenBackOn(other.page)).toHaveText("Took back 1 action");
+    await actAndWait(other, async () => undoButton(player.page).click());
+    expectTakenBackTo(other, start);
+    for (const window of [player.page, other.page]) {
+      await expect(takenBackOn(window)).toHaveText("Took back 2 actions");
+      await expect(tribeCards(window).nth(start.turn - 1)).toContainText("Took back 2 actions");
+    }
+    await checkScreen(other.page, testInfo, "what-the-other-player-sees");
+  });
+  await test.step("it is gone in the next turn", async () => {
+    await endTurn(player, other);
+    for (const window of [player.page, other.page]) {
+      await expect(takenBackOn(window)).toHaveCount(0);
+    }
+  });
+});
+
+test("the count of actions taken back fits among four tribes with long names", async ({
+  page,
+  browser,
+  baseURL,
+}, testInfo) => {
+  test.setTimeout(120_000);
+  await startMatchOfTwo(browser, page, baseURL);
+  let takenBackCount = 0;
+  const showAgain = await changeMatchOn(
+    page,
+    (view) => ({
+      ...tribesWithManyPieces(view),
+      takenBackCount,
+      stateVersion: Number(view["stateVersion"]) + takenBackCount,
+    }),
+    FOUR_PLAYERS,
+  );
+  await expect(tribeCards(page)).toHaveCount(4);
+  await expect(page.getByRole("region", { name: "Find on the map" })).toBeVisible();
+  const placesBefore = await linesOnCardWithTurn(page);
+  takenBackCount = 12;
+  showAgain({});
+  await expect(takenBackOn(page)).toHaveText("Took back 12 actions");
+  await expect(takenBackOn(page)).toBeInViewport({ ratio: 1 });
+  expect(await linesOnCardWithTurn(page)).toEqual(placesBefore);
+  const card = tribeCards(page).nth(1);
+  const around = await boxOf(card);
+  const words = await boxOf(takenBackOn(page));
+  expect(words.x + words.width).toBeLessThan(around.x + around.width - ROOM_TO_SPARE_PX);
+  expect(words.y + words.height).toBeLessThan(around.y + around.height - ROOM_TO_SPARE_PX);
+  expect(await partsWiderThanTheirPlace(card)).toEqual([]);
+  await checkScreen(page, testInfo, "count-among-four-tribes");
 });

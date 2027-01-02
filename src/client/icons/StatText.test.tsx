@@ -50,6 +50,7 @@ describe("StatText", () => {
     expect(iconsIn("Taking back your last action.")).toEqual([
       ["Taking back your last action.", null],
     ]);
+    expect(iconsIn("Took back 1 action")).toEqual([["Took back 1 action", null]]);
     expect(iconsIn("-1 Action")).toEqual([["-1 Action", "Action"]]);
   });
 

@@ -444,8 +444,13 @@
   color: var(--colour-text-muted);
 }
 
-.tribeTimeBank {
+.tribeTimeBank,
+.tribeTakenBack {
   white-space: nowrap;
+}
+
+.tribeTakenBack {
+  scroll-margin-bottom: 12px;
 }
 
 .swatch {

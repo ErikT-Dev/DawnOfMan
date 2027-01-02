@@ -1,11 +1,10 @@
 import { expect } from "@playwright/test";
 import type { CloseVoteView } from "../src/shared/CloseVoteView";
-import type { RoomPlayerView } from "../src/shared/RoomPlayerView";
-import { accountIdFor } from "../src/shared/testing/accountIdFor";
 import { changeMatchOn } from "./changeMatchOn";
 import { checkAccountScreen } from "./checkAccountScreen";
 import { closeVoteOn } from "./closeVoteOn";
 import { endOfMatchOn } from "./endOfMatchOn";
+import { FOUR_PLAYERS } from "./FOUR_PLAYERS";
 import { openMenu } from "./openMenu";
 import { partsWiderThanTheirPlace } from "./partsWiderThanTheirPlace";
 import { playerOn } from "./playerOn";
@@ -17,22 +16,6 @@ import { withFourTribes } from "./withFourTribes";
 
 const TEST_TIME_MS = 120_000;
 const VOTE_LASTS_MS = 60_000;
-const ICON = { picture: "owl", color: "#ffffff", background: "#1a1a1a" } as const;
-const PLAYERS: ReadonlyArray<RoomPlayerView> = [
-  "Wwwwwwwwwwwwwwwwwwww",
-  "Mmmmmmmmmmmmmmmmmmmm",
-  "Cat",
-  "Dan",
-].map((username, place) => ({
-  chatId: null,
-  account: accountIdFor(username),
-  username,
-  icon: ICON,
-  isYou: place === 0,
-  isOwner: false,
-  hasAccepted: false,
-}));
-const FOUR_PLAYERS = { players: PLAYERS, matchPlayers: PLAYERS };
 
 function voteOf(change: Partial<CloseVoteView>): CloseVoteView {
   return {

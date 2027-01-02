@@ -16,6 +16,7 @@ type Windows = {
 
 type ReachedMatch<Found> = {
   readonly page: Page;
+  readonly otherPage: Page;
   readonly found: Found;
 };
 
@@ -29,5 +30,6 @@ export async function matchAt<Found>(
   await joinRoom(bob, code);
   await acceptMatch([ann, bob]);
   const { player, found } = await playUntil({ players: [ann, bob], code, request }, moment);
-  return { page: player.page, found };
+  const other = player === ann ? bob : ann;
+  return { page: player.page, otherPage: other.page, found };
 }

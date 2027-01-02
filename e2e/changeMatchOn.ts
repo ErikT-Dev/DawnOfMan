@@ -21,6 +21,7 @@ export async function changeMatchOn(
 ): Promise<ShowRoom> {
   let shown = room;
   const resends: Array<() => void> = [];
+  const viewResends: Array<() => void> = [];
   await page.routeWebSocket(ROOM_CONNECTION, (socket) => {
     const server = socket.connectToServer();
     server.onMessage((message) => {
@@ -29,7 +30,10 @@ export async function changeMatchOn(
       const room = v.safeParse(ROOM_MESSAGE_SCHEMA, parsed);
       if (view.success) {
         const { output } = view;
-        socket.send(JSON.stringify({ ...output, view: changeView(output.view) }));
+        viewResends.push(() => {
+          socket.send(JSON.stringify({ ...output, view: changeView(output.view) }));
+        });
+        viewResends.at(-1)?.();
       } else if (room.success) {
         const { output } = room;
         resends.push(() => {
@@ -45,5 +49,6 @@ export async function changeMatchOn(
   return (change) => {
     shown = { ...shown, ...change };
     resends.at(-1)?.();
+    viewResends.at(-1)?.();
   };
 }
