@@ -179,6 +179,7 @@ Written by the starter (2027-01-02). Weekly usage at the start: 94 % shown, in a
 | Builder, item 1 | 17.7 | 214 k | 31 | done |
 | Builder, item 2 | 11.9 | 173 k | 23 | done |
 | Builder, item 3 | 51.4 | 252 k | 54 | done |
+| Builder, item 4 | 38.9 | 249 k | 51 | done |
 
 **For the deployer:** follow "Deploying" in `docs/plan/README.md`.
 
