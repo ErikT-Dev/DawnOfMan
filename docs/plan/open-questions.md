@@ -7396,3 +7396,12 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   2. **The three sentences** on the grey button: "You have done nothing this turn that can be taken back." (`nothing_to_undo`), "Your last action revealed something new, so it stays." (`undo_revealed`) and "Your last action involved another player, or a player has left since, so it stays." (`undo_other_player`).
      Option: a sentence of its own for a player who has left, which needs a fourth reason.
 - **Where:** `src/client/BottomBar.tsx`, `src/client/REASON_TEXTS.ts`, items 1 and 4 of phase 21.
+
+## Q254. Settled while the engine learned to take actions back
+
+- **From:** the builder of item 1 of phase 21 (2027-01-02), from the spec and the engine.
+- **Questions and solutions.** Point 1 is **hard to undo** (it is the saved form of Q252.9); the other is easy to undo:
+  1. **What is kept for each action.** The player's whole tribe and the hexes the action changed, as they were before. No action that can be taken back changes the decks, the card row or the discards, so these are not kept; an action that changes one of them stays done, as one that revealed something. The longest
+     turns of the simulator make the room's saved row 120 KB in place of 27 (the limit is 512), and the server's time per action stays 3 of 10 ms. Option: only the values of the tribe that changed, which is smaller, but needs a list of every value a tribe has, and one forgotten in it would not come back.
+  2. **Another player leaves before the player has done anything in the turn,** or after they took everything back. Undo then says that there is nothing to take back, since UN2.5 names that first. Option: say that a player has left.
+- **Where:** `src/rules/withUndoRecorded.ts`, `undoStopReasonOf.ts`, `undoLastAction.ts`, `src/server/SAVED_ROOM_STATE_SCHEMA.ts`.

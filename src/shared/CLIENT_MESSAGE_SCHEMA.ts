@@ -81,6 +81,7 @@ export const CLIENT_MESSAGE_SCHEMA: v.GenericSchema<unknown, ClientMessage> = v.
   v.object({ ...ACTION_ENVELOPE_ENTRIES, type: v.literal("influence_to_craft") }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, ...SPEND_EXPERIENCE_INTENT_ENTRIES }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, type: v.literal("clear_marks") }),
+  v.object({ ...ACTION_ENVELOPE_ENTRIES, type: v.literal("undo") }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, ...MAKE_ROOM_INTENT_ENTRIES }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, ...LOSE_UNIT_INTENT_ENTRIES }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, ...ESCAPE_INTENT_ENTRIES }),

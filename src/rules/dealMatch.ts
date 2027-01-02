@@ -7,6 +7,7 @@ import { dealCards } from "./dealCards";
 import type { DealtMatch } from "./DealtMatch";
 import { nextSeedOf } from "./nextSeedOf";
 import type { PlayerCount } from "./PlayerCount";
+import { EMPTY_UNDO_RECORD } from "./EMPTY_UNDO_RECORD";
 import { REAL_CLOCK_SCALE } from "./REAL_CLOCK_SCALE";
 import { scaledMs } from "./scaledMs";
 import { shuffled } from "./shuffled";
@@ -44,7 +45,7 @@ export function dealMatch(
     return startHexes === undefined ? [] : [startingTribe(seat, startHexes, clockScale)];
   });
   return {
-    state: { round: 1, turn: 1, hexes: island.hexes, tribes, ...dealCards(rng), waitingChoice: null, queuedChoices: [], attackAwaitingEscape: null, scouting: null, endOfTurnStepsLeft: null, winners: null, turnClock: { usedMs: 0, runningSince: startedAt }, timedOutSeats: [], choiceClockStartedAt: null, choiceClockUsedMs: 0, turnFreeAgainMs: 0, closedAt: null, randomChoiceSeed: nextSeedOf(rng), clockScale },
+    state: { round: 1, turn: 1, hexes: island.hexes, tribes, ...dealCards(rng), waitingChoice: null, queuedChoices: [], attackAwaitingEscape: null, scouting: null, endOfTurnStepsLeft: null, winners: null, turnClock: { usedMs: 0, runningSince: startedAt }, timedOutSeats: [], choiceClockStartedAt: null, choiceClockUsedMs: 0, turnFreeAgainMs: 0, closedAt: null, randomChoiceSeed: nextSeedOf(rng), clockScale, undoRecord: EMPTY_UNDO_RECORD },
     turnOrder,
     openingSeed: nextSeedOf(rng),
   };

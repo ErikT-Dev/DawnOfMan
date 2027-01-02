@@ -1,12 +1,9 @@
 import type { Seat } from "../shared/Seat";
 import type { GameState } from "./GameState";
 import { hasOwnClock } from "./hasOwnClock";
+import { hasTurnPassed } from "./hasTurnPassed";
 import { stopTurnClock } from "./stopTurnClock";
 import { withChoiceTimeCharged } from "./withChoiceTimeCharged";
-
-function hasTurnPassed(before: GameState, after: GameState): boolean {
-  return after.winners === null && (after.turn !== before.turn || after.round !== before.round);
-}
 
 function withAnsweredChoiceCharged(before: GameState, after: GameState, at: number): GameState {
   const choice = before.waitingChoice;

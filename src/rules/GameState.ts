@@ -7,6 +7,7 @@ import type { MapHex } from "./MapHex";
 import type { Scouting } from "./Scouting";
 import type { Tribe } from "./Tribe";
 import type { TurnClock } from "./TurnClock";
+import type { UndoRecord } from "./UndoRecord";
 
 export type GameState = {
   readonly round: number;
@@ -36,4 +37,5 @@ export type GameState = {
   readonly closedAt: number | null;
   readonly randomChoiceSeed: number;
   readonly clockScale: number;
+  readonly undoRecord: UndoRecord;
 };

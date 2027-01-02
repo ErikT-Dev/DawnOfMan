@@ -82,12 +82,13 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 The numbers in brackets point to `docs/plan/open-questions.md`. The first line is **hard to undo**; the others are easy to undo.
 
 - **Hard to undo. The saved match keeps what each action of the turn changed**, so that it can be put back, also after the match was closed. Matches and saved games from before the deploy go on, and Undo works in them from
-  the next action. Option: play the earlier actions again at each Undo, which fails when the site's rules change in between. Shows up nowhere. (Q252.9)
+  the next action. Option: play the earlier actions again at each Undo, which fails when the site's rules change in between. Shows up nowhere. For each action it keeps your whole tribe and the changed hexes as they were, which makes the saved match up to 120 KB in place of 27 (limit 512). Option: only the changed values, with a list that must never miss one. (Q252.9, Q254.1)
 - **Scouting and taking or drawing a discovery card cannot be taken back**, taking a card not even when no new card turns up. Option: look each time. (Q252.1)
 - **Attacking, stealing, a meeting that gives another tribe something, and recovering a hex with another tribe's counter cannot be taken back.** Trading, building, moving and exhausting can. Option: trading and exhausting cannot either. (Q252.2)
 - **A scouting counts as one action, and must be finished before Undo works.** Option: none needed; its first hex already shows something new. (Q252.3)
 - **Your own order of units and settlements is not changed by Undo.** Option: changing the order can be taken back too. (Q252.5)
 - **When another player leaves the match during your turn, what you did before that stays.** Option: work out what could still be taken back. (Q252.7)
+- **If you have done nothing yet when another player leaves, Undo says there is nothing to take back.** Option: say that a player has left. (Q254.2)
 - **The other players see on your tribe's card how many actions you have taken back this turn**, not which. Option: name the action. (Q252.8)
 - **An Undo counts toward the 2,000 actions of the day, and so does the action it took back**, because both are saved. Option: count neither. (Q252.13)
 - **Victory points scored by an action go back with it.** Option: none. The check that points never drop leaves out an Undo. (Q252.15)
@@ -118,7 +119,7 @@ Written by the starter (2027-01-02). Weekly usage at the start: 94 % shown, in a
 - Figures before this phase: `state-row-size` 27 of 512 KB, `saved-match-size` 0.26 of 1 MB, `server-cpu-per-action` 3 of 10 ms, `check-time` 4.09 of 5 minutes, `game-screen-code` 452 of 600 KB. Run nothing beside the full check. No limit is raised.
 - `tools/harness/`, `tools/simulator/` and `harness/required.yaml` are protected (WF-04): one line each under For the owner's approval.
 
-- [ ] **1 The engine takes an action back** (large). UN1.1 to UN1.6, UN2.1 to UN2.5, Q252.1 to Q252.9.
+- [x] **1 The engine takes an action back** (large). UN1.1 to UN1.6, UN2.1 to UN2.5, Q252.1 to Q252.9.
   - `undo` is a message without fields: add it to `TYPE_ONLY_INTENT_TYPES.ts`, and a branch in `src/rules/apply.ts`. The three new codes go into `REASON_CODES.ts`; every record over the codes (`REASON_TEXTS.ts` in the client) then needs its sentence (Q253.2).
   - `GameState` gets one new part, absent or empty in a new turn: the steps that can be taken back, each with what the action changed **as it was before**, the reason why nothing before the first step can be taken back, and the count of actions taken back this turn. Nothing of it is ever in a view but the count and the reason.
   - Put `before` and `after` side by side in one place around `applyActionOrAnswer` and `shareUnlockedPartsOfMeetingTribes` in `apply`, not in each action. What stays done (UN2) follows from that comparison, with the action's type where the state does not show it: a hex newly face up, a deck or `randomChoiceSeed` or `eventShuffleSeed`
@@ -128,6 +129,11 @@ Written by the starter (2027-01-02). Weekly usage at the start: 94 % shown, in a
   - `make_room`, `uncover` and `finish_scouting` belong to the action before them (UN1.3); a choice answered in the morning belongs to none (UN1.4). `change_order`, `close_match` and `continue_match` leave the steps alone. `leave_match` of another seat empties them with `undo_other_player`, but only in the turn of a player who stays.
   - `isHexInSight`, `isOutOfTime` and the order of checks in `apply` stay as they are; Undo comes after them. During a scouting or a choice it is refused with `choice_waiting`, where other actions get `invalid_choice` today.
   - Engine tests for what the scenarios do not reach: a build, an upgrade, a domestication, an adopted tradition, a mastered card that raises the age, a pay and a choose_later, each taken back; coverage counts the engine project only (`docs/plan/proposed-rules.md`).
+  - **Done (2027-01-02).** `GameState.undoRecord` (`steps`, `stopReason`, `takenBackCount`), written by `withUndoRecorded.ts` around every accepted action in `apply`; `undoLastAction.ts` takes the last step back. 42 of the 49 scenarios pass; the other 7 read the view (item 2).
+  - Differs: a step holds the whole tribe and no shared fields (Q254.1). A card taken, drawn or stolen and another tribe's counter are found by the comparison alone; only `attack` is asked by its type. No action that can be taken back opens a choice today, so the rule for that (UN1.3) has an engine test with a made-up choice.
+  - For later items, **2:** the types and `saved-state-loads` needed some of it already: `undo` is in `CLIENT_MESSAGE_TYPES.ts`, `CLIENT_MESSAGE_SCHEMA.ts`, `GAME_ACTION_SCHEMA.ts` and `pendingIntentText.ts`, and `undoRecord` in `SAVED_ROOM_STATE_SCHEMA.ts` with an empty default. Still to do: `PROTOCOL_VERSION` 18, the count and the check in the view
+    (`findUndoRejection.ts` gives the reason), `whyNotForThen.ts`, `taken_back`, and the test with an old saved match, whose fixture must come from master (`git show` or a worktree). `undoRecord.steps` and `stopReason` must never be in a view.
+  - For later items, **3:** `state-row-size` is 120 of 512 KB, `server-cpu-per-action` 3.03 of 10 ms, `check-time` 4.09 of 5 minutes. After an Undo the state equals the one before the action but for `undoRecord`, the clocks, every `timeBankMs` and every `pieceOrder`.
 - [ ] **2 Saved, sent and played back** (large). UN3.1 to UN3.4, Q252.8 to Q252.14. Needs 1.
   - `PROTOCOL_VERSION` 18. The view: the count of actions taken back in `sharedViewOf.ts` (every player sees it, so every version rises with it, MP-04), and `undo` among the checks of `actionChecksOf.ts`, `ACTION_CHECKS_SCHEMA.ts` and `NO_ACTION_CHECKS.ts`.
   - `GAME_ACTION_SCHEMA.ts` (the log) and `SAVED_ROOM_STATE_SCHEMA.ts`: the new part with `v.optional` and an empty default, as `turnFreeAgainMs` has. `SAVE_SCHEMA_VERSION` stays 10. A test loads a match saved by the version that is live now, in the middle of a turn, and uses Undo in it (beside `migratedMatch.test.ts`);

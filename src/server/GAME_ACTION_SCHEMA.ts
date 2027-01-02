@@ -69,6 +69,7 @@ export const GAME_ACTION_SCHEMA: v.GenericSchema<unknown, GameAction> = v.varian
   v.object({ type: v.literal("influence_to_craft"), ...LOGGED_ENTRIES }),
   v.object({ ...SPEND_EXPERIENCE_INTENT_ENTRIES, ...LOGGED_ENTRIES }),
   v.object({ type: v.literal("clear_marks"), ...LOGGED_ENTRIES }),
+  v.object({ type: v.literal("undo"), ...LOGGED_ENTRIES }),
   v.object({ ...MAKE_ROOM_INTENT_ENTRIES, ...LOGGED_ENTRIES }),
   v.object({ ...LOSE_UNIT_INTENT_ENTRIES, ...LOGGED_ENTRIES }),
   v.object({ ...ESCAPE_INTENT_ENTRIES, ...LOGGED_ENTRIES }),

@@ -1,5 +1,6 @@
 import { cardsFromGiven } from "./cardsFromGiven";
 import { dealMatch } from "./dealMatch";
+import { EMPTY_UNDO_RECORD } from "./EMPTY_UNDO_RECORD";
 import { EXHAUSTION_COUNTERS } from "./EXHAUSTION_COUNTERS";
 import type { GameState } from "./GameState";
 import type { GivenHex } from "./GivenHex";
@@ -112,5 +113,6 @@ export function createStateFromGiven(given: GivenMatch): GameState {
     closedAt: null,
     randomChoiceSeed: start.randomChoiceSeed,
     clockScale: start.clockScale,
+    undoRecord: EMPTY_UNDO_RECORD,
   };
 }

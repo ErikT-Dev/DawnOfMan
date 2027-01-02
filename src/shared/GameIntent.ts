@@ -29,6 +29,7 @@ import type { StealCardIntent } from "./StealCardIntent";
 import type { TakeCardIntent } from "./TakeCardIntent";
 import type { TradeIntent } from "./TradeIntent";
 import type { TrainIntent } from "./TrainIntent";
+import type { UndoIntent } from "./UndoIntent";
 import type { UpgradeIntent } from "./UpgradeIntent";
 import type { UseAbilityIntent } from "./UseAbilityIntent";
 
@@ -65,4 +66,5 @@ export type GameIntent =
   | LoseUnitIntent
   | EscapeIntent
   | ChangeOrderIntent
+  | UndoIntent
   | EndTurnIntent;

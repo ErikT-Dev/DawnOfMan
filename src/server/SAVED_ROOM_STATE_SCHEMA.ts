@@ -1,5 +1,7 @@
 import * as v from "valibot";
+import { EMPTY_UNDO_RECORD } from "../rules/EMPTY_UNDO_RECORD";
 import { END_OF_TURN_STEP_NAMES } from "../rules/END_OF_TURN_STEP_NAMES";
+import { UNDO_STOP_REASONS } from "../rules/UNDO_STOP_REASONS";
 import { ATTACK_INTENT_ENTRIES } from "../shared/ATTACK_INTENT_ENTRIES";
 import { EVENT_CARDS } from "../shared/EVENT_CARDS";
 import { EXTRA_TYPES } from "../shared/EXTRA_TYPES";
@@ -21,21 +23,29 @@ const ATTACK_AWAITING_ESCAPE_SCHEMA = v.object({
   isAttackerUnitLossDue: v.boolean(),
 });
 
+const HEXES_SCHEMA = v.array(
+  v.object({
+    at: HEX_KEY_SCHEMA,
+    hex: COUNT_SCHEMA,
+    land: v.picklist(LAND_TYPES),
+    forage: v.picklist(FORAGE_TYPES),
+    extra: v.picklist(EXTRA_TYPES),
+    isFaceUp: v.boolean(),
+    exhaustedBy: v.nullable(SEAT_SCHEMA),
+    isRecovered: v.boolean(),
+  }),
+);
+
+const UNDO_RECORD_SCHEMA = v.object({
+  steps: v.array(v.object({ tribe: TRIBE_SCHEMA, hexes: HEXES_SCHEMA })),
+  stopReason: v.nullable(v.picklist(UNDO_STOP_REASONS)),
+  takenBackCount: COUNT_SCHEMA,
+});
+
 const GAME_STATE_SCHEMA = v.object({
   round: COUNT_SCHEMA,
   turn: SEAT_SCHEMA,
-  hexes: v.array(
-    v.object({
-      at: HEX_KEY_SCHEMA,
-      hex: COUNT_SCHEMA,
-      land: v.picklist(LAND_TYPES),
-      forage: v.picklist(FORAGE_TYPES),
-      extra: v.picklist(EXTRA_TYPES),
-      isFaceUp: v.boolean(),
-      exhaustedBy: v.nullable(SEAT_SCHEMA),
-      isRecovered: v.boolean(),
-    }),
-  ),
+  hexes: HEXES_SCHEMA,
   tribes: v.array(TRIBE_SCHEMA),
   decks: v.array(v.array(COUNT_SCHEMA)),
   deckInPlay: COUNT_SCHEMA,
@@ -60,6 +70,7 @@ const GAME_STATE_SCHEMA = v.object({
   closedAt: v.optional(v.nullable(COUNT_SCHEMA), null),
   randomChoiceSeed: COUNT_SCHEMA,
   clockScale: v.number(),
+  undoRecord: v.optional(UNDO_RECORD_SCHEMA, EMPTY_UNDO_RECORD),
 });
 
 export const SAVED_ROOM_STATE_SCHEMA: v.GenericSchema<unknown, SavedRoomState> = v.object({

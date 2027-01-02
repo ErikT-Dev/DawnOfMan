@@ -53,10 +53,12 @@ import { tradeWithTribe } from "./tradeWithTribe";
 import { trainUnit } from "./trainUnit";
 import type { TurnAction } from "./TurnAction";
 import { turnInfluenceIntoCraft } from "./turnInfluenceIntoCraft";
+import { undoLastAction } from "./undoLastAction";
 import { useAbility } from "./useAbility";
 import { withClocksSettled } from "./withClocksSettled";
 import { withNextQueuedChoice } from "./withNextQueuedChoice";
 import { withStrengthOfNewTechs } from "./withStrengthOfNewTechs";
+import { withUndoRecorded } from "./withUndoRecorded";
 
 function applyWhileChoiceWaits(
   state: GameState,
@@ -213,6 +215,17 @@ function applyActionOrAnswer(state: GameState, action: TurnAction): Result<GameS
   return answered.ok ? { ok: true, value: withNextQueuedChoice(answered.value) } : answered;
 }
 
+function withMeetingsAndUndo(
+  before: GameState,
+  after: GameState,
+  { type }: GameAction,
+): Result<GameState, ReasonCode> {
+  return {
+    ok: true,
+    value: withUndoRecorded(before, shareUnlockedPartsOfMeetingTribes(after), type),
+  };
+}
+
 export function apply(state: GameState, action: GameAction): Result<GameState, ReasonCode> {
   if (state.winners !== null) {
     return { ok: false, error: "game_over" };
@@ -221,7 +234,7 @@ export function apply(state: GameState, action: GameAction): Result<GameState, R
     return { ok: true, value: continueMatch(state, action.receivedAt) };
   }
   if (action.type === "leave_match") {
-    return { ok: true, value: shareUnlockedPartsOfMeetingTribes(leaveMatch(state, action)) };
+    return withMeetingsAndUndo(state, leaveMatch(state, action), action);
   }
   if (state.closedAt !== null) {
     throw new Error(`a closed match takes no ${action.type}`);
@@ -231,7 +244,7 @@ export function apply(state: GameState, action: GameAction): Result<GameState, R
   }
   if (action.type === "time_out") {
     const timedOut = choiceDeadlineOf(state) === null ? timeOutTurn(state, action) : timeOutChoice(state, action);
-    return { ok: true, value: shareUnlockedPartsOfMeetingTribes(timedOut) };
+    return withMeetingsAndUndo(state, timedOut, action);
   }
   if (action.type === "change_order") {
     return changeOrder(state, action);
@@ -239,13 +252,15 @@ export function apply(state: GameState, action: GameAction): Result<GameState, R
   if (isOutOfTime(state, action.by, action.receivedAt)) {
     return { ok: false, error: "out_of_time" };
   }
+  if (action.type === "undo") {
+    return undoLastAction(state, action.by);
+  }
   const applied = applyActionOrAnswer(state, action);
   return applied.ok
-    ? {
-        ok: true,
-        value: shareUnlockedPartsOfMeetingTribes(
-          withClocksSettled(state, applied.value, action.receivedAt),
-        ),
-      }
+    ? withMeetingsAndUndo(
+        state,
+        withClocksSettled(state, applied.value, action.receivedAt),
+        action,
+      )
     : applied;
 }

@@ -83,4 +83,7 @@ export const REASON_CODES = [
   "piece_in_use",
   "game_over",
   "out_of_time",
+  "nothing_to_undo",
+  "undo_revealed",
+  "undo_other_player",
 ] as const;

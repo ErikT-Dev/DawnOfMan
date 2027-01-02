@@ -97,6 +97,10 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
     "A settlement is built on a food hex that is not exhausted, with no settlement on it and no village or city on it or next to it; an upgrade needs your tribe's settlement or village on the hex.",
   game_over: "The match is over.",
   out_of_time: "Your time ran out before this arrived.",
+  nothing_to_undo: "You have done nothing this turn that can be taken back.",
+  undo_revealed: "Your last action revealed something new, so it stays.",
+  undo_other_player:
+    "Your last action involved another player, or a player has left since, so it stays.",
   piece_in_use:
     "Your tribe already has a settlement of that level: it has one piece of each level.",
   nothing_to_master:
