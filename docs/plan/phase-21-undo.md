@@ -101,6 +101,7 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - **After Undo the unit that is put back, untapped, given back a move or made untrained is selected; after trading, exhausting and the like the selection stays**, because those use up no unit. UI2.7 now says so. Option: the match remembers the unit of every action. (Q256.1)
 - **On windows narrower than 1600 pixels Undo stands below Traditions**, so that "Your tribe" keeps its width. Option: all in one row, where a large tribe shows icons sooner. (Q256.2)
 - **A press on Undo does nothing while the answer to the last action is on its way**, a fraction of a second. Option: send it as soon as the answer is there. (Q256.3)
+- **The tribes panel scrolls to "Took back 2 actions" each time the number rises**, because on the smallest screen it shows little more than one tribe's card at a time. Option: no scrolling; the player scrolls to look. (Q257)
 
 **Protected files** (WF-04). The helper that changes one writes its line here.
 
@@ -164,10 +165,13 @@ Written by the starter (2027-01-02). Weekly usage at the start: 94 % shown, in a
   - Browser tests: undo a move and a forage, the three grey sentences, by mouse and keyboard, at the three sizes; axe.
   - **Done (2027-01-02).** `UndoButton.tsx`; the selection in `selectionAfterUndo.ts`, called by `tileSelectionAfter.ts`. Room to spare in "Your tribe" with a unit selected, before it shows less (this computer): 48 px at 1280x720, 38 at 1920x1080 and 40 at 2560x1440 with 6 units and 3 settlements. Full check green: 4.25 of 5 minutes; `game-screen-code` 453 of 600 KB.
   - Differs: below 1600 px wide Undo stands below Traditions (Q256.2); which unit counts as having acted is sharper in UI2.7 (Q256.1).
-  - For later items, **5:** `e2e/undo.spec.ts` has the helpers for two watched windows, a move and a forage by mouse, and `actAndWait`. `STAT_WORDS.ts` puts the Action icon before every "action" that is the stat; "last action" is left out, and "Took back 1 action" has to be left out too (UN1.1: Undo is no Action). **Finisher:** every picture of the game screen in `harness/screens/` now has the Undo button; only those of `undo`, `yourTribe`, `greyedOutButtons`, `turnFlow`, `traditions` and `upkeep` are retaken.
-- [ ] **5 What the others see** (small). UI2.4, UN3.1. Needs 2.
+  - For later items, **5:** `e2e/undo.spec.ts` has the helpers for one watched window (the player to act), a move and a forage by mouse, and `actAndWait`. `STAT_WORDS.ts` puts the Action icon before every "action" that is the stat; "last action" is left out, and "Took back 1 action" has to be left out too (UN1.1: Undo is no Action). **Finisher:** every picture of the game screen in `harness/screens/` now has the Undo button; only those of `undo`, `yourTribe`, `greyedOutButtons`, `turnFlow`, `traditions` and `upkeep` are retaken.
+- [x] **5 What the others see** (small). UI2.4, UN3.1. Needs 2.
   - "Took back 1 action" or "Took back 2 actions" on the card of the tribe whose turn it is (`TribeCard.tsx`, `tribeCardLine.ts`), in words a screen reader announces when they change. It may not push the card's other lines out of place with 4 tribes at 1280x720.
   - A browser test with 2 windows: one player undoes, the other sees the match as before and the words, and after the turn they are gone.
+  - **Done (2027-01-02).** `TakenBackCount.tsx`, at the end of the card's last line (on a line of its own at 1280x720, and at any size when the line is full), in a live region that is always on the card. Width to spare beside "Took back 12 actions" (this computer): 63 px at 1280x720, 153 at 1920x1080 and 205 at 2560x1440. The full check is green: 4.36 of 5 minutes, `game-screen-code` 453 of 600 KB.
+  - Differs: the tribes panel scrolls to the words each time the number rises, because at 1280x720 with Find on the map open it shows little more than one card (Q257, UI2.4). The card with the words is one line higher, so the cards below it move down by that line; the card's own other lines stay.
+  - For later items: `matchAt` now also gives `otherPage`, the other player's window; the four players with the longest names are in `e2e/FOUR_PLAYERS.ts`. **Finisher:** the new pictures are in `harness/screens/undo.spec.ts/`. `closeVoteAndLeaving.spec.ts` (four tribes, 1920x1080) failed once locally on a page that had not loaded, and passed when run again; no cause was found, so watch it in the branch check.
 
 ### Finish
 
