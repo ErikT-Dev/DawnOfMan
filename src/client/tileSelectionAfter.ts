@@ -1,20 +1,15 @@
 import type { PlayerView } from "../shared/PlayerView";
 import { canUnitActOn } from "./canUnitActOn";
 import { firstUnitOfTurn } from "./firstUnitOfTurn";
+import { isOwnTurn } from "./isOwnTurn";
+import { isSameOwnTurn } from "./isSameOwnTurn";
 import { nextUnitInLine } from "./nextUnitInLine";
+import { selectionAfterUndo } from "./selectionAfterUndo";
 import type { TileSelection } from "./TileSelection";
 import { tileSelectionAt } from "./tileSelectionAt";
 import { tileSelectionPickedAt } from "./tileSelectionPickedAt";
 
 type SelectedUnit = Extract<TileSelection, { readonly kind: "unit" }>;
-
-function isOwnTurn({ turn, seat, winners }: PlayerView): boolean {
-  return turn === seat && winners === null;
-}
-
-function isSameOwnTurn(before: PlayerView, view: PlayerView): boolean {
-  return isOwnTurn(before) && isOwnTurn(view) && view.round === before.round;
-}
 
 function selectionInTurnOf(
   selection: TileSelection | null,
@@ -64,6 +59,10 @@ export function tileSelectionAfter(
   before: PlayerView | null,
   view: PlayerView,
 ): TileSelection | null {
+  const afterUndo = before === null ? null : selectionAfterUndo(lastSelection, before, view);
+  if (afterUndo !== null) {
+    return afterUndo;
+  }
   const selection = selectionInTurnOf(lastSelection, before, view);
   const { scouting } = view.own;
   if (scouting !== null) {

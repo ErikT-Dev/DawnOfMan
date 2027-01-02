@@ -7,9 +7,11 @@ import styles from "./GameScreen.module.css";
 import type { GameStore } from "./GameStore";
 import type { GameStoreState } from "./GameStoreState";
 import type { GameWindow } from "./GameWindow";
+import { isAnswerAwaited } from "./isAnswerAwaited";
 import { isStillPlaying } from "./isStillPlaying";
 import { tribeOrderOf } from "./tribeOrderOf";
 import { TurnControls } from "./TurnControls";
+import { UndoButton } from "./UndoButton";
 
 type Props = {
   readonly view: PlayerView;
@@ -45,16 +47,28 @@ export function BottomBar(props: Props): ReactElement {
           onToggleWindow("discoveries");
         }}
       />
-      <button
-        type="button"
-        className={styles["barButton"]}
-        aria-expanded={openWindow === "traditions"}
-        onClick={() => {
-          onToggleWindow("traditions");
-        }}
-      >
-        Traditions
-      </button>
+      <div className={styles["barPair"]}>
+        <button
+          type="button"
+          className={styles["barButton"]}
+          aria-expanded={openWindow === "traditions"}
+          onClick={() => {
+            onToggleWindow("traditions");
+          }}
+        >
+          Traditions
+        </button>
+        {isPlaying ? (
+          <UndoButton
+            view={view}
+            onUndo={() => {
+              if (!isAnswerAwaited(props.state)) {
+                choices.send({ type: "undo" });
+              }
+            }}
+          />
+        ) : null}
+      </div>
       {isPlaying ? (
         <EndTurnButton
           view={view}

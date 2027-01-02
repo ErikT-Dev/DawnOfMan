@@ -47,6 +47,9 @@ describe("StatText", () => {
     expect(iconsIn("units of the kind that action needs")).toEqual([
       ["units of the kind that action needs", null],
     ]);
+    expect(iconsIn("Taking back your last action.")).toEqual([
+      ["Taking back your last action.", null],
+    ]);
     expect(iconsIn("-1 Action")).toEqual([["-1 Action", "Action"]]);
   });
 

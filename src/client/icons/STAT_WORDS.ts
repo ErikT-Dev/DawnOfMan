@@ -17,7 +17,7 @@ export const STAT_WORDS: ReadonlyArray<StatWord> = [
   { pattern: "upkeep(?: level| cost)?", icon: "Upkeep" },
   { pattern: "(?:mastered ages|age)", icon: "Age" },
   { pattern: "experience", icon: "Experience" },
-  { pattern: "action(?! needs)", icon: "Action" },
+  { pattern: "(?<!last )action(?! needs)", icon: "Action" },
   { pattern: "craft", icon: "Craft" },
   { pattern: "ideas?", icon: "Idea" },
   { pattern: "mountain(?! belt)", icon: "Mountain" },

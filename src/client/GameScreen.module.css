@@ -764,6 +764,10 @@
   color: var(--colour-heading);
 }
 
+.barPair {
+  display: contents;
+}
+
 .barButton,
 .endTurn {
   display: inline-flex;
@@ -889,6 +893,21 @@
   .endTurn {
     gap: var(--space-tiny);
     padding: 0 var(--space-small);
+  }
+
+  .barPair {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .barPair > .barButton {
+    justify-content: center;
+  }
+
+  .barPair > .barButton:not(:only-child) {
+    min-height: 40px;
   }
 
   .barCount {

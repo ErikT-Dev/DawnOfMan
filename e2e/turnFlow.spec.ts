@@ -1,7 +1,6 @@
 import { expect, type Browser, type Locator, type Page } from "@playwright/test";
 import type { OwnPiece } from "../src/shared/OwnPiece";
 import type { PlayerView } from "../src/shared/PlayerView";
-import type { UnitActionType } from "../src/shared/UnitActionType";
 import { checkScreen } from "./checkScreen";
 import { endTurn } from "./endTurn";
 import { inTurnOrder } from "./inTurnOrder";
@@ -19,6 +18,7 @@ import { test } from "./test";
 import { tilesToChoose } from "./tilesToChoose";
 import { tribeList } from "./tribeList";
 import { unitButtonsOnMap } from "./unitButtonsOnMap";
+import { unitThatCan } from "./unitThatCan";
 import { unitToLoseOn } from "./unitToLoseOn";
 import type { WatchedPlayer } from "./WatchedPlayer";
 import { WorkerTraffic } from "./WorkerTraffic";
@@ -39,14 +39,6 @@ async function startWatchedMatch(
   await startMatch(ann, bob);
   const [first] = await inTurnOrder(ann, bob);
   return first.page === ann.page ? [ann, bob] : [bob, ann];
-}
-
-function pieceThatCan(view: PlayerView, action: UnitActionType): OwnPiece | undefined {
-  const { pieces, actionChecks } = view.own;
-  const able = actionChecks.units.filter(({ actions }) =>
-    actions.some((offered) => offered.action === action && offered.check.kind === "possible"),
-  );
-  return pieces.find(({ kind, at }) => kind === "unit" && able.some(({ unit }) => unit === at));
 }
 
 function selectionAfterActingWith({ own }: PlayerView, id: number): number {
@@ -147,7 +139,7 @@ test("the selection goes with a unit that moves, and on to the next unit in line
 
   await test.step("a double click on a tile moves the unit there and leaves it selected", async () => {
     const before = latestViewIn(player.traffic);
-    const mover = pieceThatCan(before, "move");
+    const mover = unitThatCan(before, "move");
     if (mover === undefined) {
       throw new Error("no unit of a new tribe can move");
     }
@@ -158,7 +150,7 @@ test("the selection goes with a unit that moves, and on to the next unit in line
   });
   await test.step("a unit that forages gives the selection to the next one", async () => {
     const before = latestViewIn(player.traffic);
-    const forager = pieceThatCan(before, "forage");
+    const forager = unitThatCan(before, "forage");
     if (forager === undefined) {
       return;
     }
@@ -208,7 +200,7 @@ test("a turn begins with a unit, leaves an open chat alone, and can be played wi
   });
   await test.step("another unit is selected and acts by keyboard", async () => {
     const before = latestViewIn(player.traffic);
-    const forager = pieceThatCan(before, "forage");
+    const forager = unitThatCan(before, "forage");
     if (forager === undefined) {
       return;
     }
