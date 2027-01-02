@@ -49,8 +49,10 @@ new part of the state may be absent, and then nothing can be taken back (Q252.9)
 
 All with `phase: "21"` in `harness/required.yaml`:
 
-- `undo.yaml`: every rule of `harness/spec/undo.md`, in matches, on the site (the replay record, the daily limit, a match closed
-  and continued, a player who leaves) and with hostile messages (resent, stale, out of turn, out of time).
+- `undo.yaml` (27): taking back one action after the other, what comes back, the clocks and orders, what every player sees, and
+  hostile messages (resent, stale, out of turn, out of time).
+- `undo-refused.yaml` (17): what cannot be taken back and why, and what after it still can.
+- `undo-on-the-site.yaml` (5): a player who leaves, the daily limit, the replay record, and a match closed and continued.
 - Invariants: `undo-puts-everything-back` and `undo-takes-back-nothing-known`. `offered-actions-are-legal`, `replay-is-exact`,
   `saved-state-loads` and `views-hide-hidden-information` cover Undo without a change.
 
@@ -96,7 +98,7 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 **Protected files** (WF-04). The helper that changes one writes its line here.
 
 - `kit.json`: the new spec file `harness/spec/undo.md` is listed, so that its rules are checked for scenarios.
-- `harness/required.yaml`: the scenarios of `undo.yaml` and the invariants `undo-puts-everything-back` and `undo-takes-back-nothing-known` are added with phase 21. No name leaves the list and none moves.
+- `harness/required.yaml`: the 49 scenarios of `undo.yaml`, `undo-refused.yaml` and `undo-on-the-site.yaml` and the invariants `undo-puts-everything-back` and `undo-takes-back-nothing-known` are added with phase 21. No name leaves the list and none moves.
 
 ## Waiting for the owner
 
