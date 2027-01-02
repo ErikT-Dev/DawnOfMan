@@ -7325,3 +7325,10 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      Option: the same words as a tooltip for everyone.
   3. **Spending leaves the Experience window open,** so that several boxes can be used in a row; the number, the boxes and the choice of what to give up follow at once, and a refusal shows inside the window, as in the other windows. Option: close it after each use.
 - **Where:** `src/client/BottomBar.tsx` and the Experience window, items 2 and 4 of phase 20.
+
+## Q249. The colours of the two changed buttons
+
+- **From:** the builder of phase 20, item 2 (2027-01-02), from the check that every text on a panel can be read.
+- **Question:** the approved sketch makes lavender and terracotta from the ochre button with a filter. On the darkest patches of the texture the dark words (#160d06) then have a contrast of 3.7 and 4.0 to 1, and the brief asks for at least 4.5.
+- **Solution:** the texture's dark patches are lighter, so both are at least 4.5; the hue, the words and the edges are those of the sketch. Easy to undo. Option: the sketch's exact colours, with words that are harder to read.
+- **Where:** `art/button-panels/face.mjs`, `public/button-panels/`.

@@ -83,11 +83,20 @@ The numbers in brackets point to `docs/plan/open-questions.md`. All are easy to 
 - **The Experience window stays open after spending**, so that several boxes can be used in a row. Option: it closes. (Q248.3)
 - **No new scenario**, because no rule of the game changes; browser tests check the screens. (Q247.10)
 
-**Protected files** (WF-04), expected: `tools/harness/MATCH_PICTURES.ts`. The helper that changes one writes its line here.
+- **Lavender and terracotta are a little lighter in their dark patches than in the sketch**, because the dark words on them were too hard to read there (3.7 and 4.0 to 1, where 4.5 is needed). Option: the sketch's exact colours. (Q249)
+
+**Protected files** (WF-04). The helper that changes one writes its line here.
+
+- `tools/harness/MATCH_PICTURES.ts`: the four new pictures of the lavender and terracotta buttons are counted in the budget `match-pictures` (item 2). The limit stays.
 
 ## Waiting for the owner
 
-None. No secret, key, account or dashboard setting is needed, and the rulebook page on claude.ai need not be published again: it does
+- [ ] **Port 1723 on this computer is reserved by Windows** (found 2027-01-02, item 1). `npm run check` fails at `npm run test`, in `tools/check/holdBlockedPorts.test.ts` only, because Windows has set aside the ports 1721 to 1820 and refuses
+  1723 to every program. The project's code is not the cause and the test is not changed for it, as with port 2049 in phase 19. Items can still be built; the check cannot be green here until the port is free.
+  - Steps: restart the computer. If the port is still reserved, open a terminal as administrator and run `net stop winnat`, then `net start winnat`; this briefly interrupts the network of virtual machines and containers.
+  - Check: `netsh int ipv4 show excludedportrange protocol=tcp` shows no range with 1723 in it, and `npx vitest run --project engine tools/check/holdBlockedPorts` passes.
+
+No secret, key, account or dashboard setting is needed, and the rulebook page on claude.ai need not be published again: it does
 not show `screens.md` or the experience icon, and the pictures and design tokens it uses do not change.
 
 ## Progress
@@ -108,12 +117,17 @@ Written by the starter (2027-01-02). Weekly usage at the start: 89 % (shown in a
   - UI2.2: the fog fills the screen and the cave wall goes. The limit of the map speaks of "what lies outside the map" and "the outer shape of the fog": say what the map's area is now (Q247.7), with the same numbers. "Zoomed out, the whole fog fits" too.
   - UI2.6: Action, Influence and Craft a third each, then Strength and Experience half each, then the hex upgrades; units and settlements only on another tribe's board; then tile bonuses, Learnings, board actions, the other lines. The two windows get a paragraph each, as the Upkeep window has.
   - UI2.7: both button colours. UI2.9: the experience icon. UI2.12 needs no change. The cave wall of the lobby (UI3) stays.
+  - **Built and committed (2027-01-02), not ticked off: the full check waits for port 1723** (under Waiting for the owner), the only test that fails. The steps after it (the other tests, the sizes) passed on their own. When it passes, run `npm run check` and tick this off, with item 2.
 - [ ] **2 The buttons and the card** (small). Points 1 and 2; UI2.1, UI2.4, UI2.7; Q247.1, Q247.2, Q248.1, Q248.2; `approved-turn-done.png`, `card-*.png`.
   - Faces: `BUTTON_FACES` in `art/button-panels/face.mjs` and its edges in `edge.mjs`, painted by `paint_button_panels.mjs`; the looks beside `.main` in `Buttons.module.css`. List the new pictures in `tools/harness/MATCH_PICTURES.ts` (protected: one line under For the owner's
     approval) and in `e2e/expectReadableOnPanels.ts`.
   - Buttons: `BottomBar.tsx`. The view has all it needs: `isTapped` and `isNew` of the units, `resources` of the own tribe, `own.actionChecks.endTurn`, `isStillPlaying`. `ActionButton` takes `explainedBy`.
   - Card: `.tribeWithTurn` in `GameScreen.module.css`, `TribeCard.tsx`; the four colours as tokens beside `--colour-player-*`. The "Board" button, muted words and icons on it stay readable (4.5:1) on all four.
   - Tests: each state of both buttons, in a component test; the four cards in the browser at three sizes (`e2e/withFourTribes.ts`).
+  - **Built and committed (2027-01-02), not ticked off: the full check waits for port 1723**, as for item 1. `e2e/turnColours.spec.ts` passed at the three sizes, `closeVoteAndLeaving` and `turnFlow` at 1920x1080.
+  - Differs: the dark patches of both textures are lighter than in the sketch, for readable words (Q249).
+  - For later items: `ownIdeas.ts`, `isTurnDone.ts` and `hasIdeaToUse.ts` read the view; a button is described in words by a `hidden` text and `aria-describedby` (`DiscoveriesButton.tsx`), as a lit Experience needs. `textsOnPanel.ts` also reads `--panel-shade`, the colour laid over a panel's picture.
+    Screenshots of these browser tests were not committed.
 - [ ] **3 The fog fills the screen** (large). Point 3; UI2.2; Q247.7, Q247.8; `approved-screen.png`, `new-zoomed-out.png`.
   - Now: `Fog.tsx` draws one plane of `FOG_AREA`, `FOG_SHADER.ts` clears it outside the mask, `drawFogSwirls.ts` paints the swirls once into a picture of 2048 px, and `SeaEnd.tsx` lets the outermost water fade into the wall. The wall is the background of `.screen` in `GameScreen.module.css`.
   - The fog must reach every corner of the window at the widest zoom, also in a very wide or high window, and while a tile of the sea shows at the end of the map's area. The mask says "not covered" outside its area: outside the hexagon is fog now.
