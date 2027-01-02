@@ -182,6 +182,18 @@ Written by the starter (2027-01-02). Weekly usage at the start: 89 % (shown in a
 - Screenshots: the 30 spec files that take them ran at the three sizes with 2 workers (55 minutes): 269 passed, 10 failed, all 10 on a wait of 5 seconds or a measurement while the computer was loaded, and all 10 passed when run alone with 1 worker (`island` at 1280x720 and 2560x1440 among them). Committed.
 - `docs/enforcement.md`: no change, no rule gained a check.
 
+#### Review findings
+
+Phase reviewer (2027-01-02): ready after fixes; all 7 points are built as the note and the spec say.
+
+- **R1 (should fix).** "For the owner's approval" lacks a line each for Q248.2 (what a screen reader says for the button colours and a lit Experience), Q250.3 (one plain dark colour under the fog, seen for a moment while the map loads),
+  Q250.4 (the speed measurement no longer drags the whole map, 9e508940) and the changed text of the budget `match-pictures` in `harness/budgets.yaml` (8b581dc1; its limit did not change). WF-19, WF-05.
+- **R2 (should fix, small).** The map's ground colour is written twice: `src/client/map/MAP_GROUND.ts` and `--colour-map-ground` in `designTokens.css`. Read the token with `readDesignToken` in `GameMap.tsx`, as `MapLights.tsx` does, delete `MAP_GROUND.ts` and update Q250's "Where". FE-08, WF-08.
+- **R3 (should fix).** The order of the boards is only partly tested. `PARTS_IN_ORDER` in `e2e/statsPanel.spec.ts` lacks the Strength and Experience buttons and "Hex upgrades"; for another tribe's board (`e2e/tribeBoards.spec.ts`) the plain Experience box, hex upgrades, settlements after units
+  and the lines after them are not checked. A component test with a settlement and an upgrade would do for the second.
+- **R4 (optional).** `src/client/GainList.tsx` is a titled list of rows, not of gains; `TitledRows` would fit (TS-10).
+- **R5 (optional).** The "In combat" section in `src/client/StrengthWindow.tsx` has no `aria-labelledby`, unlike the other sections of both windows.
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
@@ -190,6 +202,7 @@ Written by the starter (2027-01-02). Weekly usage at the start: 89 % (shown in a
 | Builder, items 1 and 2 | 22.0 | 225 k | 44 | partial: built; the check waits for port 1723 |
 | Builder, item 3 | 51.4 | 230 k | 58 | done |
 | Builder, item 4 | 29.5 | 269 k | 51 | done |
+| Finisher | 77.8 | 113 k | 53 | stopped at F1 |
 
 ## Report
 
