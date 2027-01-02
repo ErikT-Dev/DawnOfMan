@@ -175,6 +175,12 @@ Written by the starter (2027-01-02). Weekly usage at the start: 94 % shown, in a
 
 ### Finish
 
+**Finisher (2027-01-02), code at 5624eaf7.** All 49 scenarios and both invariants carry phase 21 in `harness/required.yaml`. Local `npm run check` green (4.4 of 5 minutes, `game-screen-code` 453 of 600 KB); `npm run harness:phase-end` green. Screenshots retaken (the browser tests named in item 4 had theirs). `docs/enforcement.md` needs no change. `closeVoteAndLeaving.spec.ts` passed in every run.
+
+GitHub Check run 53330632348: `check`, `harness` and 8 of 9 browser jobs passed; `browser-tests (2560x1440, 2/3)` failed twice (the run and one rerun), so the branch check is not green.
+
+- **F1. `e2e/matchHistories.spec.ts:31` fails: a history opened over a running match does not show in 5 seconds.** Line 42, right after the click on the other player's name in the tribes panel. On GitHub at 2560x1440 (both attempts) the game screen is still there and no "Match history" region; in the trace of the second attempt the `HistoryScreen` chunks loaded after the click, but no `open_history` request was sent. Locally with `--workers=2` it failed at all three sizes: at 1280x720 the screen stayed on "Opening." although the request had got status 200, with no body read in the trace. Locally with `--workers=1` it passed 19 of 19 (8 repeats at 1280x720 and 2560x1440 and one run each at 1920x1080 and 2560x1440 among them), and it passed on GitHub at 1280x720 and 1920x1080 and on phase 20's run at all sizes. No history code changed in this phase. A guess, not proven: the map keeps the page's one thread busy on a machine without a graphics card, and this run's runners were 30 to 40 % slower than phase 20's (also in tests without a map). The fixer has to find out whether the screen is too slow here or the test waits too short.
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
