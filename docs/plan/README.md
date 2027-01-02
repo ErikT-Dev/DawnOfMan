@@ -56,7 +56,7 @@ The Status column is the one source of truth for each phase's status (`kit/proce
 | 18 | [The new look](phase-18-the-new-look.md) | 3 The look | 17 | done |
 | 19 | [Discoveries, map buttons and upkeep](phase-19-discoveries-map-buttons-and-upkeep.md) | 3 The look | 18 | done |
 | 20 | [Strength, experience and the fog](phase-20-strength-experience-and-the-fog.md) | 3 The look | 19 | done |
-| 21 | [Undo](phase-21-undo.md) | 3 The look | 20 | approved |
+| 21 | [Undo](phase-21-undo.md) | 3 The look | 20 | in progress |
 | 22 | [Readiness](phase-22-readiness.md) | 5 Release | 14, 16, 18, 19, 20, 21 | approved |
 
 Phases run one after another;

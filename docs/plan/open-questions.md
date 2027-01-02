@@ -7387,3 +7387,12 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   18. **What is selected after an Undo.** The unit the action had used, so that the player can go on with it; otherwise the selection stays. Option: always as it was.
   19. **The bots** of test rooms never undo; the simulator's players do, now and then, so that every kind of action is taken back in the checks.
 - **Where:** `docs/plan/phase-21-undo.md`, D20, `harness/spec/undo.md`; the code in phase 21. Readiness is phase 22 from now on.
+
+## Q253. Settled when phase 21 started
+
+- **From:** the starter of phase 21 (2027-01-02), from the code of the game screen and the note.
+- **Questions and solutions.** Both easy to undo:
+  1. **The button.** Undo is an ordinary brown button between Traditions and End turn. It asks nothing first, since the player can take the action again, and it has no key of its own. Like End turn, it is not there after the match or for a player who has left. Option: Ctrl+Z as well, which must then not work in text fields.
+  2. **The three sentences** on the grey button: "You have done nothing this turn that can be taken back." (`nothing_to_undo`), "Your last action revealed something new, so it stays." (`undo_revealed`) and "Your last action involved another player, or a player has left since, so it stays." (`undo_other_player`).
+     Option: a sentence of its own for a player who has left, which needs a fourth reason.
+- **Where:** `src/client/BottomBar.tsx`, `src/client/REASON_TEXTS.ts`, items 1 and 4 of phase 21.

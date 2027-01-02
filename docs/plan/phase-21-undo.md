@@ -1,6 +1,6 @@
 # Phase 21: Undo
 
-Status: approved
+Status: in progress
 
 ## Goal
 
@@ -94,6 +94,8 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - **The rules of Undo are not on the rulebook page**, because it is a help of the site and not a rule of the board game. Option: a section there, published again with your go-ahead. (Q252.16)
 - **The grey button has three sentences**: nothing to take back yet, something new was revealed, another player is involved. Option: one for all. (Q252.17)
 - **After Undo the unit that had acted is selected again.** Option: the selection stays. (Q252.18)
+- **Undo is an ordinary brown button between Traditions and End turn**, without a question first and without a key of its own. Option: Ctrl+Z as well. (Q253.1)
+- **The three sentences are** "You have done nothing this turn that can be taken back.", "Your last action revealed something new, so it stays." and "Your last action involved another player, or a player has left since, so it stays." Option: other words. (Q253.2)
 
 **Protected files** (WF-04). The helper that changes one writes its line here.
 
@@ -102,11 +104,54 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 
 ## Waiting for the owner
 
-Written by the starter.
+Nothing is needed: no secret, key, account or dashboard setting, and the rulebook page on claude.ai does not change (Q252.16).
 
 ## Progress
 
-Written by the starter.
+Written by the starter (2027-01-02). Weekly usage at the start: 94 % shown, in a 2x week (phase 20 ended at 188 in the statistics, where each shown point counts double).
+
+**Order:** 1, 2, 3, 4, 5. Two small jobs for one helper: none; 5 is the only small item, and may go to the helper of 4 if that one ends with room to spare.
+
+**For every builder:**
+- Read the note, `harness/spec/undo.md`, Q252 and Q253 first.
+- The givens of all 49 scenarios were played without their `undo` steps on 2027-01-02, and every step before the Undo was accepted. A scenario that fails is therefore most likely right.
+- Figures before this phase: `state-row-size` 27 of 512 KB, `saved-match-size` 0.26 of 1 MB, `server-cpu-per-action` 3 of 10 ms, `check-time` 4.09 of 5 minutes, `game-screen-code` 452 of 600 KB. Run nothing beside the full check. No limit is raised.
+- `tools/harness/`, `tools/simulator/` and `harness/required.yaml` are protected (WF-04): one line each under For the owner's approval.
+
+- [ ] **1 The engine takes an action back** (large). UN1.1 to UN1.6, UN2.1 to UN2.5, Q252.1 to Q252.9.
+  - `undo` is a message without fields: add it to `TYPE_ONLY_INTENT_TYPES.ts`, and a branch in `src/rules/apply.ts`. The three new codes go into `REASON_CODES.ts`; every record over the codes (`REASON_TEXTS.ts` in the client) then needs its sentence (Q253.2).
+  - `GameState` gets one new part, absent or empty in a new turn: the steps that can be taken back, each with what the action changed **as it was before**, the reason why nothing before the first step can be taken back, and the count of actions taken back this turn. Nothing of it is ever in a view but the count and the reason.
+  - Put `before` and `after` side by side in one place around `applyActionOrAnswer` and `shareUnlockedPartsOfMeetingTribes` in `apply`, not in each action. What stays done (UN2) follows from that comparison, with the action's type where the state does not show it: a hex newly face up, a deck or `randomChoiceSeed` or `eventShuffleSeed`
+    changed, or `take_card`: `undo_revealed`. Another tribe changed (apart from `pieceOrder` and its clock), a choice of another seat, `attack`, `steal_card`, or `recover` of a hex whose `exhaustedBy` is another seat: `undo_other_player`. So a new rule later is blocked by itself when it reveals something.
+  - A step that can be taken back changes only the player's own tribe, hexes and the shared fields beside the decks: keep just those, not the whole state.
+  - Never put back: `timeBankMs`, `turnClock`, `turnFreeAgainMs`, `timedOutSeats`, `choiceClock...`, `closedAt`, and every `pieceOrder`. A piece that is gone leaves the order; `nextPieceId` goes back.
+  - `make_room`, `uncover` and `finish_scouting` belong to the action before them (UN1.3); a choice answered in the morning belongs to none (UN1.4). `change_order`, `close_match` and `continue_match` leave the steps alone. `leave_match` of another seat empties them with `undo_other_player`, but only in the turn of a player who stays.
+  - `isHexInSight`, `isOutOfTime` and the order of checks in `apply` stay as they are; Undo comes after them. During a scouting or a choice it is refused with `choice_waiting`, where other actions get `invalid_choice` today.
+  - Engine tests for what the scenarios do not reach: a build, an upgrade, a domestication, an adopted tradition, a mastered card that raises the age, a pay and a choose_later, each taken back; coverage counts the engine project only (`docs/plan/proposed-rules.md`).
+- [ ] **2 Saved, sent and played back** (large). UN3.1 to UN3.4, Q252.8 to Q252.14. Needs 1.
+  - `PROTOCOL_VERSION` 18. The view: the count of actions taken back in `sharedViewOf.ts` (every player sees it, so every version rises with it, MP-04), and `undo` among the checks of `actionChecksOf.ts`, `ACTION_CHECKS_SCHEMA.ts` and `NO_ACTION_CHECKS.ts`.
+  - `GAME_ACTION_SCHEMA.ts` (the log) and `SAVED_ROOM_STATE_SCHEMA.ts`: the new part with `v.optional` and an empty default, as `turnFreeAgainMs` has. `SAVE_SCHEMA_VERSION` stays 10. A test loads a match saved by the version that is live now, in the middle of a turn, and uses Undo in it (beside `migratedMatch.test.ts`);
+    make its fixture from master before changing the schema.
+  - `tools/harness/`: `whyNotForThen.ts` (`undo`), and `taken_back` in `viewsForThen.ts`. `GAME_STEP_ACTIONS.ts` takes the new type by itself. Then all 49 scenarios pass.
+  - The daily limit: `undo` is not in `ACCEPTED_AT_THE_LIMIT` of `handleActionMessage.ts`.
+- [ ] **3 The simulator takes actions back** (large). Needs 2. `undo-puts-everything-back`, `undo-takes-back-nothing-known`, `scored-points-never-drop` (Q252.15), `offered-actions-are-legal` for Undo.
+  - The Undo steps come from the simulator (`buildSimulatedStep.ts`, `SIMULATED_STEP_KINDS.ts`), never from `src/bots/`, which also plays in test rooms (Q252.19). Seldom enough that matches still end (`simulated-match-ends`, 281 of 400 rounds), and sometimes several in a row.
+  - Keep the state before each action of the turn in the simulator and compare it after the Undo. A tally names every kind of action that was taken back, and a shortfall fails, as `tallyShortfalls.ts` does for other rare things. `playSimulation.ts` and the replay check then cover the log.
+  - Look at `state-row-size`, `server-cpu-per-action` and `check-time` and write them here.
+- [ ] **4 The Undo button** (large). UI2.7, UI2.12, Q252.17, Q252.18, Q253. Needs 2.
+  - `BottomBar.tsx`, beside `EndTurnButton.tsx`, with `ActionButton` and `whyNotText`. The bar must still fit at 1280 px with 2 lines of "Your tribe" (UI1.3). The pending text goes into `pendingIntentText`.
+  - The selection (UI2.7, "A turn goes through the units by itself"): after an Undo the unit that gets back its move or is no longer tapped is selected. Find where the next unit is chosen after an action, and give the Undo its own case there; the pieces of `own.pieces` have lasting ids.
+  - Browser tests: undo a move and a forage, the three grey sentences, by mouse and keyboard, at the three sizes; axe.
+- [ ] **5 What the others see** (small). UI2.4, UN3.1. Needs 2.
+  - "Took back 1 action" or "Took back 2 actions" on the card of the tribe whose turn it is (`TribeCard.tsx`, `tribeCardLine.ts`), in words a screen reader announces when they change. It may not push the card's other lines out of place with 4 tribes at 1280x720.
+  - A browser test with 2 windows: one player undoes, the other sees the match as before and the words, and after the turn they are gone.
+
+### Finish
+
+#### Helper log
+
+| Job | Minutes | Tokens | Tool calls | Result |
+|---|---|---|---|---|
 
 **For the deployer:** follow "Deploying" in `docs/plan/README.md`.
 
