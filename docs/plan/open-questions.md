@@ -7356,3 +7356,34 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   4. **The names Action, Influence and Craft are one pixel smaller in windows narrower than 1600 px,** with their icons (10 px in place of 11). In the approved look "Influence" fills its box to the last pixel, and in a browser on Linux it did not fit (F1 of phase 20). Option: the same size with the boxes closer together,
      which leaves less room to spare.
 - **Where:** `src/client/StatsPanel.module.css`, `strengthTextsFor.ts`, `StrengthWindow.tsx`, `ExperienceWindow.tsx`, `ExperienceActions.tsx`.
+
+## Q252. Settled while phase 21 was planned
+
+- **From:** the planner of phase 21 (2027-01-02), from the owner's note `2027.01.03 - ready.txt`, the spec, the engine and the saved format.
+- **Questions and solutions.** Point 9 is **hard to undo**; the others are easy to undo:
+  1. **Which actions reveal something.** Scouting, as a whole (its hexes turn up), and taking or drawing a discovery card (the row is filled from the deck, or the card comes from it). Taking a card counts always, also in the rare case that the deck is empty and nothing new
+     turns up. No action of a player has a random result today; the rule stands for one that would. Option: look each time whether a new card really turned up.
+  2. **Which actions affect another player.** An attack and stealing a card, always; an action by which another tribe gains something by meeting (AG1.2); and recovering a hex that carries another tribe's exhaustion counter, which goes back to its owner. Moving, building, exhausting a hex and trading
+     change nothing another tribe has (TR1.6), so they can be taken back. Option: count a trade and an exhaustion too.
+  3. **What one press takes back.** One action with the choices the player made in it, such as what to give up for room. A scouting is one action from its first hex to the last move. While it, or any choice, is unfinished, Undo waits for it. Option: take back a half-made choice.
+  4. **The morning is not an action,** nor is a choice the game asks for in it, so Undo begins after it. Option: none; the note says "the beginning of the current turn".
+  5. **The player's own order of pieces** is not an action of the turn (UI2.7): Undo neither takes it back nor counts it, and keeps it. Only a unit whose creation is taken back leaves it. Option: changing the order is a step of Undo.
+  6. **Time.** The clocks go on as if nothing was taken back, also over a close and a continue. Option: none; the note decides it.
+  7. **Another player leaves the match during the turn.** Actions from before that stay, because the map and the discards changed with it. Option: work out which could still be taken back.
+  8. **What the other players see.** The match as it is after the Undo, and on the card of the tribe whose turn it is how many actions it has taken back this turn, until the turn ends. Every action is open anyway (V1.2), so this tells nothing hidden (MP-02). Option: name the action that was
+     taken back, which needs a text for each.
+  9. **How it is kept (hard to undo).** The saved state gets one new part: for each action of the turn that can be taken back, what it changed, as it was before, and why the one before the first cannot be taken back. It is empty in a new turn. Because it may be absent, `SAVE_SCHEMA_VERSION` stays 10, no
+     migration is needed, and matches from before the deploy go on; Undo works in them from their next action. Older code would leave the part out and go on, but it does not know the log's new entry. Option: keep one earlier state and play the other actions
+     again, which would go wrong when a new version of the site changes a rule in the middle of a turn; or play the whole log again at each Undo, which older matches do not allow.
+  10. **The action log and replays** (MP-07). An Undo is an entry of its own in the log, and the action it took back stays in it, so the log is still every accepted action in order and a replay gives the same state. Option: delete the entry, which would lose what really happened and let an old message be taken twice (RM8.3).
+  11. **State versions** (MP-04). An Undo is an accepted action: the player's version rises by 1, and so does that of every player whose view it changes. It never goes back to an earlier number, so a message sent before the Undo is stale. Option: none.
+  12. **Rows written** (DO-03). An Undo is one accepted action: the same 2 rows, and no alarm, since no deadline changes. Option: none.
+  13. **The daily limit** (RM7.2). An Undo counts as an action, and the one taken back stays counted, because both are written. At the limit it is refused like other actions. Option: count neither, and bound the writes another way.
+  14. **The message** is a new action without fields, and the view has two new parts, so `PROTOCOL_VERSION` goes from 17 to 18 (AR-10). Option: none.
+  15. **Victory points** scored by an action go back with it, so the invariant `scored-points-never-drop` now leaves out an Undo. Option: none; the points would stay for an action that did not happen.
+  16. **Where the rules stand.** In a spec file of its own, `undo.md` (UN), which the rulebook page does not show: Undo is a help of the site and not a rule of the board game, and the page would have to be published before the live game has it. `actions.md` A1.1 stays, since Undo is no action of the game.
+     Option: a section in `turns.md`, and the page published again.
+  17. **Three reasons** in place of one: nothing done yet, something was revealed, another player is involved. Option: one sentence for all.
+  18. **What is selected after an Undo.** The unit the action had used, so that the player can go on with it; otherwise the selection stays. Option: always as it was.
+  19. **The bots** of test rooms never undo; the simulator's players do, now and then, so that every kind of action is taken back in the checks.
+- **Where:** `docs/plan/phase-21-undo.md`, D20, `harness/spec/undo.md`; the code in phase 21. Readiness is phase 22 from now on.

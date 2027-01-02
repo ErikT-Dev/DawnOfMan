@@ -43,7 +43,8 @@ the weekly usage of 02 and 03 was not noted.
 | 18 The new look                                | 60-100 %              | 14-24 M             | 16-28 h              | 70 % (35 % shown in a 2× week, doubled) | 19.2 M | 22.1 h |
 | 19 Discoveries, map buttons and upkeep         | 40-65 %               | 10-16 M             | 11-18 h              | 72 % (36 % shown in a 2× week, doubled) | 18.7 M | 25.1 h |
 | 20 Strength, experience and the fog            | 10-18 %               | 2.5-4.5 M           | 4-7 h                | 10 % (5 % shown in a 2× week, doubled) | 2.7 M | 4.3 h |
-| 21 Readiness                                   | 8-14 %                | 1.4-2.4 M           | 2-4 h                |                     |                   |  |
+| 21 Undo                                        | 12-20 %               | 3-5 M               | 4-7 h                |                     |                   |  |
+| 22 Readiness                                   | 8-14 %                | 1.4-2.4 M           | 2-4 h                |                     |                   |  |
 
 ## Why each phase is expected to take what it does
 
@@ -79,5 +80,8 @@ the weekly usage of 02 and 03 was not noted.
 - **20** (written 2027-01-02, from phases 17 to 19, where 1 M new tokens was about 4 %): the smallest fix phase. Only the
   game screen changes, in 4 items, with approved pictures; no rule, message or saved state does. Least certain: the
   speed of a fog that fills the whole screen.
-- **21** (15 until 2026-12-28, 19 until 2026-12-30, 20 until 2027-01-02): every check required, the awake-time check on the live site and a clean start at save
+- **21** (written 2027-01-02, from phases 19 and 20, where 1 M new tokens was about 4 %): one button, but through every layer: the
+  engine, the saved state, the messages, the simulator and the game screen, in 5 items. Least certain: what the simulator
+  finds when it takes back every kind of action.
+- **22** (15 until 2026-12-28, 19 until 2026-12-30, 20 and then 21 until 2027-01-02): every check required, the awake-time check on the live site and a clean start at save
   version 1. Lowered on 2026-12-26, when the card pictures moved to 16.

@@ -250,3 +250,11 @@ None.
   - The player's own board has no lists of units and settlements; "Your tribe" in the bottom bar shows them.
   - End turn and Discoveries change colour, and the card of the tribe whose turn it is has that tribe's colour.
 - **Why:** the owner played on the live site and worked the changes out on pictures.
+
+### D20. A player can take back their actions of the turn
+
+- **Decided by:** the owner (2027-01-02), in the note `2027.01.03 - ready.txt`. Built in phase 21; the gaps are settled in Q252.
+- **Decision:** an Undo button takes back the player's last action, one more with each press, as far as the beginning of
+  their turn. An action that revealed something, had a random result, affected another player or made one choose stays, with
+  everything before it. Time is not given back, and the other players see that an action was taken back.
+- **Why:** the owner played on the live site.

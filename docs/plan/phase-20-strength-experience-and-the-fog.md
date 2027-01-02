@@ -56,7 +56,7 @@ its window.
 
 ## Known gaps
 
-None for the note: after this phase all its 7 points are live. Readiness (21) is the last phase.
+None for the note: after this phase all its 7 points are live. Readiness (22) is the last phase.
 
 ## Exit criteria
 
