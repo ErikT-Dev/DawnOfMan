@@ -1,0 +1,14 @@
+1. An Undo button
+
+   - An "Undo" button takes back the player's last action. Each press takes back one more action, as
+     far as the beginning of the player's current turn.
+   - Undo is blocked when new information is revealed to the player: an action that reveals a tile,
+     draws a card or has a random result cannot be undone, and neither can anything before it. What
+     the player does after it can be undone.
+   - Undo is blocked in the same way by an action that affects another player, such as an attack or a
+     theft, or that makes another player choose something.
+   - Ending the turn is final.
+   - Undo does not give back any time on the player's clock.
+   - When nothing can be undone, the button is greyed out and says why.
+   - The other players see that an action has been taken back.
+   - Saved games and replays still load and play correctly after an undo.
