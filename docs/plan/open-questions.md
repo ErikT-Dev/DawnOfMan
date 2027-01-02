@@ -7424,3 +7424,10 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   2. **Undo's place on a small screen.** On windows narrower than 1600 pixels Undo stands below Traditions, both a little lower than before, and not beside it. "Your tribe" then keeps its width; with Undo in the row, 6 units and 3 settlements showed only icons at 1280x720. Option: everything in one row, with icons sooner.
   3. **A press while the answer to the last action is on its way** does nothing, for a fraction of a second. Otherwise a quick second press is refused with a message that the match has changed. Option: send it as soon as the answer is there.
 - **Where:** `src/client/UndoButton.tsx`, `BottomBar.tsx`, `selectionAfterUndo.ts`, `unitThatActedBeforeUndo.ts`, `GameScreen.module.css`; UI2.7.
+
+## Q257. Settled while the count of actions taken back was put on the card
+
+- **From:** the builder of item 5 of phase 21 (2027-01-02), from UN3.1 and UI2.4 on the smallest screen.
+- **Question.** At 1280x720, with Find on the map open, the tribes panel shows little more than one card, so the words at the foot of the card, or on a lower card, were outside what is seen. Every player is to see them (UN3.1).
+- **Solution.** The panel scrolls to the words each time the number rises. UI2.4 now says so. Easy to undo. Option: no scrolling, and the player scrolls to look; or the words higher on the card, which pushes its other lines down and still hides a lower card.
+- **Where:** `src/client/TakenBackCount.tsx`; UI2.4.

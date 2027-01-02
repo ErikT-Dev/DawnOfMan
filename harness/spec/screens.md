@@ -218,7 +218,8 @@ disagree, this file wins.
   or have left, their Influence and Strength, victory points with the end points in brackets
   (SC1.4), age and time bank. The card of the tribe whose turn it is has that tribe's colour as its
   background; the others are dark. Once its player has taken back an action in this turn, the card
-  says so, with the number: "Took back 2 actions" (UN3.1).
+  says so, with the number: "Took back 2 actions" (UN3.1). Where the tribes do not all fit, the
+  panel scrolls to it each time the number rises.
 - **UI2.5** **The selected hex panel** opens for any discovered tile. It shows a large picture of
   the selected hex, cut to its outline, with its pieces, the event that happens there (UI2.2) and a
   large copy of its board: its food or extra type, its forage type, and what foraging it gives the
