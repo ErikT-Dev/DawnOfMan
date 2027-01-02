@@ -7315,3 +7315,44 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   9. **The texts of the two windows** are the approved ones, checked against TB4, TB5, TB6, C1, C2, W3, SC1.2 and TB7.1. One changes: "Learn a discovery that gives Strength" becomes "Learn or master a discovery that gives Strength", since most of them give it when mastered. Option: the approved words.
   10. **Scenarios.** No rule of the game changes, and the view already holds everything. UI2.1 to UI2.9 are checked by browser tests (`coverage-exceptions.yaml`), so the phase adds browser and component tests and no scenario.
 - **Where:** `docs/plan/phase-20-strength-experience-and-the-fog.md`, D19; the spec and the code in phase 20. Readiness is phase 21 from now on.
+
+## Q248. Settled when phase 20 started
+
+- **From:** the starter of phase 20 (2027-01-02), from the code of the game screen and the note.
+- **Questions and solutions.** All easy to undo:
+  1. **Discoveries while its window is open.** An open window's button has the golden edge and golden words, which cannot be read on lavender. It keeps the golden edge, with the dark words. Option: the usual brown button while the window is open.
+  2. **What the colours say, in words for screen readers** (the approved brief asks for it). Discoveries is described by "You have an Idea to use." and End turn by "All your units are tapped and you have no Idea left."; a lit Experience by "You can use it now." The card needs nothing new: it already says "Playing".
+     Option: the same words as a tooltip for everyone.
+  3. **Spending leaves the Experience window open,** so that several boxes can be used in a row; the number, the boxes and the choice of what to give up follow at once, and a refusal shows inside the window, as in the other windows. Option: close it after each use.
+- **Where:** `src/client/BottomBar.tsx` and the Experience window, items 2 and 4 of phase 20.
+
+## Q249. The colours of the two changed buttons
+
+- **From:** the builder of phase 20, item 2 (2027-01-02), from the check that every text on a panel can be read.
+- **Question:** the approved sketch makes lavender and terracotta from the ochre button with a filter. On the darkest patches of the texture the dark words (#160d06) then have a contrast of 3.7 and 4.0 to 1, and the brief asks for at least 4.5.
+- **Solution:** the texture's dark patches are lighter, so both are at least 4.5; the hue, the words and the edges are those of the sketch. Easy to undo. Option: the sketch's exact colours, with words that are harder to read.
+- **Where:** `art/button-panels/face.mjs`, `public/button-panels/`.
+
+## Q250. How the fog reaches the whole screen
+
+- **From:** the builder of phase 20, item 3 (2027-01-02), from point 3 of the note and the time per frame.
+- **Questions and solutions.** All easy to undo:
+  1. **The same picture of the swirls repeats outside the map's area,** and its opposite edges are painted to run into each other, so no seam shows. Inside the map's area the fog is the one of before. Only zoomed out, on a wide window, does the same swirl show twice, far apart. Option: one much larger picture, which
+     is coarser or takes more memory.
+  2. **Water at the end of the map's area has the same uneven fog edge as all other water,** so the separate fade for it is gone. Option: a softer edge of its own there.
+  3. **Under the fog lies one plain colour, the fog's darkest,** so that its thinnest places at the edge of a tile show nothing else. It also shows for a moment while the map loads. Option: none needed.
+  4. **The speed measurement measures the whole map only while zooming.** Since the map stops at its edge, the whole map cannot be dragged, and the measurement waited for ever for a frame. Option: none; the movement does not exist.
+- **Where:** `src/client/map/FOG_SHADER.ts`, `Fog.tsx`, `useMapCanvas.ts` (the colour is the token `--colour-map-ground`), `e2e/map-speed/mapSpeed.measure.ts`.
+
+## Q251. The Strength and Experience windows while they were built
+
+- **From:** the builder of phase 20, item 4 (2027-01-02), from points 4 and 5 of the note, the approved pictures and UI2.9.
+- **Questions and solutions.** All easy to undo:
+  1. **Icons in the texts.** In the approved pictures most stats in the texts of the two windows have no icon, and "Your Strength" has it before "Your". UI2.9 puts a stat's icon right before its name everywhere on the game screen, and the spec wins: every stat in the windows has its icon there,
+     as in the Upkeep window. Option: an exception in the spec, with the icons of the pictures.
+  2. **The Strength window while there are no brackets.** The note wants the window to explain the brackets, and the picture shows only the case with them. Without them it says "All of it counts in combat now. Strength you gain during a turn counts from your next morning; until then, what counts now
+     stands in brackets." Option: no text then.
+  3. **The choice of what to give up does not show after the match** or for a player who has left, also when the resources are full, since nothing can be spent any more. Option: show it there too.
+  4. **The names Action, Influence and Craft are one pixel smaller in windows narrower than 1600 px,** with their icons (10 px in place of 11). In the approved look "Influence" fills its box to the last pixel, and in a browser on Linux it did not fit (F1 of phase 20). Option: the same size with the boxes closer together,
+     which leaves less room to spare.
+- **Where:** `src/client/StatsPanel.module.css`, `strengthTextsFor.ts`, `StrengthWindow.tsx`, `ExperienceWindow.tsx`, `ExperienceActions.tsx`.

@@ -23,6 +23,7 @@ const TWO_DIGIT_COUNTS = {
   strength: 12,
   victoryPoints: 23,
   endPoints: 14,
+  upgrades: { Influence: 1, Strength: 1, Action: 0 },
 } as const;
 const MOST_LINES_OF_THE_TRIBE = 2;
 const CLEAR_ABOVE_AN_ICON_PX = 9;
@@ -32,13 +33,13 @@ const PARTS_IN_ORDER = [
   "Food and Health",
   "Resources",
   "Tracks",
-  "Units",
-  "Settlements",
+  "Strength",
+  "Experience",
+  "Hex upgrades",
   "Your tile bonuses",
-  "Board actions",
-  "Spend experience",
-  "Supplies and gains",
   "Learnings",
+  "Board actions",
+  "Supplies and gains",
 ] as const;
 
 async function topsOf(parts: ReadonlyArray<Locator>): Promise<ReadonlyArray<number>> {
@@ -50,6 +51,7 @@ function partOf(page: Page, name: string): Locator {
   return board
     .getByRole("region", { name, exact: true })
     .or(board.getByLabel(name, { exact: true }))
+    .or(board.getByRole("button", { name: new RegExp(`^${name} \\d`, "u") }))
     .first();
 }
 
@@ -175,7 +177,7 @@ test("the stats panel puts the most important first, lights up a bonus's tiles, 
       PIXELS_OF_THE_LINE_ITSELF,
     );
     await line.click();
-    await partOf(page, "Spend experience").scrollIntoViewIfNeeded();
+    await partOf(page, "Board actions").scrollIntoViewIfNeeded();
     await checkScreen(page, testInfo, "tile-bonus-lit");
   });
 });

@@ -1,6 +1,12 @@
 import { useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
-import { HalfFloatType, LinearMipmapLinearFilter, WebGLRenderTarget, type Texture } from "three";
+import {
+  HalfFloatType,
+  LinearMipmapLinearFilter,
+  RepeatWrapping,
+  WebGLRenderTarget,
+  type Texture,
+} from "three";
 import { drawFogSwirls } from "./drawFogSwirls";
 
 const SWIRLS_SIZE = 2048;
@@ -15,6 +21,8 @@ export function useFogSwirls(): Texture {
         depthBuffer: false,
         generateMipmaps: true,
         minFilter: LinearMipmapLinearFilter,
+        wrapS: RepeatWrapping,
+        wrapT: RepeatWrapping,
       }),
     [],
   );

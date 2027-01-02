@@ -264,10 +264,7 @@ describe("GameScreen unit actions", () => {
     );
     expect(buttonNames("Your tribe")).toEqual(["Human in Forest", "Human in Meadows, new"]);
     const board = screen.getByRole("region", { name: "Your board" });
-    expect(within(board).getByRole("list", { name: "Units" }).textContent).toBe(
-      "Human in Forest, tappedHuman in Meadows, new",
-    );
-    expect(within(board).getByLabelText("Tracks").textContent).toContain(
+    expect(within(board).getByLabelText("Hex upgrades").textContent).toContain(
       "Hex upgrades1 Influence, 2 Action",
     );
     selectInTribe("Human in Meadows, new");

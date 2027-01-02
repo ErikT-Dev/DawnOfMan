@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { createMatch } from "../src/rules/createMatch";
 import type { GameState } from "../src/rules/GameState";
 import { hexViewOf } from "../src/rules/hexViewOf";
@@ -6,13 +6,13 @@ import { viewFor } from "../src/rules/viewFor";
 import type { PlayerView } from "../src/shared/PlayerView";
 import { checkScreen } from "./checkScreen";
 import { differingPixels } from "./differingPixels";
-import { hideCaveWall } from "./hideCaveWall";
 import { islandMatch } from "./islandMatch";
 import { partlyDiscovered } from "./partlyDiscovered";
 import { playerOn } from "./playerOn";
 import { secondWindow } from "./secondWindow";
 import { showMadeUpView } from "./showMadeUpView";
 import { startMatch } from "./startMatch";
+import { showOnlyTheMap } from "./showOnlyTheMap";
 import { showWholeFog } from "./showWholeFog";
 import { steadyMapPicture } from "./steadyMapPicture";
 import { test } from "./test";
@@ -22,13 +22,6 @@ const PIXELS_ON_EDGES_BETWEEN_MODELS = 20;
 
 function withLandOutOfSight(view: PlayerView, state: GameState): PlayerView {
   return { ...view, hexes: state.hexes.map((hex) => hexViewOf(hex, state.events)) };
-}
-
-function panelsBesideTheMap(page: Page): ReadonlyArray<Locator> {
-  return [
-    page.getByRole("list", { name: "Event spots" }),
-    page.getByRole("region", { name: "Your board" }).locator(".."),
-  ];
 }
 
 test("the fog looks the same wherever undiscovered land out of sight lies", async ({
@@ -50,10 +43,10 @@ test("the fog looks the same wherever undiscovered land out of sight lies", asyn
   await showWholeFog(ann.page);
   await showWholeFog(bob.page);
   await checkScreen(ann.page, testInfo, "undiscovered-map");
-  await hideCaveWall(ann.page);
-  await hideCaveWall(bob.page);
-  const wholeView = await steadyMapPicture(ann.page, panelsBesideTheMap(ann.page));
-  const viewInSight = await steadyMapPicture(bob.page, panelsBesideTheMap(bob.page));
+  await showOnlyTheMap(ann.page);
+  await showOnlyTheMap(bob.page);
+  const wholeView = await steadyMapPicture(ann.page);
+  const viewInSight = await steadyMapPicture(bob.page);
   expect(await differingPixels(ann.page, wholeView, viewInSight)).toBeLessThan(
     PIXELS_ON_EDGES_BETWEEN_MODELS,
   );

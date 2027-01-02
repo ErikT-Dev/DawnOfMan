@@ -57,11 +57,12 @@ describe("GameScreen", () => {
     ).toEqual([
       "Victory points0 (+0)Age0",
       "Food4 of 6Health7 of 8",
-      "Action2 of 2Influence1 of 1Strength0Strength in effect0Experience1Craft2",
+      "Action2 of 2Influence1 of 1Craft2",
       "Exhaustion counters3 in supplyHolding places0 of 3 used",
     ]);
     expect(within(board).getByRole("heading", { name: "Resources 4 of 6" })).toBeDefined();
-    expect(within(board).getByRole("list", { name: "Units" }).textContent).toBe("Human in Forest");
+    expect(within(board).getByRole("button", { name: "Strength 0" })).toBeDefined();
+    expect(within(board).queryByRole("list", { name: "Units" })).toBeNull();
     expect(screen.queryByRole("list", { name: "Card row" })).toBeNull();
     openDiscoveries();
     expect(screen.getByRole("list", { name: "Cards held" }).textContent).toBe(

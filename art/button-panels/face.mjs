@@ -6,6 +6,8 @@ export const FACE = { width: 480, height: 240 };
 export const BUTTON_FACES = {
   hide: { deep: [52, 35, 22], light: [84, 57, 35], worn: [106, 76, 48] },
   ochre: { deep: [208, 136, 50], light: [234, 166, 70], worn: [246, 200, 116] },
+  lavender: { deep: [144, 145, 172], light: [156, 156, 178], worn: [177, 175, 188] },
+  terracotta: { deep: [206, 133, 95], light: [216, 149, 107], worn: [211, 171, 133] },
 };
 
 export const PANEL_FACE = { deep: [58, 42, 29], light: [86, 63, 43], worn: [98, 73, 50] };

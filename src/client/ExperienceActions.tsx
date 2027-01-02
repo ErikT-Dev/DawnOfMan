@@ -1,45 +1,49 @@
-import { useState, type ReactElement } from "react";
-import { EXPERIENCE_LIMIT } from "../shared/EXPERIENCE_LIMIT";
-import type { ActionChecks } from "../shared/ActionChecks";
+import { useId, useState, type ReactElement } from "react";
 import type { GameIntent } from "../shared/GameIntent";
 import { CLEAR_MARKS_COST } from "../shared/CLEAR_MARKS_COST";
+import type { PlayerView } from "../shared/PlayerView";
 import type { Resource } from "../shared/Resource";
 import type { TribeView } from "../shared/TribeView";
 import { BoardActionButton } from "./BoardActionButton";
 import { EXPERIENCE_BOX_GAINS } from "./EXPERIENCE_BOX_GAINS";
-import styles from "./GameScreen.module.css";
+import { experienceBoxChecksOf } from "./experienceBoxChecksOf";
 import { GiveUpChoice } from "./GiveUpChoice";
 import { heldResourceCount } from "./heldResourceCount";
 import { heldResources } from "./heldResources";
 import { StatText } from "./icons/StatText";
-import { ofLimit } from "./ofLimit";
+import { isStillPlaying } from "./isStillPlaying";
 import type { ReasonTexts } from "./ReasonTexts";
-import stats from "./StatsPanel.module.css";
+import styles from "./StatWindow.module.css";
 import { whyNotText } from "./whyNotText";
 
 type Props = {
+  readonly view: PlayerView;
   readonly tribe: TribeView;
-  readonly checks: ActionChecks;
   readonly onSend: (intent: GameIntent) => void;
 };
 
 const CLEAR_MARKS_REASONS: ReasonTexts = { no_target: "No box is used yet." };
 
-export function ExperienceActions({ tribe, checks, onSend }: Props): ReactElement {
+export function ExperienceActions({ view, tribe, onSend }: Props): ReactElement {
+  const headingId = useId();
+  const checks = view.own.actionChecks;
   const [chosenGiveUp, setChosenGiveUp] = useState<Resource | null>(null);
-  const isFull = heldResourceCount(tribe) >= tribe.resourceLimit;
+  const isFull = isStillPlaying(view) && heldResourceCount(tribe) >= tribe.resourceLimit;
   const held = isFull ? heldResources(tribe) : [];
   const giveUp = held.find((resource) => resource === chosenGiveUp) ?? null;
   return (
-    <section className={stats["boardActions"]} aria-label="Spend experience">
-      <h4 className={styles["panelHeading"]}>
+    <section aria-labelledby={headingId}>
+      <h3 id={headingId} className={styles["heading"]}>
+        Spend it on
+      </h3>
+      <p>
         <StatText
-          text={`Spend experience (${ofLimit(tribe.experience, EXPERIENCE_LIMIT)})`}
+          text={`Each of the four can be used once. Spending ${String(CLEAR_MARKS_COST)} experience lets you use all of them again.`}
           tone="own-light"
         />
-      </h4>
+      </p>
       {isFull ? (
-        <div className={stats["giveUp"]}>
+        <div className={styles["giveUp"]}>
           <GiveUpChoice
             label="Resources are full. Give up"
             held={held}
@@ -48,33 +52,35 @@ export function ExperienceActions({ tribe, checks, onSend }: Props): ReactElemen
           />
         </div>
       ) : null}
-      {checks.experienceBoxes.map(({ box, check }) => (
+      <div className={styles["uses"]}>
+        {experienceBoxChecksOf(checks).map(({ box, check }) => (
+          <BoardActionButton
+            key={box}
+            cost={`${String(box)} experience`}
+            gain={EXPERIENCE_BOX_GAINS[box]}
+            whyNot={whyNotText(check)}
+            isUsed={tribe.markedBoxes.includes(box)}
+            isWide={false}
+            onUse={() => {
+              onSend(
+                giveUp === null
+                  ? { type: "spend_experience", box }
+                  : { type: "spend_experience", box, makeRoom: giveUp },
+              );
+            }}
+          />
+        ))}
         <BoardActionButton
-          key={box}
-          cost={`${String(box)} experience`}
-          gain={EXPERIENCE_BOX_GAINS[box]}
-          whyNot={whyNotText(check)}
-          isUsed={tribe.markedBoxes.includes(box)}
-          isWide={false}
+          cost={`${String(CLEAR_MARKS_COST)} experience`}
+          gain="Use all again, +1 victory point"
+          whyNot={whyNotText(checks.clearMarks, CLEAR_MARKS_REASONS)}
+          isUsed={false}
+          isWide
           onUse={() => {
-            onSend(
-              giveUp === null
-                ? { type: "spend_experience", box }
-                : { type: "spend_experience", box, makeRoom: giveUp },
-            );
+            onSend({ type: "clear_marks" });
           }}
         />
-      ))}
-      <BoardActionButton
-        cost={`${String(CLEAR_MARKS_COST)} experience`}
-        gain="Use all again, +1 victory point"
-        whyNot={whyNotText(checks.clearMarks, CLEAR_MARKS_REASONS)}
-        isUsed={false}
-        isWide
-        onUse={() => {
-          onSend({ type: "clear_marks" });
-        }}
-      />
+      </div>
     </section>
   );
 }

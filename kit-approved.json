@@ -1,6 +1,6 @@
 {
-  "phase": "19",
-  "approvedOn": "2027-01-01",
+  "phase": "20",
+  "approvedOn": "2027-01-02",
   "approved": {
     "package.json: the scripts npm run check runs": "bd0f922a02109496f47ae39c28639f77dd527254f944f26309843ed175ec09a1",
     ".claude/agents/phase-reviewer.md": "510f37aefd6a8c7e194ed2df622bbe512d657cd7ad367070652e8b3b99fb2644",
@@ -258,7 +258,7 @@
     "tools/harness/liveTribeViewsOf.ts": "ff3f6afcdaa9a4e9c9094d9469c50ffb81670f9b6be9b3009354e0e0a724f4ef",
     "tools/harness/logAccountOut.ts": "e6fefe3c31f51264aa4a5703de667c7ac039e6b21bb1e4c9996782d5276296d4",
     "tools/harness/MAP_PAINTINGS_FOLDER.ts": "a52a14fe35718897eb644e7a7307303b407be805e83113b9911d49c7d47746c6",
-    "tools/harness/MATCH_PICTURES.ts": "77fa5f1726e7bd3d0a88595aff12e655ad9de67a73075245d97aa1d212c3898d",
+    "tools/harness/MATCH_PICTURES.ts": "2c51ddfec1985d49a0a0e2972de0347c74597c9f7ed925c524f83a129f4badbe",
     "tools/harness/matchValueForThen.ts": "f4c1502dc21267a8108f8d0f0d4c87ba9659b21600090348580c3dc8a4da4a81",
     "tools/harness/matchWentOnAt.ts": "813691cbf9f9a232a35cb3197932cf41497195f9af52212b19d24c44d444baa8",
     "tools/harness/measureGameAssets.test.ts": "444c30f49776ee25019bfb6d2a0d3a758b927087f54e5604ebd1375cb21e4cec",

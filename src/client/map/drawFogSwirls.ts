@@ -6,6 +6,7 @@ import {
   PlaneGeometry,
   Scene,
   ShaderMaterial,
+  Vector2,
   type WebGLRenderer,
   type WebGLRenderTarget,
 } from "three";
@@ -19,6 +20,7 @@ export function drawFogSwirls(renderer: WebGLRenderer, target: WebGLRenderTarget
   const material = new ShaderMaterial({
     vertexShader: FOG_SHADER.vertex,
     fragmentShader: FOG_SHADER.swirls,
+    uniforms: { area: { value: new Vector2(width, height) } },
     blending: NoBlending,
     depthTest: false,
     depthWrite: false,

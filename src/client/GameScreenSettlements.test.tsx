@@ -190,7 +190,7 @@ describe("GameScreen settlements, domestication and events", () => {
     ]);
   });
 
-  it("shows the tribe's settlements, lost settlements and domestications on its board", () => {
+  it("shows the tribe's lost settlements and domestications on its board", () => {
     openWithView(
       viewWith({
         settlements: [{ level: "village", at: "1,0" }],
@@ -199,9 +199,6 @@ describe("GameScreen settlements, domestication and events", () => {
       }),
     );
     const board = screen.getByRole("region", { name: "Your board" });
-    expect(within(board).getByRole("list", { name: "Settlements" }).textContent).toBe(
-      "Village in Meadows",
-    );
     expect(within(board).getByLabelText("Supplies and gains").textContent).toContain(
       "Lost settlementssettlementDomesticatedanimals",
     );

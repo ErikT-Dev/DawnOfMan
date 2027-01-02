@@ -27,12 +27,75 @@
   padding: 12px 12px 10px;
 }
 
+.third {
+  grid-column: span 2;
+}
+
 .half {
   grid-column: span 3;
 }
 
 .full {
   grid-column: 1 / -1;
+}
+
+.statButtons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-small);
+}
+
+.statButton,
+.litStatButton {
+  composes: plain from "./Buttons.module.css";
+
+  --button-edge-width: var(--button-edge-width-small);
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  min-height: 58px;
+  padding: 9px 12px;
+  text-align: left;
+}
+
+.litStatButton {
+  composes: chosen from "./Buttons.module.css";
+}
+
+.litStatButton:not(:focus-visible) {
+  box-shadow: var(--shadow-lit-button);
+}
+
+.litStatButton .statName {
+  color: inherit;
+}
+
+.statName {
+  font-size: var(--font-size-caption);
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+.statIcon {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  margin: -4px 5px -2px 0;
+  vertical-align: -6px;
+}
+
+.statIcon > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.statValue {
+  font-size: var(--font-size-emphasis);
+  font-weight: var(--font-weight-bold);
 }
 
 .meters,
@@ -271,9 +334,9 @@
   justify-content: center;
   gap: 1px;
   width: 100%;
-  min-height: 46px;
+  min-height: var(--board-action-height, 46px);
   padding: 2px var(--space-small);
-  font-size: var(--font-size-small);
+  font-size: var(--board-action-font-size, var(--font-size-small));
   line-height: 1.15;
 }
 
@@ -282,7 +345,7 @@
 }
 
 .actionCost {
-  font-size: var(--font-size-caption);
+  font-size: var(--board-action-font-size, var(--font-size-caption));
   color: var(--colour-text-muted);
 }
 
@@ -290,15 +353,15 @@
   font-weight: var(--font-weight-bold);
 }
 
-.giveUp {
-  grid-column: 1 / -1;
-}
+@media (width < 1600px) {
+  .boxes .third {
+    padding-inline: 3px;
+  }
 
-.giveUp > div {
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  font-size: var(--font-size-small);
+  .third dt {
+    font-size: var(--font-size-caption-small);
+    letter-spacing: 0;
+  }
 }
 
 @media (width < 1920px) {

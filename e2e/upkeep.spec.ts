@@ -5,6 +5,7 @@ import type { PlayerView } from "../src/shared/PlayerView";
 import type { TribeView } from "../src/shared/TribeView";
 import { checkScreen } from "./checkScreen";
 import { closeGameWindow } from "./closeGameWindow";
+import { expectNoScrolling } from "./expectNoScrolling";
 import { ownBoard } from "./ownBoard";
 import { partlyDiscoveredIsland } from "./partlyDiscoveredIsland";
 import { partsWiderThanTheirPlace } from "./partsWiderThanTheirPlace";
@@ -79,14 +80,6 @@ async function expectBarsAndButtonWhole(board: Locator): Promise<void> {
   expect(button.height).toBeGreaterThanOrEqual(LEAST_BUTTON_HEIGHT_PX);
   await expectTotalOnFewLines(board);
   await expectAmountsBesideNames(board);
-}
-
-async function expectNoScrolling(window: Locator): Promise<void> {
-  const hidden = await window.evaluate((panel) => ({
-    width: panel.scrollWidth - panel.clientWidth,
-    height: panel.scrollHeight - panel.clientHeight,
-  }));
-  expect(hidden).toEqual({ width: 0, height: 0 });
 }
 
 async function expectTrailInside(window: Locator): Promise<void> {

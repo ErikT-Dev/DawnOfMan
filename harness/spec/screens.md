@@ -39,15 +39,16 @@ disagree, this file wins.
     to select ("Your tribe") and Scout (Q101.1, Q109.1). Forage, Hunt and Scout are also on the map
     (UI2.2). An action that needs another tile then has it chosen on the map (UI2.2, Q151.8).
   - Action buttons name the action without a cost line below it (Q111.1), apart from the board
-    actions (UI2.6), stealing a card (UI2.8) and Health that pays for missing Food (UI2.11).
+    actions and spending experience (UI2.6), stealing a card (UI2.8) and Health that pays for
+    missing Food (UI2.11).
   - The bottom bar's "Selected" summary is one line: the piece, its hex, and whether it is tapped
     or new (Q111.1). With nothing selected it is not there.
   - The Traditions button carries no count (Q111.1).
   - The top bar's menu button reads "Menu" (Q103.4, Q111.1).
   - The top bar shows the time as three labelled times, "Turn ends in", "Free time" and "Time
     bank" (Q129.1, Q150.31).
-  - The map zooms in up to 4 times the view of the whole fog (Q100.1). It has two buttons, + and
-    −, one above the other in its bottom right corner (UI2.2).
+  - The map zooms in up to 4 times the view of the whole map's area (Q100.1). It has two
+    buttons, + and −, one above the other in its bottom right corner (UI2.2).
   - The design has no room chat (UI2.10). It opens in the place under the tribes panel.
   - The design has no end of the match (UI3.1). The game screen stays, with the map, the boards and
     the chat. A card at the top of the stats panel shows the winners, the players in the room and
@@ -78,15 +79,17 @@ disagree, this file wins.
     cards held and the complete cards, and the resource to give up for a card's bonus is chosen
     above the card row (Q94.7, Q150.33).
   - The numbers on the map's hex boards are in the system's sans-serif font (Q99.1).
-  - The stats panel has the order of UI2.6, and no word in it is cut at any screen size.
+  - The stats panel has the order of UI2.6, and no word in it is cut at any screen size. Strength
+    and experience are buttons there that open a window each.
   - In a match every panel and window is a slab of dark slate with a chipped edge, not
     see-through. The boxes in it are dark, sooty patches with worn edges, and the tribe whose turn
-    it is has a rough golden line around it. The map's undiscovered part, its event tiles and the
-    icons are those of UI2.2 and UI2.9.
+    it is has a rough golden line around it and its tribe's colour as its background (UI2.4). The
+    map's undiscovered part, its event tiles and the icons are those of UI2.2 and UI2.9.
   - On the whole site, buttons are pieces of dark tanned hide with uneven edges, and the most
-    important button of a place, such as "End turn", is bright ochre. Text fields have worn edges.
-    A button looks different under the mouse, pressed, with the keyboard focus and when it cannot be
-    used.
+    important button of a place, such as "End turn", is bright ochre. Discoveries and End
+    turn change colour to say that there is something to use, or that the turn is done (UI2.7). Text
+    fields have worn edges. A button looks different under the mouse, pressed, with the keyboard
+    focus and when it cannot be used.
   - On the whole site, the title, headings and the words on buttons are in the hand-painted font of
     the original board game (D16). All other text keeps the plain font: labels, descriptions, costs
     and amounts, chat and usernames, and buttons that name a unit, a settlement or a tile, or that
@@ -98,23 +101,25 @@ disagree, this file wins.
   + and − buttons and the mouse wheel, and moves it by dragging or with the arrow keys, except
   while typing, choosing from a list or in an open window. A match opens zoomed in on the player's
   own units and settlements and the discovered tiles around them, near enough to read the boards.
-  Zoomed out, the whole fog fits.
-  - **The map stays in view.** It stops at its edge, so that at most about 10% of the map area shows
-    what lies outside the map; only towards the 6 corners it is as much more as the outermost tile
-    needs to be seen whole. The map is the whole fog with the discovered tiles in it, and the map
-    area is the part of the screen between the panels. The limit comes only from the outer shape of
-    the fog, which is the same in every match, so it tells nothing about the island. Dragging
-    further does nothing. Dragged at an angle to the edge, the map still moves along it, but never
-    another way than the drag goes. The limit holds for dragging, the arrow keys, zooming, the
-    opening view, a change of the window's size and every time the game moves the map. Zoomed out so
-    far that more of the outside shows by itself, the map stays as near the middle as it needs to,
+  Zoomed out, the whole map's area fits: a fixed hexagon around the island, which has the same shape
+  and size in every match.
+  - **The map stays in view.** It stops at its edge, so that at most about 10% of the screen shows
+    the fog outside the map's area; only towards the 6 corners it is as much more as the outermost
+    tile needs to be seen whole. The part of the screen counted here is the part between the panels.
+    The limit comes only from the map's area, which is the same in every match, so it tells nothing
+    about the island. Dragging further does nothing. Dragged at an angle to the edge, the map still
+    moves along it, but never another way than the drag goes. The limit holds for dragging, the
+    arrow keys, zooming, the opening view, a change of the window's size and every time the game
+    moves the map. Zoomed out so far that more of the outside shows by itself, the map stays as near
+    the middle as it needs to,
     and fully zoomed out it is in the middle.
   - **What is undiscovered** is dark, swirling fog with faint tile lines, over land and sea alike
-    (M3.3). The fog has the same shape and size in every match and is a still picture. It covers
-    small, uneven parts of the edges of the discovered tiles, so the border of the discovered land is
-    not a straight line. Shore and one ring of water tiles show only next to discovered tiles. Around
-    the fog is a cave wall in dark blue with faded paintings of sea animals; it fills the screen and
-    stays still while the map moves and zooms over it.
+    (M3.3). The fog is a still picture that fills the whole screen behind the panels, also outside
+    the map's area, and moves and zooms with the map. Outside the map's area it is the same in every
+    match, and a click on it opens nothing. The fog covers small, uneven parts of the edges of the
+    discovered tiles, so the border of the discovered land is not a straight line. Shore and one
+    ring of water tiles show only next to discovered tiles. Water at the end of the map's area fades
+    into the fog.
   - **The map is painted.** Tiles, shore, water, units, settlements and domestications are still
     paintings in the style of cave art. Every land has its own colours, so that it is told from the
     others also when zoomed out. Tiles of one land differ a little, and two neighbours of the same
@@ -211,7 +216,8 @@ disagree, this file wins.
     several name (E1.7).
 - **UI2.4** **The tribes panel** lists every tribe: its player and colour, whether they are away
   or have left, their Influence and Strength, victory points with the end points in brackets
-  (SC1.4), age and time bank.
+  (SC1.4), age and time bank. The card of the tribe whose turn it is has that tribe's colour as its
+  background; the others are dark.
 - **UI2.5** **The selected hex panel** opens for any discovered tile. It shows a large picture of
   the selected hex, cut to its outline, with its pieces, the event that happens there (UI2.2) and a
   large copy of its board: its food or extra type, its forage type, and what foraging it gives the
@@ -257,26 +263,47 @@ disagree, this file wins.
        more than 16 or less than -5, the window says the sum and that the level stays between them
        (TB7.2).
   3. The resources in one row, with how many are held and how many fit ("Resources 2 of 6").
-  4. Boxes for Action and Influence, Strength and Strength in effect, experience and craft, and the
-     hex upgrades.
-  5. The units, then the settlements in the same style.
+  4. Boxes for Action, Influence and craft, a third of the row each; below them the buttons Strength
+     and Experience, half the row each; then the hex upgrades.
+     - **Strength** shows the Strength count, with the Strength that counts in combat now in
+       brackets behind it when the two differ (TB4.5): "3 (2)", otherwise "3". The button opens the
+       Strength window, also on another tribe's board, with that tribe's numbers.
+     - **The Strength window** says what Strength is, the tribe's number and what the brackets mean,
+       how to gain it (W3.1, TB5.3 and discoveries), and what it does: what each kind of unit fights
+       with (C1.1), and what it gives in Influence (TB4.3), victory points (SC1.2) and upkeep
+       (TB7.1). Below that it says whom a unit can attack and what the attacked tribe loses (C2.3,
+       C2.5), and what makes a unit stronger in a fight (C1.2).
+     - **Experience** shows how much the tribe has. On the player's own board it is a button that
+       opens the Experience window, and it lights up while the player can use one of the boxes or
+       clear the marks now. On another tribe's board it is a plain box.
+     - **The Experience window** says what experience is, how much the tribe has and how much fits
+       (TB5.1), and how to gain it (TB5.2). Below that are the four boxes (TB5.3) and the button
+       that lets all of them be used again (TB5.4). Each says what it costs and gives. One that
+       cannot be used now is greyed out (UI2.12), and a used box has a tick. While the resources are
+       full, the choice of what to give up is here too. The window stays open after spending. After
+       the match, and for a player who has left it, it still opens, with its buttons greyed out.
+  5. The units, then the settlements in the same style, on another tribe's board only.
   6. **Your tile bonuses**, on the player's own board only: one line for each kind of tile that
      gives the player more because of their discoveries, with its icon and name, what it gives extra
      and how many discovered tiles there are. A bonus with a condition says so ("on or next to
      Waterbody"). Bonuses for the same kind of tile are one line. Clicking a line lights up its
      tiles as Find does (UI2.10); resting the mouse on it names the discoveries.
-  7. **The board actions**, on the player's own board only: "1 Influence: +1 craft", "Spend
-     experience" and using all its boxes again. Each button says what it costs and gives. One that
-     cannot be used now is greyed out (UI2.12), and a used box has a tick. "Give up" shows only when
-     the resources are full.
-  8. The exhaustion counters, holding places and the other lines.
-  9. **Learnings**, on the player's own board only: everything else the tribe gained for good in the
+  7. **Learnings**, on the player's own board only: everything else the tribe gained for good in the
      game: its abilities and bonuses, and its lasting gains (what it has unlocked, its home terrain,
      limits and upkeep raised or lowered, domestications). Each line says where it came from.
+  8. **The board actions**, on the player's own board only: "1 Influence: +1 craft". The button says
+     what it costs and gives, and is greyed out when it cannot be used now (UI2.12).
+  9. The exhaustion counters, holding places and the other lines.
 - **UI2.7** **The bottom bar** shows the selected unit or settlement, the list "Your tribe", a Scout
   button while one of the player's units is selected, a Discoveries button with the number of
   holding places used, a Traditions button, and End turn. While the game asks the player for a
   choice, that choice stands in the place of the first three.
+  - **Discoveries is dusty lavender-blue** while the player has an Idea, also during another
+    player's turn. **End turn is light terracotta orange** while the player can end their turn, all
+    their units are tapped and they have no Idea left. A unit created this turn (U5.2) does not
+    count, as it cannot be tapped yet. Otherwise Discoveries is brown and End turn ochre. After the
+    match, and for a player who has left it, Discoveries is brown. A screen reader says in words
+    what the two colours mean.
   - **"Your tribe"** is one list of the player's units and settlements, each with its number at its
     left. At first the units come first and the settlements after them. The button of a tapped unit
     is dark blue-grey, with a small tick, and its number is dimmed. When the entries do not fit on 2
@@ -323,7 +350,8 @@ disagree, this file wins.
   - The players' icons (AC2.5) look painted on stone, with rough edges.
   - Culture is a gate of three standing stones, in Culture's purple.
   - Victory points (a stepped pyramid with a blazing sun on top), age (a moon), upkeep (a camp
-    fire), experience (a bone) and craft (a fish hook with a curled top and a barbed point) have an
+    fire), experience (an eye-like diamond with a ring in the middle, inside a larger diamond with
+    short lashes around it) and craft (a fish hook with a curled top and a barbed point) have an
     icon too. Victory points have a colour of their own.
   - Wherever the game screen names a stat, food type or extra type, its icon stands right before the
     name. A place with room for only the icon has the name as its tooltip. The name of a discovery

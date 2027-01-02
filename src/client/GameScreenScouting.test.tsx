@@ -7,6 +7,7 @@ import type { HexKey } from "../shared/HexKey";
 import type { PlayerView } from "../shared/PlayerView";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import type { ScoutingView } from "../shared/ScoutingView";
+import { sampleTribe } from "../shared/testing/sampleTribe";
 import { hexNeighbours } from "./hexNeighbours";
 import { REASON_TEXTS } from "./REASON_TEXTS";
 import { deliverView } from "./testing/deliverView";
@@ -210,7 +211,10 @@ describe("scouting on the game screen", () => {
   });
 
   it("offers no other unit and no way to cancel while a scouting is under way, with End turn and Scout greyed out", () => {
-    openWithView(underWay({ opened: ["1,0"] }));
+    openWithView({
+      ...underWay({ opened: ["1,0"] }),
+      tribes: [sampleTribe(1, ["0,0"]), sampleTribe(2, ["1,0"])],
+    });
     expect(screen.getByRole("region", { name: "Scouting" })).toBeDefined();
     expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull();
     for (const name of ["End turn", "Scout"]) {
@@ -218,9 +222,10 @@ describe("scouting on the game screen", () => {
     }
     expect(screen.queryByRole("list", { name: "Your tribe" })).toBeNull();
     fireEvent.keyDown(document.body, { key: "Escape" });
-    pressInList("Units", UNIT);
+    pressButton("Bob's board");
+    pressInList("Units", "Human in Meadows");
     expect(screen.getByRole("region", { name: "Scouting" })).toBeDefined();
-    expect(screen.queryByRole("region", { name: UNIT })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Human in Meadows" })).toBeNull();
   });
 
   it("greys out Scout away from the fog and cancels before the first tile, by button or Escape", () => {
