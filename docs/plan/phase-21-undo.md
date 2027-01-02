@@ -165,6 +165,7 @@ Written by the starter (2027-01-02). Weekly usage at the start: 94 % shown, in a
 |---|---|---|---|---|
 | Planner and starter | 16.4 | 343 k | 53 | done |
 | Builder, item 1 | 17.7 | 214 k | 31 | done |
+| Builder, item 2 | 11.9 | 173 k | 23 | done |
 
 **For the deployer:** follow "Deploying" in `docs/plan/README.md`.
 
