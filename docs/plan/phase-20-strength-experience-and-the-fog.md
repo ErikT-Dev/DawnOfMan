@@ -172,6 +172,16 @@ Written by the starter (2027-01-02). Weekly usage at the start: 89 % (shown in a
 
 ### Finish
 
+**Finisher (2027-01-02): stopped at F1; GitHub's branch check is red.**
+
+- `harness/required.yaml`: no entry carries phase 20, as Required scenarios says.
+- Local, on the code before the screenshots: `npm run check` green in 4.15 minutes (`game-screen-code` 452 of 600 KB, `initial-download` 177 of 200 KB); `npm run harness:phase-end` green.
+- GitHub run 53289706805: `check`, `harness` and 7 of the 9 browser jobs pass. 1920x1080 shard 1 was first cut off at the job's 20 minutes and passed when rerun once. 1280x720 shards 2 and 3 fail with a wrong result (F1), so they were not rerun.
+- **F1 (open, for a fixer).** At 1280x720 on GitHub, "Influence" is 1 px wider than its third of the row on the own board. Three tests find it: `e2e/statsPanel.spec.ts` line 149 (`DT "Influence" by 1`), `e2e/statWindows.spec.ts` line 94 (the same) and `e2e/island.spec.ts` line 97 (`clippedTrackTexts`: `Influence`).
+  It does not show on this computer, so it needs room to spare, not one pixel. The fixer retakes the screenshots that the change alters.
+- Screenshots: the 30 spec files that take them ran at the three sizes with 2 workers (55 minutes): 269 passed, 10 failed, all 10 on a wait of 5 seconds or a measurement while the computer was loaded, and all 10 passed when run alone with 1 worker (`island` at 1280x720 and 2560x1440 among them). Committed.
+- `docs/enforcement.md`: no change, no rule gained a check.
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
