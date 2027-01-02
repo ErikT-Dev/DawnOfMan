@@ -16,6 +16,7 @@ import { NO_TIME_TALLY } from "./NO_TIME_TALLY.ts";
 
 const CLOSING_SEED_SHIFT = 1_000_000;
 const REORDER_SEED_SHIFT = 2_000_000;
+const UNDO_SEED_SHIFT = 3_000_000;
 
 function tokenOfPlayer(seed: number, index: number): string {
   return `simulated-token-${String(seed)}-${String(index)}`;
@@ -50,8 +51,13 @@ export function startSimulationRun(options: SimulationOptions): SimulationRun {
     leavingRng: createSeededRng(options.seed),
     closingRng: createSeededRng(options.seed + CLOSING_SEED_SHIFT),
     reorderRng: createSeededRng(options.seed + REORDER_SEED_SHIFT),
+    undoRng: createSeededRng(options.seed + UNDO_SEED_SHIFT),
+    typesTakenBack: [],
     closeVotes: new CloseVotes(storage.sql),
     memory: { room, actionCount: 0 },
+    turnMoments: [],
+    lastTakenBack: undefined,
+    undosLeft: 0,
     replay: { state: startStateFor(options.players, options.seed, options.start), actions: 0 },
     rejected: 0,
     tally: NO_ACTION_TALLY,

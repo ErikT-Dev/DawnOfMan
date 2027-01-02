@@ -13,6 +13,7 @@ import { simulateMatch } from "./simulateMatch.ts";
 import { simulationReport } from "./simulationReport.ts";
 import { tallyShortfalls } from "./tallyShortfalls.ts";
 import { timeTallyShortfalls } from "./timeTallyShortfalls.ts";
+import { undoShortfalls } from "./undoShortfalls.ts";
 
 const BYTES_PER_KB = 1024;
 const BYTES_PER_MB = 1024 * 1024;
@@ -95,6 +96,7 @@ function phaseEndShortfalls(
     ...tallyShortfalls([...matches, ...toEnd]),
     ...timeTallyShortfalls([...matches, ...toEnd]),
     ...cardTallyShortfalls(matches),
+    ...undoShortfalls([...matches, ...toEnd]),
   ];
 }
 

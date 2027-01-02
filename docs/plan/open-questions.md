@@ -7405,3 +7405,12 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      turns of the simulator make the room's saved row 120 KB in place of 27 (the limit is 512), and the server's time per action stays 3 of 10 ms. Option: only the values of the tribe that changed, which is smaller, but needs a list of every value a tribe has, and one forgotten in it would not come back.
   2. **Another player leaves before the player has done anything in the turn,** or after they took everything back. Undo then says that there is nothing to take back, since UN2.5 names that first. Option: say that a player has left.
 - **Where:** `src/rules/withUndoRecorded.ts`, `undoStopReasonOf.ts`, `undoLastAction.ts`, `src/server/SAVED_ROOM_STATE_SCHEMA.ts`.
+
+## Q255. Settled while the simulator learned to take actions back
+
+- **From:** the builder of item 3 of phase 21 (2027-01-02), from the phase's exit criterion and the simulator's matches.
+- **Questions and solutions.** Both are easy to undo:
+  1. **Kinds of action the random players seldom make** (creating, training, building, domesticating and the like). When one is offered that the match has not taken back yet, the simulator now and then plays it as a real action and takes it back at once, so the match goes on as it was. Option: only undo what
+     the players do by themselves; 7 of the 22 kinds were then never taken back in 120 matches.
+  2. **Upgrading, rebuilding and choosing later** hardly ever came up in the simulated matches. A few more matches start with a settlement on the map, a lost one and a choice of Gathering left for later (1 for each number of players, 5 at the end of a phase, 60 steps each). Option: check these three with engine tests only.
+- **Where:** `tools/simulator/takingBackStep.ts`, `intentsToTakeBack.ts`, `settledStartFor.ts`, `SIMULATION_COUNTS.ts`.

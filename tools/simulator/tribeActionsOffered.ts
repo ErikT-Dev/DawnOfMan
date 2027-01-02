@@ -86,9 +86,11 @@ function subsetsOf(
 }
 
 function boardActionsOffered(view: PlayerView, tribe: TribeView): ReadonlyArray<OfferedAction> {
-  const { endTurn, influenceToCraft, experienceBoxes, clearMarks, trades } = view.own.actionChecks;
+  const { endTurn, undo, influenceToCraft, experienceBoxes, clearMarks, trades } =
+    view.own.actionChecks;
   return [
     { name: "end_turn", check: endTurn, intents: [{ type: "end_turn" }] },
+    { name: "undo", check: undo, intents: [{ type: "undo" }] },
     {
       name: "influence_to_craft",
       check: influenceToCraft,

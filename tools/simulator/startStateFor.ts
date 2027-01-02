@@ -8,6 +8,7 @@ import type { Tribe } from "../../src/rules/Tribe.ts";
 import { cardTechsOf } from "../../src/shared/cardTechsOf.ts";
 import type { HeldCard } from "../../src/shared/HeldCard.ts";
 import { laterAgeStartFor } from "./laterAgeStartFor.ts";
+import { settledStartFor } from "./settledStartFor.ts";
 import type { SimulatedStart } from "./SimulatedStart.ts";
 import { STOCKED_TRIBE } from "./STOCKED_TRIBE.ts";
 
@@ -41,6 +42,9 @@ export function startStateFor(
 ): GameState {
   if (start === "later_age") {
     return laterAgeStartFor(players, seed);
+  }
+  if (start === "settled") {
+    return settledStartFor(players, seed);
   }
   const dealt = createMatch(players, seed, 0).state;
   if (start === "dealt") {

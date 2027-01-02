@@ -1,3 +1,4 @@
+import type { GameAction } from "../../src/rules/GameAction.ts";
 import type { SharedView } from "../../src/rules/SharedView.ts";
 import { sharedViewOf } from "../../src/rules/sharedViewOf.ts";
 import { viewFor } from "../../src/rules/viewFor.ts";
@@ -88,12 +89,12 @@ function hexesTurnedFaceDown(before: RoomMatch, after: RoomMatch): ReadonlyArray
 export function findStepProblems(
   before: RoomMatch,
   after: RoomMatch,
-  isAccepted: boolean,
+  accepted: GameAction["type"] | null,
 ): ReadonlyArray<InvariantFinding> {
   return [
     ...versionsWithoutChange(before, after),
     ...hexesTurnedFaceDown(before, after),
-    ...findScoringProblems(before.state, after.state),
-    ...(isAccepted ? [] : changesByRejectedStep(before, after)),
+    ...findScoringProblems(before.state, after.state, accepted),
+    ...(accepted !== null ? [] : changesByRejectedStep(before, after)),
   ];
 }

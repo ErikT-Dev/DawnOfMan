@@ -11,6 +11,7 @@ export function sessionOptions(shouldCheckInvariants: boolean): SimulationOption
     acceptedActions: SIMULATION_COUNTS.sessionAcceptedActions,
     hostileShare: 0,
     reorderShare: 0,
+    undoShare: SIMULATION_COUNTS.undoShare,
     leavingShare: 0,
     leavingWhileClosedShare: 0,
     closeVoteShare: 0,

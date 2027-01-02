@@ -82,7 +82,7 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 The numbers in brackets point to `docs/plan/open-questions.md`. The first line is **hard to undo**; the others are easy to undo.
 
 - **Hard to undo. The saved match keeps what each action of the turn changed**, so that it can be put back, also after the match was closed. Matches and saved games from before the deploy go on, and Undo works in them from
-  the next action. Option: play the earlier actions again at each Undo, which fails when the site's rules change in between. Shows up nowhere. For each action it keeps your whole tribe and the changed hexes as they were, which makes the saved match up to 120 KB in place of 27 (limit 512). Option: only the changed values, with a list that must never miss one. (Q252.9, Q254.1)
+  the next action. Option: play the earlier actions again at each Undo, which fails when the site's rules change in between. Shows up nowhere. For each action it keeps your whole tribe and the changed hexes as they were, which makes the saved match up to about 140 KB in place of 27 (limit 512). Option: only the changed values, with a list that must never miss one. (Q252.9, Q254.1)
 - **Scouting and taking or drawing a discovery card cannot be taken back**, taking a card not even when no new card turns up. Option: look each time. (Q252.1)
 - **Attacking, stealing, a meeting that gives another tribe something, and recovering a hex with another tribe's counter cannot be taken back.** Trading, building, moving and exhausting can. Option: trading and exhausting cannot either. (Q252.2)
 - **A scouting counts as one action, and must be finished before Undo works.** Option: none needed; its first hex already shows something new. (Q252.3)
@@ -97,6 +97,7 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - **After Undo the unit that had acted is selected again.** Option: the selection stays. (Q252.18)
 - **Undo is an ordinary brown button between Traditions and End turn**, without a question first and without a key of its own. Option: Ctrl+Z as well. (Q253.1)
 - **The three sentences are** "You have done nothing this turn that can be taken back.", "Your last action revealed something new, so it stays." and "Your last action involved another player, or a player has left since, so it stays." Option: other words. (Q253.2)
+- **The checking matches also try seldom played actions and take them back at once, and a few of them start with settlements**, so that every kind of action is taken back. Option: engine tests only for the seldom ones. (Q255)
 
 **Protected files** (WF-04). The helper that changes one writes its line here.
 
@@ -104,6 +105,7 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - `harness/required.yaml`: the 49 scenarios of `undo.yaml`, `undo-refused.yaml` and `undo-on-the-site.yaml` and the invariants `undo-puts-everything-back` and `undo-takes-back-nothing-known` are added with phase 21. No name leaves the list and none moves.
 - `tools/harness/viewsForThen.ts` and `tools/harness/whyNotForThen.ts`: the scenarios can ask a view for `taken_back` and for why Undo cannot be used.
 - `tools/simulator/findViewProblems.ts`: the check that every view shows the open information expects the count of actions taken back too.
+- `tools/simulator/`: the simulated players take actions back, the two new invariants are checked after every Undo, `scored-points-never-drop` leaves out an Undo (its text in `harness/invariants.yaml` says so), `offered-actions-are-legal` tests Undo, and a phase-end run fails when a kind of action was never taken back.
 
 ## Waiting for the owner
 
@@ -145,10 +147,14 @@ Written by the starter (2027-01-02). Weekly usage at the start: 94 % shown, in a
   - **Done (2027-01-02).** `PROTOCOL_VERSION` 18. `PlayerView.takenBackCount` (every player) and `own.actionChecks.undo` (the player's own reason). All 49 scenarios pass. Nothing differed from the phase file. Full check green: 4.13 of 5 minutes; `state-row-size` 69 of 512 KB and `server-cpu-per-action` 2.96 of 10 ms in the short run.
   - The test with an old saved match is in `migratedMatch.test.ts`; its fixture `RUNNING_MATCH_BEFORE_UNDO.json` was played with master's code (b7769afb, the rules and server of phase 20) in a worktree: round 3, one forage done in the turn. Undo there says `nothing_to_undo` until the first new action.
   - For later items, **3:** `views-show-open-information` already compares `takenBackCount`. `tribeActionsOffered.ts` does not offer `undo` yet, so `offered-actions-are-legal` does not test it. **4:** the button reads `own.actionChecks.undo`; `withActionsRefused` and `sampleActionChecks` have it (possible in the sample view). **5:** the card reads `view.takenBackCount`, for the tribe of `view.turn`; it is 0 again in a new turn.
-- [ ] **3 The simulator takes actions back** (large). Needs 2. `undo-puts-everything-back`, `undo-takes-back-nothing-known`, `scored-points-never-drop` (Q252.15), `offered-actions-are-legal` for Undo.
+- [x] **3 The simulator takes actions back** (large). Needs 2. `undo-puts-everything-back`, `undo-takes-back-nothing-known`, `scored-points-never-drop` (Q252.15), `offered-actions-are-legal` for Undo.
   - The Undo steps come from the simulator (`buildSimulatedStep.ts`, `SIMULATED_STEP_KINDS.ts`), never from `src/bots/`, which also plays in test rooms (Q252.19). Seldom enough that matches still end (`simulated-match-ends`, 281 of 400 rounds), and sometimes several in a row.
   - Keep the state before each action of the turn in the simulator and compare it after the Undo. A tally names every kind of action that was taken back, and a shortfall fails, as `tallyShortfalls.ts` does for other rare things. `playSimulation.ts` and the replay check then cover the log.
   - Look at `state-row-size`, `server-cpu-per-action` and `check-time` and write them here.
+  - **Done (2027-01-02).** No violation was found, so the engine did not change. A phase-end simulation (135 random matches, 15 to the end) took back all 22 kinds of action that can be taken back, `create` least often (3 times); a kind missing there fails the phase-end run. Longest match to the end 318 of 400 rounds.
+  - Differs: the steps come from `takingBackStep.ts`, not from `SIMULATED_STEP_KINDS.ts`, with a random source of their own; seldom played actions are tried and taken back at once, and a few matches have a new start `settled` (Q255). The simulator remembers the state before each action by itself (`turnMomentsAfter.ts`), without the engine's `undoRecord`.
+  - Figures: `check-time` 4.26 of 5 minutes (4.13 before), `state-row-size` 84 of 512 KB in the short run and 90 at the phase's end (up to 137 while the shares were tried out), `server-cpu-per-action` 3.24 of 10 ms, `saved-match-size` 0.25 and 0.3 of 1 MB.
+  - For later items: a new kind of player message is expected to be taken back at once by `TYPES_TO_TAKE_BACK.ts`, unless it is listed there as one that never is.
 - [ ] **4 The Undo button** (large). UI2.7, UI2.12, Q252.17, Q252.18, Q253. Needs 2.
   - `BottomBar.tsx`, beside `EndTurnButton.tsx`, with `ActionButton` and `whyNotText`. The bar must still fit at 1280 px with 2 lines of "Your tribe" (UI1.3). The pending text goes into `pendingIntentText`.
   - The selection (UI2.7, "A turn goes through the units by itself"): after an Undo the unit that gets back its move or is no longer tapped is selected. Find where the next unit is chosen after an action, and give the Undo its own case there; the pieces of `own.pieces` have lasting ids.

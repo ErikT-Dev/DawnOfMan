@@ -29,4 +29,6 @@ export const MEASURED_INVARIANTS = [
   "scored-points-never-drop",
   "game-ends-with-the-age-6-deck",
   "time-bank-within-bounds",
+  "undo-puts-everything-back",
+  "undo-takes-back-nothing-known",
 ] as const;

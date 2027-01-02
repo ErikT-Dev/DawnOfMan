@@ -38,8 +38,12 @@ function lastRoundOf(state: GameState, isDeckEmpty: boolean): GameState {
   };
 }
 
-function scoringIdsOf(before: GameState, after: GameState): ReadonlyArray<string> {
-  return findScoringProblems(before, after).map(({ id }) => id);
+function scoringIdsOf(
+  before: GameState,
+  after: GameState,
+  accepted: "master" | "undo" = "master",
+): ReadonlyArray<string> {
+  return findScoringProblems(before, after, accepted).map(({ id }) => id);
 }
 
 describe("the simulator's settlement and scoring invariant checks", () => {
@@ -89,6 +93,7 @@ describe("the simulator's settlement and scoring invariant checks", () => {
       "scored-points-never-drop",
     ]);
     expect(scoringIdsOf(STATE, scored)).toEqual([]);
+    expect(scoringIdsOf(scored, STATE, "undo")).toEqual([]);
   });
 
   it("expect the match to end exactly when a round ends with the age 6 deck empty", () => {

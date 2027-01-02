@@ -54,7 +54,7 @@ describe("the simulator's invariant checks", () => {
     expect([
       ...findStateProblems(room.state),
       ...findViewProblems(room, heldViewsOf(room)),
-      ...findStepProblems(room, room, false),
+      ...findStepProblems(room, room, null),
     ]).toEqual([]);
   });
 
@@ -276,10 +276,8 @@ describe("the simulator's invariant checks", () => {
       ...room,
       players: room.players.map((player) => ({ ...player, stateVersion: 5 })),
     };
-    expect(idsOf(findStepProblems(room, changed, false))).toEqual([
-      "rejected-steps-change-nothing",
-    ]);
-    expect(idsOf(findStepProblems(room, bumped, true))).toEqual([
+    expect(idsOf(findStepProblems(room, changed, null))).toEqual(["rejected-steps-change-nothing"]);
+    expect(idsOf(findStepProblems(room, bumped, "end_turn"))).toEqual([
       "state-version-moves-only-when-seen",
       "state-version-moves-only-when-seen",
     ]);
@@ -291,8 +289,10 @@ describe("the simulator's invariant checks", () => {
       ...room,
       state: { ...room.state, hexes: room.state.hexes.map((hex) => ({ ...hex, isFaceUp: false })) },
     };
-    expect(idsOf(findStepProblems(room, turnedDown, true))).toEqual(["face-up-stays-face-up"]);
-    expect(findStepProblems(turnedDown, room, true)).toEqual([]);
+    expect(idsOf(findStepProblems(room, turnedDown, "end_turn"))).toEqual([
+      "face-up-stays-face-up",
+    ]);
+    expect(findStepProblems(turnedDown, room, "uncover")).toEqual([]);
   });
 
   it("find a saved match that loads or replays into another state", () => {

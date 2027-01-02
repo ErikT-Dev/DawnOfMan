@@ -1,4 +1,5 @@
 import { hasTribeLeft } from "../../src/rules/hasTribeLeft.ts";
+import type { GameAction } from "../../src/rules/GameAction.ts";
 import type { GameState } from "../../src/rules/GameState.ts";
 import type { InvariantFinding } from "./InvariantFinding.ts";
 
@@ -42,10 +43,11 @@ function endProblem(before: GameState, after: GameState): string | undefined {
 export function findScoringProblems(
   before: GameState,
   after: GameState,
+  accepted: GameAction["type"] | null,
 ): ReadonlyArray<InvariantFinding> {
   const problem = endProblem(before, after);
   return [
-    ...droppedPoints(before, after),
+    ...(accepted === "undo" ? [] : droppedPoints(before, after)),
     ...(problem === undefined ? [] : [{ id: "game-ends-with-the-age-6-deck", problem }]),
   ];
 }

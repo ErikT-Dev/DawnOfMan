@@ -28,6 +28,7 @@ import { playWhileClosed } from "./playWhileClosed.ts";
 import { playMessageStep } from "./playMessageStep.ts";
 import { reorderStep } from "./reorderStep.ts";
 import { stepContextOf } from "./stepContextOf.ts";
+import { takingBackStep } from "./takingBackStep.ts";
 import { wakeRoom } from "./wakeRoom.ts";
 
 const SIMULATION_STARTED_AT = 0;
@@ -135,7 +136,10 @@ function playStep(run: SimulationRun, rng: Rng): ReadonlyArray<InvariantFinding>
   if (leaving !== null) {
     return playLeaving(run, leaving);
   }
-  return playMessageStep(run, buildSimulatedStep(stepContextOf(run, rng), chooseKind(run, rng)));
+  return playMessageStep(
+    run,
+    takingBackStep(run) ?? buildSimulatedStep(stepContextOf(run, rng), chooseKind(run, rng)),
+  );
 }
 
 export function simulateMatch(options: SimulationOptions): SimulatedMatch {
@@ -183,5 +187,6 @@ export function simulateMatch(options: SimulationOptions): SimulatedMatch {
     tally: run.tally,
     cardTally: run.cardTally,
     timeTally: run.timeTally,
+    typesTakenBack: run.typesTakenBack,
   };
 }

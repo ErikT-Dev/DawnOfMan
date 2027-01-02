@@ -1,3 +1,4 @@
+import type { GameAction } from "../../src/rules/GameAction.ts";
 import type { CardTally } from "./CardTally.ts";
 import type { ActionTally } from "./ActionTally.ts";
 import type { MatchFailure } from "./MatchFailure.ts";
@@ -20,4 +21,5 @@ export type SimulatedMatch = {
   readonly tally: ActionTally;
   readonly cardTally: CardTally;
   readonly timeTally: TimeTally;
+  readonly typesTakenBack: ReadonlyArray<GameAction["type"]>;
 };

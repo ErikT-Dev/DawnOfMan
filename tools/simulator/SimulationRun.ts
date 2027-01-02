@@ -1,3 +1,4 @@
+import type { GameAction } from "../../src/rules/GameAction.ts";
 import type { Rng } from "../../src/rules/Rng.ts";
 import type { AccountId } from "../../src/shared/AccountId.ts";
 import type { CloseVotes } from "../../src/server/CloseVotes.ts";
@@ -10,6 +11,7 @@ import type { MemoryRoomStorage } from "./MemoryRoomStorage.ts";
 import type { SavedReplay } from "./SavedReplay.ts";
 import type { SimulationOptions } from "./SimulationOptions.ts";
 import type { TimeTally } from "./TimeTally.ts";
+import type { TurnMoment } from "./TurnMoment.ts";
 
 export type SimulationRun = {
   readonly options: SimulationOptions;
@@ -22,8 +24,13 @@ export type SimulationRun = {
   readonly leavingRng: Rng;
   readonly closingRng: Rng;
   readonly reorderRng: Rng;
+  readonly undoRng: Rng;
+  readonly typesTakenBack: Array<GameAction["type"]>;
   readonly closeVotes: CloseVotes;
   memory: RoomMemory;
+  turnMoments: ReadonlyArray<TurnMoment>;
+  lastTakenBack: TurnMoment | undefined;
+  undosLeft: number;
   replay: SavedReplay;
   rejected: number;
   tally: ActionTally;

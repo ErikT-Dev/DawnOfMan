@@ -7,6 +7,8 @@ import { simulateMatch } from "./simulateMatch.ts";
 import { tallyAcceptedAction } from "./tallyAcceptedAction.ts";
 import { tallyShortfalls } from "./tallyShortfalls.ts";
 import { timeTallyShortfalls } from "./timeTallyShortfalls.ts";
+import { TYPES_TO_TAKE_BACK } from "./TYPES_TO_TAKE_BACK.ts";
+import { undoShortfalls } from "./undoShortfalls.ts";
 
 const OPTIONS = {
   seed: 42,
@@ -17,6 +19,7 @@ const OPTIONS = {
   acceptedActions: Number.POSITIVE_INFINITY,
   hostileShare: 0.3,
   reorderShare: 0,
+  undoShare: 0,
   leavingShare: 0,
   leavingWhileClosedShare: 0,
   closeVoteShare: 0,
@@ -25,6 +28,7 @@ const OPTIONS = {
 } as const;
 
 const SEED_OF_A_CLOSED_LEAVING = 4;
+const SEED_OF_A_SETTLED_MATCH = 1;
 const SEED_OF_A_QUICK_CLOSING = 10;
 const TWO_MATCHES_TIMEOUT_MS = 30_000;
 
@@ -46,6 +50,44 @@ describe("simulateMatch", () => {
     const match = simulateMatch({ ...OPTIONS, hostileShare: 0, reorderShare: 0.5 });
     expect(match.failures).toEqual([]);
     expect([match.tally.ordersChanged > 0, match.rejected > 0]).toEqual([true, true]);
+  });
+
+  it("lets players take back actions, several in a row, with every invariant holding", () => {
+    const match = simulateMatch({ ...OPTIONS, hostileShare: 0, undoShare: 0.4, maxSteps: 120 });
+    expect(match.failures).toEqual([]);
+    expect([match.typesTakenBack.length > 1, match.rejected > 0]).toEqual([true, true]);
+  });
+
+  it("tries rare actions of a settled start and takes them back", () => {
+    const match = simulateMatch({
+      ...OPTIONS,
+      seed: SEED_OF_A_SETTLED_MATCH,
+      start: "settled",
+      hostileShare: 0,
+      undoShare: 0.04,
+    });
+    expect(match.failures).toEqual([]);
+    expect(
+      (["upgrade", "rebuild", "choose_later"] as const).filter(
+        (type) => !match.typesTakenBack.includes(type),
+      ),
+    ).toEqual([]);
+  });
+
+  it("names each kind of action that no simulated match took back", () => {
+    const match = simulateMatch({ ...OPTIONS, maxSteps: 0 });
+    const allButTwo = TYPES_TO_TAKE_BACK.filter((type) => type !== "hunt" && type !== "pay");
+    const played = {
+      options: OPTIONS,
+      match: { ...match, typesTakenBack: TYPES_TO_TAKE_BACK.slice(0, 1) },
+    };
+    expect(undoShortfalls([played])).toHaveLength(TYPES_TO_TAKE_BACK.length - 1);
+    expect(
+      undoShortfalls([played, { ...played, match: { ...match, typesTakenBack: allButTwo } }]),
+    ).toEqual([
+      "the simulated matches took back no hunt",
+      "the simulated matches took back no pay",
+    ]);
   });
 
   it("lets players leave until one of them wins, with every invariant holding", () => {
