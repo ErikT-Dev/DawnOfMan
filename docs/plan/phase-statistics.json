@@ -219,5 +219,18 @@
     "lastActivity": 1798841563962,
     "weeklyUsageAtStart": 106,
     "weeklyUsageAtEnd": 178
+  },
+  {
+    "phase": "20",
+    "name": "Strength, experience and the fog",
+    "activeMinutes": 259,
+    "helpers": 9,
+    "tokens": 33056065,
+    "cacheReadTokens": 30359470,
+    "outputTokens": 218279,
+    "tokensByModel": { "opus": 27752454, "sonnet": 5303611 },
+    "lastActivity": 1798897011974,
+    "weeklyUsageAtStart": 178,
+    "weeklyUsageAtEnd": 188
   }
 ]

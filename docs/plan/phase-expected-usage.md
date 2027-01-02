@@ -42,7 +42,7 @@ the weekly usage of 02 and 03 was not noted.
 | 17 Rules, moving and icons                     | 25-40 %               | 6-9 M               | 7-11 h               | 18 % (9 % shown in a 2× week, doubled) | 4.4 M | 6.5 h |
 | 18 The new look                                | 60-100 %              | 14-24 M             | 16-28 h              | 70 % (35 % shown in a 2× week, doubled) | 19.2 M | 22.1 h |
 | 19 Discoveries, map buttons and upkeep         | 40-65 %               | 10-16 M             | 11-18 h              | 72 % (36 % shown in a 2× week, doubled) | 18.7 M | 25.1 h |
-| 20 Strength, experience and the fog            | 10-18 %               | 2.5-4.5 M           | 4-7 h                |                     |                   |  |
+| 20 Strength, experience and the fog            | 10-18 %               | 2.5-4.5 M           | 4-7 h                | 10 % (5 % shown in a 2× week, doubled) | 2.7 M | 4.3 h |
 | 21 Readiness                                   | 8-14 %                | 1.4-2.4 M           | 2-4 h                |                     |                   |  |
 
 ## Why each phase is expected to take what it does

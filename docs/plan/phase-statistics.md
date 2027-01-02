@@ -33,3 +33,4 @@ phase is done.
 | 17 Rules, moving and icons                     | 2026-12-28 | 6 h 31 min  | 16      | 4.4 M      | 0.5 M         | 69.8 M      | 86 %  | 18 % (14 → 32)   |
 | 18 The new look                                | 2026-12-30 | 22 h 05 min | 38      | 19.2 M     | 1.5 M         | 241.1 M     | 91 %  | 70 % (32 → 102)  |
 | 19 Discoveries, map buttons and upkeep         | 2027-01-01 | 25 h 03 min | 45      | 18.7 M     | 1.7 M         | 248.2 M     | 89 %  | 72 % (106 → 178) |
+| 20 Strength, experience and the fog            | 2027-01-02 | 4 h 19 min  | 9       | 2.7 M      | 0.2 M         | 30.4 M      | 84 %  | 10 % (178 → 188) |

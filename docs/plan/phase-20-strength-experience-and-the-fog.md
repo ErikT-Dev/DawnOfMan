@@ -113,7 +113,7 @@ not show `screens.md` or the experience icon, and the pictures and design tokens
 
 ## Progress
 
-Written by the starter (2027-01-02). Weekly usage at the start: 89 % (shown in a 2x week, where phase 19 ran 53 to 89).
+Written by the starter (2027-01-02). Weekly usage at the start: 89 % (shown in a 2x week, where phase 19 ran 53 to 89). At the end: 94 % shown, so the 5 points count as 10 in the statistics (178 → 188).
 
 **Order:** 1, 2, 3, 4. Two small jobs for one helper: 1 and 2.
 
@@ -218,6 +218,7 @@ Phase reviewer (2027-01-02): ready after fixes; all 7 points are built as the no
 | Phase reviewer | 3.6 | 248 k | 37 | done: 3 to fix, 2 optional |
 | Fixer, F1 and R1 to R5 | 32.8 | 162 k | 37 | done |
 | Releaser | 24.4 | 84 k | 15 | done |
+| Deployer | 4.1 | 81 k | 9 | done |
 
 ## Report
 
