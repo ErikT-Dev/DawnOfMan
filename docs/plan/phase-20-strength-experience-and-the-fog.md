@@ -178,6 +178,7 @@ Written by the starter (2027-01-02). Weekly usage at the start: 89 % (shown in a
 |---|---|---|---|---|
 | Planner and starter | 4.2 | 251 k | 36 | done |
 | Builder, items 1 and 2 | 22.0 | 225 k | 44 | partial: built; the check waits for port 1723 |
+| Builder, item 3 | 51.4 | 230 k | 58 | done |
 
 ## Report
 
